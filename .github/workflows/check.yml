@@ -15,6 +15,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
+      # The runner's default TEMP is an 8.3 short path (C:\Users\RUNNER~1\...), while the app
+      # canonicalizes the root folder with realpath; use the long-name runner temp directory instead.
+      - name: Use long-path temp directory
+        shell: pwsh
+        run: |
+          "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
       - run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
       - run: npm ci
       - name: Unit tests
