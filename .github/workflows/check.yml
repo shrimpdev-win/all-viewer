@@ -5,6 +5,7 @@ permissions:
 jobs:
   test:
     runs-on: windows-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +17,9 @@ jobs:
           components: rustfmt
       - run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
       - run: npm ci
-      - run: npm test
+      - name: Unit tests
+        timeout-minutes: 15
+        run: node --test --test-reporter=spec --test-timeout=180000 tests/*.test.cjs
       - run: cargo fetch --manifest-path src-tauri/Cargo.toml
       - run: node scripts/prepare-tauri.cjs
       - name: Check staged PDF.js polyfills for WebView2 120
