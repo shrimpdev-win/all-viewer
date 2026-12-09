@@ -1,0 +1,188 @@
+/* =====================================================================
+   Inspector preview, large preview modal, zoom / page / archive controls.
+   The modal is a dark "light box" in both themes (artwork reads best on
+   neutral charcoal); its own --modal-* tokens keep it consistent.
+   ===================================================================== */
+:root {
+  --inspector-width: 360px;
+  --modal-bg: #12151e;
+  --modal-bar: #1b1f2b;
+  --modal-footer: #191d28;
+  --modal-raised: #1f2431;
+  --modal-line: #ffffff17;
+  --modal-text: #eef0f7;
+  --modal-muted: #b2b9cc;
+  --modal-accent: #c4b6ff;
+}
+.main-pane { container-type: inline-size; }
+
+/* Secondary toggle: quiet when the panel is shown, tinted only when it is hidden (state worth noticing). */
+.panel-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-surface); color: var(--muted-strong); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.panel-toggle svg { width: 17px; height: 17px; }
+.panel-toggle[aria-expanded="false"] { border-color: var(--accent-border); background: var(--accent-softer); color: var(--accent-text); }
+.panel-toggle:hover { border-color: var(--line-strong); background: var(--bg-hover); }
+.panel-toggle[aria-expanded="false"]:hover { background: var(--accent-soft); }
+
+/* ---------- Inspector ---------- */
+.inspector { width: var(--inspector-width); border-left: 0; }
+.inspector-heading { height: 64px; padding: 0 20px; }
+.inspector-heading small { margin-left: 8px; color: var(--muted-text); font-size: 11px; font-weight: 500; letter-spacing: 1.2px; }
+.inspector-actions { display: flex; gap: 4px; }
+.resizing-inspector, .resizing-inspector * { cursor: col-resize !important; user-select: none !important; }
+.will-collapse-inspector .inspector { opacity: .35; }
+.inspector-restore { display: flex; flex-direction: column; flex-shrink: 0; align-items: center; gap: 18px; width: 44px; padding: 24px 0; border: 0; border-left: 1px solid var(--line); background: var(--bg-subtle); color: var(--accent-text); }
+.inspector-restore > span:nth-child(2) { font-size: 12px; letter-spacing: 3px; writing-mode: vertical-rl; }
+.inspector-restore:hover { background: var(--accent-soft); }
+
+/* Preview canvas: neutral checkerboard so transparent artwork reads correctly in both themes.
+   Height is CSS-only (app.js does not size this box). */
+.detail-preview { height: clamp(230px, calc(var(--inspector-width) * .8), calc(100vh - 330px)); min-height: 220px; max-height: none; margin: 0 18px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--bg-canvas-checker-a); background-image: linear-gradient(45deg, var(--bg-canvas-checker-b) 25%, transparent 25%, transparent 75%, var(--bg-canvas-checker-b) 75%), linear-gradient(45deg, var(--bg-canvas-checker-b) 25%, transparent 25%, transparent 75%, var(--bg-canvas-checker-b) 75%); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+.detail-preview:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.detail-preview > img { width: 100%; height: 100%; max-height: none; object-fit: contain; background: transparent; box-shadow: none; cursor: zoom-in; }
+.detail-navigation { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.preview-counter { font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .6px; white-space: nowrap; }
+.detail-navigation .preview-counter { min-width: 64px; color: var(--muted-text); text-align: center; }
+.detail-navigation .icon-button { border: 1px solid var(--line); background: var(--bg-subtle); }
+.detail-navigation .icon-button:hover:enabled { border-color: var(--accent-border-strong); }
+.detail-hint { margin: 9px 12px 23px; color: var(--muted-text); font-size: 12px; line-height: 1.6; text-align: center; }
+.thumb-label.animated-label { background: color-mix(in srgb, var(--success-soft) 93%, transparent); color: var(--success); font-weight: 600; }
+.thumb-label.archive-label { background: color-mix(in srgb, var(--accent-soft) 93%, transparent); color: var(--accent-text); font-weight: 600; }
+.text-preview.plain-text { font-family: var(--font-mono); tab-size: 4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-preview .plain-text { min-height: 100%; padding: 16px; font-size: 12px; line-height: 1.85; }
+.modal-preview > .plain-text { max-width: 1120px; font-size: 14px; line-height: 1.9; }
+
+/* ---------- Large preview modal ---------- */
+#preview-dialog { width: calc(100vw - 24px); height: calc(100vh - 24px); max-width: none; max-height: none; overflow: hidden; border: 1px solid #ffffff24; border-radius: 16px; outline: none; background: var(--modal-bg); color: var(--modal-text); box-shadow: 0 28px 100px #080b1a99; color-scheme: dark; }
+#preview-dialog[open] { display: flex; flex-direction: column; }
+#preview-dialog::backdrop { background: #0a0d19b8; backdrop-filter: blur(8px); }
+.preview-topbar { display: flex; flex: 0 0 72px; align-items: center; justify-content: space-between; gap: 24px; padding: 0 24px; border-bottom: 1px solid #ffffff0d; background: var(--modal-bar); }
+.preview-title-group { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.modal-type { display: grid; place-items: center; min-width: 44px; height: 38px; padding: 0 9px; border: 1px solid #a799ff33; border-radius: 9px; background: #b3a0ff12; color: var(--modal-accent); font-size: 11px; font-weight: 700; letter-spacing: .7px; }
+.preview-title-text { min-width: 0; }
+.preview-title-text strong { display: block; overflow: hidden; font-size: 14px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; text-overflow: ellipsis; }
+#modal-meta { display: block; margin-top: 6px; color: var(--modal-muted); font-size: 12px; }
+.preview-top-actions { display: flex; flex-shrink: 0; align-items: center; gap: 18px; }
+.preview-top-actions .preview-counter { padding-right: 20px; border-right: 1px solid var(--modal-line); color: #c7c9dc; }
+.escape-hint { flex-shrink: 0; padding: 3px 7px; border: 1px solid #ffffff24; border-radius: 5px; color: var(--modal-muted); font-size: 11px; letter-spacing: .3px; white-space: nowrap; }
+#preview-dialog .icon-button { width: 34px; height: 34px; border: 1px solid #ffffff0d; border-radius: 8px; background: #ffffff08; color: #c3c9da; }
+#preview-dialog .icon-button:hover:enabled { background: #ffffff16; color: #fff; }
+#preview-dialog :focus-visible { outline-color: var(--modal-accent); }
+.modal-stage { position: relative; flex: 1; min-height: 0; background-color: var(--modal-bg); background-image: radial-gradient(ellipse at center, #292d3f88, transparent 75%); }
+.modal-preview { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; max-height: none; padding: 14px 72px; overflow: auto; overscroll-behavior: contain; }
+/* app.js owns the image cursor (inline zoom-in / grab), so CSS only sets the base. */
+.modal-preview > img { width: 100%; height: 100%; max-width: 100%; max-height: none; object-fit: contain; background: transparent; box-shadow: none; user-select: none; }
+.modal-preview > .text-preview { max-width: 920px; min-height: 100%; padding: 32px; border-radius: 8px; }
+.modal-preview .sheet-preview { max-height: none; overflow: hidden; border-radius: 8px; }
+.modal-preview .sheet-scroll { max-height: none; }
+.timesheet td { font-variant-numeric: tabular-nums; text-align: center; }
+.timesheet thead th { position: sticky; top: 0; }
+.detail-preview .timesheet, .modal-preview .timesheet { display: flex; flex-direction: column; max-height: 100%; }
+.timesheet .sheet-tabs { flex-shrink: 0; }
+.timesheet .sheet-scroll { min-height: 0; }
+.modal-preview .unavailable-detail { max-width: 480px; color: var(--modal-muted); }
+.modal-preview .unavailable-detail h3 { color: #e1e5f3; font-size: 16px; }
+.modal-preview .unavailable-detail p { font-size: 12px; }
+.preview-arrow { position: absolute; top: calc(50% - 26px); display: grid; place-items: center; width: 46px; height: 52px; border: 1px solid #ffffff1f; border-radius: 13px; background: #272c3bd9; color: #e0dff3; box-shadow: 0 4px 16px #0002; transition: background-color .15s, border-color .15s; }
+.preview-arrow.previous { left: 18px; }
+.preview-arrow.next { right: 18px; }
+.preview-arrow svg { width: 23px; height: 23px; }
+.preview-arrow:hover:enabled { border-color: #b5a2ff77; background: #60509a; }
+.preview-arrow:disabled { opacity: .25; }
+.preview-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px; padding: 12px 24px; border-top: 1px solid #ffffff0d; background: var(--modal-footer); }
+#modal-source { min-width: 0; margin: 0; padding: 0; overflow: hidden; color: var(--modal-muted); font-size: 12px; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+#modal-hint { flex-shrink: 1; min-width: 0; overflow: hidden; color: var(--modal-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+#modal-hint b { color: #d3d8e6; font-weight: 500; }
+.key-hint { display: inline-block; margin-left: 4px; padding: 2px 5px; border: 1px solid #ffffff2a; border-radius: 4px; color: #c3cadb; font-size: 11px; }
+@container (max-width: 480px) {
+  .toolbar { flex-wrap: wrap; }
+  .search-box { flex-basis: 100%; }
+  .toolbar select { flex: 1; max-width: none; }
+  .view-setting { display: none; }
+  .status-bar > span:last-child { display: none; }
+}
+@media (max-width: 1050px) {
+  .preview-footer { gap: 12px; padding-inline: 18px; }
+  .preview-topbar { gap: 14px; padding-inline: 18px; }
+  .preview-top-actions { gap: 10px; }
+  .preview-top-actions .preview-counter { padding-right: 10px; }
+}
+
+/* ---------- Sub-controls: PDF pages, archive entries, XLSX cell view ---------- */
+.preview-subcontrols { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.preview-subcontrols:not(:has(> :not([hidden]))) { display: none; }
+.pdf-page-controls, .archive-page-controls { display: inline-flex; align-items: center; gap: 6px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-subtle); }
+.pdf-page-controls .icon-button, .archive-page-controls .icon-button { width: 28px; height: 28px; }
+.pdf-page-controls .icon-button svg, .archive-page-controls .icon-button svg { width: 16px; height: 16px; }
+.pdf-page-counter, .archive-page-counter { min-width: 58px; color: var(--muted-strong); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+/* Archive pager: a small stack glyph tells it apart from the PDF pager. */
+.archive-page-controls::before { content: ''; width: 14px; height: 14px; margin-left: 6px; background: currentColor; color: var(--accent-text); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 4.5-9 4.5-9-4.5L12 3Z'/%3E%3Cpath d='m3 12 9 4.5 9-4.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 4.5-9 4.5-9-4.5L12 3Z'/%3E%3Cpath d='m3 12 9 4.5 9-4.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.sheet-toggle { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--success-border); border-radius: 8px; background: var(--success-soft); color: var(--success); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sheet-toggle svg { width: 15px; height: 15px; }
+.sheet-toggle:hover { border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.sheet-toggle[aria-pressed="true"] { border-color: #2e7350; background: #2e7350; color: #fff; }
+.detail-preview + .detail-navigation + .preview-subcontrols { margin-inline: 14px; }
+/* Modal footer: the controls sit between the source line and the hint. */
+.modal-subcontrols { flex: 0 0 auto; margin: 0; }
+.modal-subcontrols :is(.pdf-page-controls, .archive-page-controls) { border-color: #ffffff1a; background: #ffffff0a; }
+.modal-subcontrols :is(.pdf-page-counter, .archive-page-counter) { color: #e1e5f3; }
+.modal-subcontrols .archive-page-controls::before { color: var(--modal-accent); }
+#preview-dialog .modal-subcontrols .icon-button { width: 30px; height: 30px; }
+.modal-subcontrols .sheet-toggle { border-color: #3fb98b55; background: #12382c; color: #a6ecd0; }
+.modal-subcontrols .sheet-toggle:hover { background: #18493a; }
+.modal-subcontrols .sheet-toggle[aria-pressed="true"] { border-color: #3fb98b; background: #3fb98b; color: #0b2219; }
+
+/* ---------- Modal zoom / rotate capsule: − [맞춤|100%] + ↻ ---------- */
+.modal-zoom-controls { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #ffffff1c; border-radius: 999px; background: #ffffff0a; box-shadow: inset 0 1px 0 #ffffff0d; }
+#preview-dialog .modal-zoom-controls .icon-button { width: 30px; height: 30px; border: 0; border-radius: 999px; background: transparent; font-size: 17px; line-height: 1; }
+#preview-dialog .modal-zoom-controls .icon-button:hover { background: #ffffff1a; }
+/* Rotate sits apart from the zoom group. */
+#preview-dialog .modal-zoom-controls [data-zoom="rotate"] { margin-left: 4px; position: relative; }
+#preview-dialog .modal-zoom-controls [data-zoom="rotate"]::before { content: ''; position: absolute; left: -4px; top: 7px; bottom: 7px; width: 1px; background: #ffffff1f; }
+.zoom-label-btn { min-width: 56px; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: #ffffff0d; color: #e3e6f1; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zoom-label-btn:hover { background: #ffffff1f; color: #fff; }
+.zoom-label-btn[aria-pressed="true"] { background: #6658df; color: #fff; }
+.modal-zoom-controls :focus-visible { outline: 2px solid var(--modal-accent); outline-offset: -2px; }
+
+/* Zoomed image: drag to pan. app.js toggles .is-zoomed / .is-panning on #modal-preview
+   and sets size, transform and the image cursor inline; "safe" keeps the top-left of an
+   oversized image reachable by scrolling. */
+.modal-preview.is-zoomed { justify-content: safe center; align-items: safe center; overflow: auto; }
+.modal-preview.is-panning, .modal-preview.is-panning > img { user-select: none; }
+/* Clicking the empty dark backdrop closes the modal: show that with the cursor. */
+.modal-stage, .modal-preview:has(> img, > .unavailable-detail) { cursor: zoom-out; }
+.modal-preview.is-zoomed { cursor: grab; }
+.modal-preview.is-panning { cursor: grabbing; }
+.modal-preview > :not(img) { cursor: auto; }
+.modal-preview > .unavailable-detail { cursor: default; }
+
+/* ---------- Narrow windows (760 x 520 and up) ---------- */
+@media (max-width: 900px) {
+  /* Same clamp as app.js panelMaxWidth() in narrow mode (the off-canvas drawer is ignored),
+     so dragging #inspector-resizer still resizes the panel while the grid keeps >= 320px. */
+  .inspector { width: clamp(240px, var(--inspector-width), calc(100vw - 320px)); }
+  .detail-preview { height: clamp(180px, 60vw, calc(100vh - 340px)); margin-inline: 12px; }
+  .detail-body { padding-inline: 12px; }
+  .preview-topbar { flex-basis: 60px; gap: 10px; padding-inline: 12px; }
+  .modal-type { min-width: 38px; height: 32px; }
+  .preview-top-actions .preview-counter, .escape-hint { display: none; }
+  .modal-preview { padding: 14px 64px; }
+  .preview-arrow { width: 40px; height: 46px; }
+  .preview-arrow.previous { left: 10px; }
+  .preview-arrow.next { right: 10px; }
+  .preview-footer { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; }
+  #modal-hint .key-hint { display: none; }
+}
+/* Short windows: keep the file facts and the action buttons in view. */
+@media (max-height: 620px) {
+  .inspector-heading { height: 44px; }
+  .detail-preview { height: clamp(150px, calc(var(--inspector-width) * .6), calc(100vh - 240px)); min-height: 150px; }
+  .detail-hint { margin: 6px 12px 10px; }
+  .detail-body h2 { margin: 6px 0 4px; }
+  .detail-body dl { margin: 10px 0; padding: 9px 0; }
+  .detail-body dl > div { margin-bottom: 6px; }
+  .detail-path { margin-bottom: 12px; }
+  .inspector-empty { padding-top: 60px; }
+  .preview-topbar { flex-basis: 56px; }
+  .modal-preview { padding: 10px 68px; }
+  .preview-footer { min-height: 44px; padding-block: 6px; }
+}

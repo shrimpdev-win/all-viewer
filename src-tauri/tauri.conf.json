@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "All Viewer",
+  "mainBinaryName": "AllViewer",
+  "version": "2.5.0",
+  "identifier": "com.folderpreview.desktop",
+  "build": {
+    "beforeDevCommand": "node scripts/prepare-tauri.cjs",
+    "beforeBuildCommand": "node scripts/prepare-tauri.cjs",
+    "frontendDist": "../.tauri-stage/frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "label": "main", "create": false, "url": "src/ui/index.html", "title": "All Viewer", "width": 1440, "height": 930, "minWidth": 760, "minHeight": 520, "backgroundColor": "#f7f8fa" }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src avmedia: http://avmedia.localhost ipc: http://ipc.localhost 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-src 'self'; media-src 'self' data: blob: avmedia: http://avmedia.localhost",
+      "capabilities": [{ "identifier": "main-events", "windows": ["main"], "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"] }]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "All Viewer",
+    "copyright": "Copyright © 2026 shrimpdev",
+    "shortDescription": "Fast local Windows file previewer for documents, media, textures, and 3D models",
+    "longDescription": "올 뷰어(All Viewer)는 Windows에서 이미지, PDF, EPUB, 오디오, 영상, Aseprite 애니메이션, 텍스처와 3D 모델을 원본 수정이나 외부 업로드 없이 로컬에서 빠르게 미리보는 데스크톱 파일 뷰어입니다.",
+    "icon": ["../assets/icon.ico"],
+    "resources": { "../.tauri-stage/service/": "service/" },
+    "windows": {
+      "minimumWebview2Version": "120.0.0.0",
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "compression": "lzma",
+        "installMode": "currentUser",
+        "languages": ["Korean", "English", "SimpChinese", "Japanese"],
+        "displayLanguageSelector": true,
+        "installerIcon": "../assets/icon.ico",
+        "uninstallerIcon": "../assets/icon.ico",
+        "sidebarImage": "installer/welcome.bmp",
+        "headerImage": "installer/header.bmp",
+        "installerHooks": "installer/branding.nsh"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to **All Viewer** are documented in this file. Installers for each version are published on [shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/).
+
+## 2.5.0 - 2026-12-09
+
+First public open-source release under `GPL-3.0-only`.
+
+- **WebView2 120 compatibility:** PDF.js now ships only the `pdfjs-dist/legacy` build, and the 3D bundle targets `chrome120`, so the app runs on WebView2 120 through 145+ (`minimumWebview2Version` 120.0.0.0).
+- **Faster grids:** still-image cards use thumbnails of at most **360 px WebP** (quality 82); the inspector and large view load a separate 1400 px preview, and 100 % loads the original resolution.
+- **Sharper PDF zoom:** zooming past 1.25× in the large view re-renders the page at up to 3200 px on the long edge.
+- **Cancellation:** previews that exceed 60 s send `cancel-request` to the file service so timed-out work stops instead of consuming CPU in the background.
+- **Durability:** `settings.json` and PNG/JPG exports are written to a temporary file, `fsync`ed, then renamed; the last good settings are kept as `settings.json.bak` for automatic recovery, and only the latest 10 `.corrupt-*.bak` files are retained.
+- Archive paging and UI fixes.
+
+## 2.4.0 - 2026-12-09
+
+- The file service (sidecar) can be revived from the error banner's **Retry** button, not just by reloading the UI.
+- Offline Draco, Meshopt, and KTX2 (Basis Universal) decoding for glTF / GLB / VRM — no decoder is ever downloaded.
+- `ETag` checks keep streamed audio/video consistent when a file changes during playback.
+- Unified executable-extension confirmation shared by the UI and the file service.
+- WCAG AA contrast and ARIA improvements across both themes.
+- Fixed packaged WebView2 regressions in the preview queue, glTF URIs, 3D buffers, animation blobs, and layout.
+
+## 2.3.0 - 2026-12-08
+
+- Resilient file service with automatic restart (up to 5 times in 60 s) and root-folder restore.
+- Modern game textures, archive paging (CBZ/CBR/7Z/RAR/TAR.GZ), and a dark theme.
+- Creator format previews (brushes, illustration apps, timesheets, Spine, Live2D, Unity and Unreal assets).
+
+## 2.2.0 - 2026-12-04
+
+- Multi-select format filter with category presets and per-extension chips.
+- Rendered Markdown previews and sandboxed HTML previews.
+
+## 2.1.0 - 2026-12-03
+
+- Migrated from Electron to **Tauri 2** with the system WebView2 runtime, roughly halving installer and program size.
+- **Show all files in subfolders** recursive view with safety limits.
+
+## 1.5.0 - 2026-11-09
+
+- Bookmark bar with subfolder menus, bookmark manager, and context-menu management for bookmarks, folders, and files.

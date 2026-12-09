@@ -1,0 +1,228 @@
+/* =====================================================================
+   App layout: path bar, bookmark bar, toolbar, sidebar drawer, grid
+   density, status bar, banners, toast. Colours come from styles.css tokens.
+   ===================================================================== */
+:root { --card-size: 170px; }
+body { display: flex; flex-direction: column; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Path bar ---------- */
+.path-bar { flex: 0 0 56px; height: 56px; gap: 8px; padding: 8px 12px; border: 0; }
+.path-bar form { height: 36px; border-radius: 6px; }
+.path-bar .primary-button { height: 36px; border-radius: 6px; padding-inline: 14px; }
+.path-bar .panel-toggle { height: 36px; border-radius: 6px; }
+
+/* ---------- Bookmark bar (one shared boundary below it) ---------- */
+.bookmark-bar { display: flex; align-items: center; gap: 8px; flex: 0 0 40px; min-width: 0; padding: 3px 12px; border-bottom: 1px solid var(--line); background: var(--bg-surface); }
+.bookmarks-track { flex: 1; min-width: 0; overflow: hidden; }
+#bookmarks-empty { margin: 0 4px; overflow: hidden; color: var(--muted-text); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+#bookmarks-list { display: flex; align-items: center; gap: 6px; width: max-content; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.bookmark { display: flex; align-items: center; flex: 0 0 auto; height: 30px; border-radius: var(--radius-sm); color: var(--text-secondary); }
+.bookmark:hover { background: var(--bg-hover); }
+.bookmark.active { background: var(--bg-active); color: var(--accent-text); }
+.bookmark-open, .bookmark-expand { display: flex; align-items: center; gap: 7px; height: 30px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; }
+.bookmark-open { padding: 0 4px 0 9px; font-size: 12px; }
+.bookmark-open span { max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bookmark-open svg { width: 16px; height: 16px; }
+.bookmark-expand { padding: 0 7px; }
+.bookmark-expand svg { width: 11px; height: 11px; transform: rotate(90deg); }
+.bookmark-expand:hover, .bookmark-expand[aria-expanded=true] { background: var(--accent-soft); color: var(--accent-text); }
+.bookmark-add { display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border: 1px solid var(--accent-border); border-radius: var(--radius-sm); background: var(--accent-softer); color: var(--accent-text); font-size: 12px; white-space: nowrap; }
+.bookmark-add svg { width: 16px; height: 16px; }
+.bookmark-add:hover, .bookmark-add[aria-expanded=true] { background: var(--accent-soft); }
+.bookmark-add[aria-pressed="true"] { border-color: var(--accent-border-strong); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.bookmark-add[aria-pressed="true"] svg { fill: currentColor; color: #e3a008; }
+.bookmark-menu { position: fixed; z-index: 45; width: max-content; min-width: 180px; max-width: min(300px, calc(100vw - 12px)); max-height: calc(100vh - 110px); padding: 5px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg-elevated); box-shadow: var(--shadow-popover); }
+.bookmark-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 33px; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary); font-size: 12px; text-align: left; white-space: nowrap; }
+.bookmark-menu-item:hover, .bookmark-menu-item:focus-visible, .bookmark-menu-item[aria-expanded=true] { background: var(--accent-soft); color: var(--accent-text); outline: none; }
+.bookmark-menu-item svg { width: 16px; height: 16px; }
+.bookmark-menu-item > svg:last-child:not(:first-child) { width: 12px; height: 12px; margin-left: 10px; }
+.bookmark-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bookmark-menu-divider { height: 1px; margin: 4px 6px; background: var(--line); }
+.bookmark-menu-note { max-width: 250px; margin: 0; padding: 9px 10px; color: var(--muted-text); font-size: 12px; line-height: 1.7; }
+
+/* ---------- Workspace and sidebar ---------- */
+.workspace { position: relative; flex: 1; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; }
+.sidebar { width: var(--sidebar-width, 210px); min-width: 150px; max-width: 420px; border-top: 0; border-right: 0; }
+.sidebar > .section-label { flex-shrink: 0; height: 50px; padding: 0 14px 0 17px; color: var(--muted-text); font-size: 12px; }
+#tree { padding: 0 8px 12px; }
+.tree-row { min-height: 32px; margin-block: 2px; }
+.tree-open span { font-size: 12px; }
+/* Chunked tree: "하위 폴더 더 보기 (N개 남음)" appends the next 200 folders.
+   Sits on the tree rhythm (32px row, text aligned past the toggle column) but reads as
+   a quiet action rather than another folder. */
+.tree-more-button { display: flex; align-items: center; gap: 7px; width: calc(100% - 4px); min-height: 30px; margin: 2px 2px 4px; padding: 4px 10px 4px 25px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: transparent; color: var(--accent-text); font-size: 12px; font-weight: 600; line-height: 1.4; text-align: left; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; transition: background-color .12s, border-color .12s; }
+.tree-more-button::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; margin-left: -12px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.tree-more-button:hover:enabled { border-style: solid; border-color: var(--accent-border-strong); background: var(--accent-softer); }
+.tree-more-button:active:enabled { background: var(--accent-soft); }
+.tree-more-button:focus-visible { outline: none; border-style: solid; border-color: var(--focus-ring); box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent); }
+.tree-more-button:disabled { border-color: var(--line); color: var(--muted-text); cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .tree-more-button { transition: none; } }
+@media (forced-colors: active) { .tree-more-button { border: 1px solid ButtonText; color: ButtonText; } .tree-more-button:focus-visible { outline: 2px solid Highlight; } }
+.main-pane, .browser, .inspector { border-top: 0; padding-top: 0; }
+
+/* ---------- Toolbar ---------- */
+.toolbar { flex: 0 0 50px; flex-wrap: nowrap; align-items: center; gap: 8px; height: 50px; padding: 7px 12px; border-bottom: 1px solid var(--line-subtle); }
+/* Earlier crumbs shrink and get clipped at the start; the current folder (last crumb) never does. */
+.breadcrumbs { flex: 1 1 150px; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; min-width: 70px; height: 32px; min-height: 0; max-height: none; padding: 0; overflow: hidden; }
+.breadcrumbs::after { content: ''; order: 99; flex: 1 1 0; min-width: 0; }
+.breadcrumbs button { flex: 0 1 auto; min-width: 24px; max-width: 130px; color: var(--muted-text); font-size: 12px; }
+.breadcrumbs button:last-child { flex-shrink: 0; min-width: 0; max-width: 60%; color: var(--text-primary); font-weight: 600; }
+.breadcrumbs svg { flex-shrink: 0; }
+.toolbar-toggle, .toolbar-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); font-size: 12px; white-space: nowrap; transition: border-color .12s, background-color .12s; }
+.toolbar-toggle svg, .toolbar-button svg { width: 16px; height: 16px; }
+.toolbar-toggle:hover:enabled, .toolbar-button:hover:enabled { border-color: var(--accent-border-strong); background: var(--bg-hover); }
+.toolbar-button:active:enabled { background: var(--accent-softer); }
+.toolbar-toggle[aria-pressed="true"] { border-color: var(--accent-border-strong); background: var(--accent-soft); color: var(--accent-text); }
+.toolbar .search-box { flex: 1 1 160px; min-width: 95px; max-width: 280px; height: 32px; }
+.toolbar select { flex: 0 1 auto; width: 102px; min-width: 76px; max-width: 112px; height: 32px; }
+.toolbar #sort-select { width: 86px; min-width: 73px; }
+.toolbar .view-setting { display: flex; flex: 0 0 auto; gap: 6px; }
+.view-setting input { width: 65px; }
+
+/* ---------- Grid density and cards ---------- */
+.grid-scroll { padding: 12px; }
+.file-grid { gap: 10px; }
+.file-card { border-radius: 9px; }
+/* Clean 4:3 media frame on a quiet canvas. */
+.thumb { height: auto; aspect-ratio: 4 / 3; margin: 6px 6px 0; border-radius: 5px; background: var(--bg-sunken); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); }
+.thumb > img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; background: transparent; box-shadow: none; }
+.thumb-label.generic-label { display: none; }
+.card-info { padding: 7px 8px 9px; }
+.card-name { font-size: 12px; line-height: 1.5; }
+.card-subpath { display: block; margin-top: 2px; overflow: hidden; color: var(--muted-text); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+.card-meta { margin-top: 5px; color: var(--muted-text); font-size: 11px; }
+
+/* ---------- Status bar ---------- */
+.status-bar { flex: 0 0 30px; height: 30px; min-width: 0; padding-inline: 14px; background: var(--bg-surface); color: var(--muted-text); font-size: 12px; }
+.status-bar > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#list-status { flex: 0 1 auto; color: var(--muted-strong); }
+/* Honest listing warning (flat view hit the 50,000 cap, or unreadable entries were skipped).
+   Amber pill on the warning tokens: >= 6.5:1 in light and dark (see done-6.md). */
+#list-status[data-state="warning"] { flex: 0 1 auto; height: 22px; padding: 0 10px 0 8px; border: 1px solid var(--warning-border); border-radius: 11px; background: var(--warning-soft); color: var(--warning); font-weight: 600; line-height: 20px; }
+#list-status[data-state="warning"]::before { content: '!'; display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 50%; background: currentColor; color: var(--warning-soft); font-size: 10px; font-weight: 800; line-height: 14px; text-align: center; vertical-align: -2px; }
+@media (forced-colors: active) {
+  #list-status[data-state="warning"] { border-color: CanvasText; }
+  #list-status[data-state="warning"]::before { background: CanvasText; color: Canvas; forced-color-adjust: none; }
+}
+.status-bar > .status-hint { flex: 0 1 auto; text-align: right; }
+
+/* ---------- Inspector density ---------- */
+.inspector-heading { height: 50px; padding-inline: 14px; }
+.inspector-heading small { display: none; }
+/* 10px grab zone (matches preview.css) so a near-miss does not select text in the grid. */
+.inspector-resizer { width: 10px; flex-basis: 10px; }
+.detail-preview { margin: 0 14px 10px; border-radius: 8px; }
+.detail-body { padding-inline: 16px; }
+
+@container (max-width: 820px) {
+  .toolbar-button { width: 32px; padding: 0; }
+  .toolbar-button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 690px) {
+  .toolbar { gap: 6px; }
+  .toolbar .breadcrumbs { flex-basis: 90px; }
+  .toolbar-toggle { width: 32px; padding: 0; }
+  .toolbar-toggle > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .toolbar .view-setting > span { display: none; }
+  .toolbar .view-setting input { width: 48px; }
+}
+@container (max-width: 540px) {
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px 32px minmax(0, 1fr); grid-template-areas: "crumb crumb toggle refresh search" "type sort sort sort size"; height: 84px; flex-basis: 84px; }
+  .toolbar #refresh-button { grid-area: refresh; }
+  .toolbar .breadcrumbs { grid-area: crumb; min-width: 0; }
+  .toolbar-toggle { grid-area: toggle; }
+  .toolbar .search-box { grid-area: search; min-width: 0; max-width: none; }
+  .toolbar #type-filter { grid-area: type; width: 100%; min-width: 0; max-width: none; }
+  .toolbar #sort-select { grid-area: sort; width: 100%; }
+  .toolbar .view-setting { grid-area: size; justify-self: end; }
+}
+@media (max-width: 1180px) { .sidebar { width: var(--sidebar-width, 185px); } }
+
+/* ---------- Folder sidebar: toggle, resizer, narrow-window drawer ----------
+   Hooks for app.js:
+   - width: --sidebar-width on :root; dragging adds body.resizing-sidebar.
+   - wide windows: collapsed with #sidebar-toggle[aria-expanded="false"] / body.sidebar-collapsed.
+   - <=900px: a slide-in drawer driven by body.sidebar-open (also .workspace.sidebar-open,
+     .sidebar.is-open). The drawer never relies on [hidden]: it slides with transform. */
+.sidebar-toggle[aria-expanded="false"] { color: var(--muted-text); }
+.sidebar-toggle[aria-expanded="true"] { color: var(--muted-strong); }
+.sidebar-resizer,
+.inspector-resizer { position: relative; z-index: 2; flex: 0 0 10px; width: 10px; cursor: col-resize; touch-action: none; outline: none; background: linear-gradient(90deg, transparent 4px, var(--line) 4px, var(--line) 5px, transparent 5px); transition: background-color .15s; }
+.sidebar-resizer { margin-left: -10px; }
+.sidebar-resizer::after,
+.inspector-resizer::after { content: ''; position: absolute; top: calc(50% - 21px); left: 3.5px; width: 3px; height: 42px; border-radius: 4px; background: var(--line-strong); transition: background-color .15s, height .15s, top .15s; }
+.sidebar-resizer:hover, .sidebar-resizer:focus-visible, .resizing-sidebar .sidebar-resizer,
+.inspector-resizer:hover, .inspector-resizer:focus-visible, .resizing-inspector .inspector-resizer { background-color: color-mix(in srgb, var(--accent) 12%, transparent); }
+.sidebar-resizer:hover::after, .sidebar-resizer:focus-visible::after, .resizing-sidebar .sidebar-resizer::after,
+.inspector-resizer:hover::after, .inspector-resizer:focus-visible::after, .resizing-inspector .inspector-resizer::after { top: calc(50% - 30px); height: 60px; background: var(--accent); }
+.sidebar-resizer:focus-visible, .inspector-resizer:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.resizing-sidebar, .resizing-sidebar * { cursor: col-resize !important; user-select: none !important; }
+.sidebar-scrim { display: none; }
+body:has(#sidebar-toggle[aria-expanded="false"]) .sidebar, body.sidebar-collapsed .sidebar,
+body:has(#sidebar-toggle[aria-expanded="false"]) .sidebar-resizer, body.sidebar-collapsed .sidebar-resizer { display: none; }
+
+@media (max-width: 900px) {
+  .sidebar-resizer, .sidebar-resizer[hidden] { display: none !important; }
+  /* Drawer: always laid out (even if app.js sets [hidden]); slid off-canvas when closed. */
+  .sidebar, .sidebar[hidden],
+  body:has(#sidebar-toggle[aria-expanded="false"]) .sidebar, body.sidebar-collapsed .sidebar { display: flex !important; }
+  .sidebar { position: absolute; inset: 0 auto 0 0; z-index: 30; width: min(var(--sidebar-width, 240px), 78vw); max-width: none; border-right: 1px solid var(--line); box-shadow: 10px 0 32px #0d0b2433; transform: translateX(-100%); visibility: hidden; transition: transform .22s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .22s; }
+  body.sidebar-open .sidebar, .workspace.sidebar-open .sidebar, .sidebar.is-open { transform: translateX(0); visibility: visible; transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
+  .sidebar-scrim { display: block; position: absolute; inset: 0; z-index: 29; background: var(--backdrop); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  body.sidebar-open .sidebar-scrim, .workspace.sidebar-open .sidebar-scrim { opacity: .55; pointer-events: auto; }
+  .path-bar { gap: 6px; padding-inline: 8px; }
+  .path-bar form { min-width: 120px; padding-inline: 10px 6px; }
+  .path-bar .primary-button { padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar-scrim, .sidebar-resizer, .sidebar-resizer::after, .inspector-resizer, .inspector-resizer::after { transition: none !important; }
+}
+
+/* ---------- Recursive view banner ---------- */
+.recursive-banner { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 5px 8px 5px 12px; border-bottom: 1px solid var(--accent-border); background: var(--accent-softer); color: var(--accent-text); font-size: 12px; line-height: 1.5; }
+.recursive-banner > svg { width: 16px; height: 16px; color: currentColor; }
+#recursive-banner-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.recursive-banner-off { flex: 0 0 auto; height: 26px; padding: 0 12px; border: 1px solid var(--accent-border-strong); border-radius: 6px; background: var(--bg-surface); color: var(--accent-text); font-size: 12px; font-weight: 600; }
+.recursive-banner-off:hover { background: var(--accent-soft); }
+.recursive-banner.is-limited, .recursive-banner[data-state="limited"] { border-bottom-color: var(--warning-border); background: var(--warning-soft); color: var(--warning); }
+.recursive-banner.is-limited > svg, .recursive-banner[data-state="limited"] > svg { color: currentColor; }
+/* Stale: files changed while the recursive scan was showing; offer a quiet refresh. */
+.recursive-banner[data-state="stale"] { border-bottom-color: var(--accent-border-strong); background: var(--accent-soft); color: var(--accent-text); }
+.recursive-banner[data-state="stale"] > svg { animation: banner-pulse 1.6s ease-in-out 2; }
+.recursive-banner-refresh { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--text-on-accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.recursive-banner-refresh:hover:enabled { border-color: var(--accent-hover); background: var(--accent-hover); }
+.recursive-banner-refresh svg { width: 14px; height: 14px; }
+.recursive-banner :is(.recursive-banner-refresh, .recursive-banner-off):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.recursive-banner:is(.is-limited, [data-state="limited"]) .recursive-banner-refresh { border-color: var(--warning); background: var(--warning); color: var(--bg-surface); }
+.recursive-banner:is(.is-limited, [data-state="limited"]) .recursive-banner-refresh:hover:enabled { background: color-mix(in srgb, var(--warning) 86%, var(--text-primary)); }
+.recursive-banner:is(.is-limited, [data-state="limited"]) .recursive-banner-off { border-color: var(--warning-border); color: var(--warning); }
+.recursive-banner:is(.is-limited, [data-state="limited"]) .recursive-banner-off:hover { background: var(--warning-soft); }
+@media (prefers-reduced-motion: reduce) { .recursive-banner[data-state="stale"] > svg { animation: none; } }
+
+/* ---------- Empty state recovery actions ---------- */
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.empty-actions:empty { display: none; }
+.empty-actions button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--accent-border); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--accent-text); font-size: 12px; font-weight: 600; }
+.empty-actions button:hover { border-color: var(--accent-border-strong); background: var(--accent-softer); }
+.empty-actions button:first-child { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
+.empty-actions button:first-child:hover { background: var(--accent-hover); }
+.empty-actions svg { width: 15px; height: 15px; }
+
+/* ---------- Toast: message + optional action + close ---------- */
+.toast { display: inline-flex; align-items: center; gap: 10px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 10px 10px 10px 16px; border-left: 4px solid #a89bff; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+#toast-message { flex: 1 1 auto; min-width: 0; }
+.toast-action { flex: 0 0 auto; height: 28px; padding: 0 12px; border: 1px solid #ffffff40; border-radius: 6px; background: #ffffff1a; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.toast-action:hover { background: #ffffff33; }
+.toast-close { display: grid; flex: 0 0 auto; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #d9d8ea; }
+.toast-close:hover { background: #ffffff1f; color: #fff; }
+.toast-close svg { width: 14px; height: 14px; }
+.toast :focus-visible { outline: 2px solid #c4b6ff; outline-offset: 1px; }
+.toast.is-error, .toast.error, .toast[data-type="error"] { border-left-color: #ff7d8a; background: #3d2430; }
+.toast.is-warning, .toast.warning, .toast[data-type="warning"] { border-left-color: #f5b83d; }
+.toast.is-success, .toast.success, .toast[data-type="success"] { border-left-color: #5ccf9c; }
+
+/* ---------- Status bar: keep the operation hint readable instead of dropping it ---------- */
+@media (max-width: 760px) {
+  .status-bar > .status-hint { display: none; }
+}

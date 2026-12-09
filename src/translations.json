@@ -1,0 +1,3882 @@
+{
+  "마크다운 · {0} · {1}줄{2}": [
+    "Markdown · {0} · {1} lines{2}",
+    "Markdown · {0} · {1} 行{2}",
+    "Markdown · {0} · {1} 行{2}"
+  ],
+  "HTML · {0} · {1}줄{2}": [
+    "HTML · {0} · {1} lines{2}",
+    "HTML · {0} · {1} 行{2}",
+    "HTML · {0} · {1} 行{2}"
+  ],
+  "마크다운 (MD)": [
+    "Markdown (MD)",
+    "Markdown (MD)",
+    "Markdown (MD)"
+  ],
+  "HTML": [
+    "HTML",
+    "HTML",
+    "HTML"
+  ],
+  "빠른 필터": [
+    "Quick filters",
+    "快捷筛选",
+    "クイックフィルター"
+  ],
+  "문서 · 웹": [
+    "Documents and web",
+    "文档与网页",
+    "文書・ウェブ"
+  ],
+  "이미지 · 영상": [
+    "Images and videos",
+    "图像与视频",
+    "画像・動画"
+  ],
+  "디자인 · 애니메이션": [
+    "Design and animation",
+    "设计与动画",
+    "デザイン・アニメーション"
+  ],
+  "압축": [
+    "Archives",
+    "压缩包",
+    "圧縮ファイル"
+  ],
+  "현재 폴더 확장자": [
+    "Extensions in this folder",
+    "当前文件夹中的扩展名",
+    "現在のフォルダーの拡張子"
+  ],
+  "파일 형식 필터 선택": [
+    "Select file types",
+    "选择文件类型",
+    "ファイル形式を選択"
+  ],
+  "형식 필터": [
+    "File type filters",
+    "文件类型筛选",
+    "形式フィルター"
+  ],
+  "전체 해제": [
+    "Clear all",
+    "全部清除",
+    "すべて解除"
+  ],
+  "필터 닫기": [
+    "Close filters",
+    "关闭筛选",
+    "フィルターを閉じる"
+  ],
+  "{0} 외 {1}": [
+    "{0} +{1}",
+    "{0} 等（另有 {1} 项）",
+    "{0} ほか {1} 件"
+  ],
+  "{0} 필터 해제": [
+    "Remove {0} filter",
+    "移除 {0} 筛选",
+    "{0} フィルターを解除"
+  ],
+  "적용된 형식 필터": [
+    "Active file type filters",
+    "已应用的文件类型筛选",
+    "適用中の形式フィルター"
+  ],
+  "마크다운": [
+    "Markdown",
+    "Markdown",
+    "Markdown"
+  ],
+  "HTML 화면": [
+    "HTML preview",
+    "HTML 页面",
+    "HTML プレビュー"
+  ],
+  "렌더링": [
+    "Rendered",
+    "渲染",
+    "プレビュー"
+  ],
+  "원문": [
+    "Source",
+    "原文",
+    "原文"
+  ],
+  "화면 보기": [
+    "Page",
+    "页面",
+    "ページ表示"
+  ],
+  "소스 보기": [
+    "Source",
+    "源代码",
+    "ソース表示"
+  ],
+  "[이미지: {0}]": [
+    "[Image: {0}]",
+    "[图片: {0}]",
+    "[画像: {0}]"
+  ],
+  "휠로 스크롤 · 소스 보기에서 선택·복사 · 양쪽 화살표로 파일 이동": [
+    "Scroll with the wheel · Select and copy in Source · Use the side arrows to change files",
+    "滚动滚轮可浏览页面 · 在“源代码”中选择并复制 · 使用两侧箭头切换文件",
+    "ホイールでスクロール · 「ソース表示」で選択・コピー · 左右の矢印でファイルを切り替え"
+  ],
+  "서식 미리보기": [
+    "Formatted preview",
+    "格式预览",
+    "書式付きプレビュー"
+  ],
+  "스크립트 차단됨": [
+    "Scripts blocked",
+    "已阻止脚本",
+    "スクリプトをブロック"
+  ],
+  "비어 있는 마크다운 파일입니다.": [
+    "This Markdown file is empty.",
+    "此 Markdown 文件为空。",
+    "この Markdown ファイルは空です。"
+  ],
+  "비어 있는 HTML 파일입니다.": [
+    "This HTML file is empty.",
+    "此 HTML 文件为空。",
+    "この HTML ファイルは空です。"
+  ],
+  "텍스트 · TXT / LOG / CSV / JSON / 소스 코드": [
+    "Text · TXT / LOG / CSV / JSON / Source code",
+    "文本 · TXT / LOG / CSV / JSON / 源代码",
+    "テキスト · TXT / LOG / CSV / JSON / ソースコード"
+  ],
+  "원문을 읽고 선택할 수 있습니다. UTF-8·UTF-16·한글 CP949/EUC-KR을 지원합니다. 긴 파일은 앞부분 최대 1MB / 200,000자를 표시합니다.": [
+    "Read and select text in UTF-8, UTF-16, or Korean CP949/EUC-KR. Long files show up to the first 1 MB or 200,000 characters.",
+    "可阅读和选择文本，支持 UTF-8、UTF-16 和韩文 CP949/EUC-KR。长文件最多显示开头的 1 MB 或 200,000 个字符。",
+    "原文を読んで選択できます。UTF-8、UTF-16、韓国語 CP949/EUC-KR に対応しています。長いファイルは先頭から最大 1 MB または 200,000 文字まで表示します。"
+  ],
+  "마크다운 · MD / MARKDOWN": [
+    "Markdown · MD / MARKDOWN",
+    "Markdown · MD / MARKDOWN",
+    "Markdown · MD / MARKDOWN"
+  ],
+  "목록에서 제목, 목록, 표를 미리 볼 수 있습니다. 미리보기 패널과 크게 보기에서 원문으로 전환할 수 있습니다.": [
+    "Cards show headings, lists, and tables. Switch to the source in the preview panel or expanded view.",
+    "文件卡片显示标题、列表和表格。可在预览面板或放大视图中切换到原文。",
+    "一覧で見出し、リスト、表を確認できます。プレビューパネルと拡大表示では原文に切り替えられます。"
+  ],
+  "HTML · HTML / HTM": [
+    "HTML · HTML / HTM",
+    "HTML · HTML / HTM",
+    "HTML · HTML / HTM"
+  ],
+  "목록과 미리보기에서 HTML 화면을 표시합니다. 스크립트와 외부 요청을 차단하며 소스 보기로 원문을 확인할 수 있습니다.": [
+    "Cards and previews show the HTML page. Scripts and external requests are blocked. Choose Source to read the original HTML.",
+    "文件卡片和预览中显示 HTML 页面。脚本和外部请求会被阻止。选择“源代码”可查看原始 HTML。",
+    "一覧とプレビューに HTML ページを表示します。スクリプトと外部リクエストはブロックされます。「ソース表示」で元の HTML を確認できます。"
+  ],
+  "TDTS 타임시트": [
+    "TDTS timesheet",
+    "TDTS 摄影表",
+    "TDTS タイムシート"
+  ],
+  "프레임": [
+    "Frame",
+    "帧",
+    "フレーム"
+  ],
+  "컷 {0}": [
+    "Cut {0}",
+    "镜头 {0}",
+    "カット {0}"
+  ],
+  "트랙 {0}": [
+    "Track {0}",
+    "轨道 {0}",
+    "トラック {0}"
+  ],
+  "타임라인 {0}": [
+    "Timeline {0}",
+    "时间轴 {0}",
+    "タイムライン {0}"
+  ],
+  "{0}프레임": [
+    "{0} frames",
+    "{0} 帧",
+    "{0} フレーム"
+  ],
+  "빈 칸은 새 지시가 없는 프레임이고, ×는 빈 셀입니다.": [
+    "A blank means no new instruction on that frame. × marks an empty cel.",
+    "空白表示该帧没有新指示，× 表示空白动画格。",
+    "空欄はそのコマに新しい指示がないことを示し、× は空セルを示します。"
+  ],
+  "최대 {0}개 타임라인, {1}프레임, {2}개 트랙까지 표시합니다.": [
+    "Showing up to {0} timelines, {1} frames and {2} tracks.",
+    "最多显示 {0} 条时间轴、{1} 帧和 {2} 条轨道。",
+    "最大 {0} タイムライン、{1} フレーム、{2} トラックまで表示します。"
+  ],
+  "TDTS 타임시트를 읽을 수 없습니다. 파일에 유효한 타임라인이 있는지 확인해 주세요.": [
+    "Could not read the TDTS timesheet. Check that the file contains a valid timeline.",
+    "无法读取 TDTS 摄影表。请确认文件包含有效的时间轴。",
+    "TDTS タイムシートを読み込めません。ファイルに有効なタイムラインが含まれているか確認してください。"
+  ],
+  "프레임별 트랙 이름과 셀 번호를 타임시트로 표시합니다.": [
+    "Shows track names and cel numbers by frame in a timesheet.",
+    "以摄影表显示每帧的轨道名称和动画格编号。",
+    "各フレームのトラック名とセル番号をタイムシートに表示します。"
+  ],
+  "열기 →": [
+    "Open →",
+    "打开 →",
+    "開く →"
+  ],
+  "설정": [
+    "Settings",
+    "设置",
+    "設定"
+  ],
+  "설정 닫기": [
+    "Close settings",
+    "关闭设置",
+    "設定を閉じる"
+  ],
+  "표시 언어": [
+    "Display language",
+    "显示语言",
+    "表示言語"
+  ],
+  "시스템 언어 (기본)": [
+    "System language (default)",
+    "系统语言（默认）",
+    "システム言語（既定）"
+  ],
+  "지원하지 않는 시스템 언어는 영어로 표시합니다. 적용하면 화면을 새로 불러옵니다.": [
+    "Unsupported system languages use English. Applying reloads the interface.",
+    "不支持的系统语言将使用英语。应用后会重新加载界面。",
+    "未対応のシステム言語では英語を使用します。適用すると画面を再読み込みします。"
+  ],
+  "시스템 언어: {0}": [
+    "System language: {0}",
+    "系统语言：{0}",
+    "システム言語: {0}"
+  ],
+  "적용": [
+    "Apply",
+    "应用",
+    "適用"
+  ],
+  "{0} 하위 폴더 펼치기": [
+    "Expand subfolders of {0}",
+    "展开 {0} 的子文件夹",
+    "{0} のサブフォルダーを展開"
+  ],
+  "불러오는 중…": [
+    "Loading…",
+    "正在加载…",
+    "読み込み中…"
+  ],
+  "하위 폴더 없음": [
+    "No subfolders",
+    "没有子文件夹",
+    "サブフォルダーなし"
+  ],
+  "폴더를 불러오는 중…": [
+    "Loading folder…",
+    "正在加载文件夹…",
+    "フォルダーを読み込み中…"
+  ],
+  "폴더 {0}개 · 파일 {1}개": [
+    "{0} folders · {1} files",
+    "{0} 个文件夹 · {1} 个文件",
+    "フォルダー {0} 個 · ファイル {1} 個"
+  ],
+  "폴더를 열 수 없습니다.": [
+    "Cannot open the folder.",
+    "无法打开文件夹。",
+    "フォルダーを開けません。"
+  ],
+  "{0}개 항목{1}": [
+    "{0} items{1}",
+    "{0} 个项目{1}",
+    "{0} 項目{1}"
+  ],
+  " / 전체 {0}개": [
+    " / {0} total",
+    " / 共 {0} 个",
+    " / 全 {0} 項目"
+  ],
+  "검색 결과가 없습니다": [
+    "No results found",
+    "没有搜索结果",
+    "検索結果がありません"
+  ],
+  "폴더가 비어 있습니다": [
+    "This folder is empty",
+    "此文件夹为空",
+    "フォルダーは空です"
+  ],
+  "다른 이름이나 파일 형식으로 찾아보세요.": [
+    "Try another name or file type.",
+    "请尝试其他名称或文件类型。",
+    "別の名前やファイル形式で検索してください。"
+  ],
+  "파일을 추가한 뒤 새로고침을 눌러 주세요.": [
+    "Add files, then refresh.",
+    "添加文件后请刷新。",
+    "ファイルを追加してから更新してください。"
+  ],
+  "폴더": [
+    "Folder",
+    "文件夹",
+    "フォルダー"
+  ],
+  "파일": [
+    "File",
+    "文件",
+    "ファイル"
+  ],
+  "지원하지 않는 형식": [
+    "Unsupported format",
+    "不支持的格式",
+    "未対応の形式"
+  ],
+  "하위 폴더": [
+    "Subfolder",
+    "子文件夹",
+    "サブフォルダー"
+  ],
+  "미리보기 없음": [
+    "No preview",
+    "无预览",
+    "プレビューなし"
+  ],
+  "페이지 크기 오류": [
+    "Invalid page size",
+    "页面尺寸无效",
+    "ページサイズが無効です"
+  ],
+  "{0} · 전체 {1}페이지": [
+    "{0} · {1} pages",
+    "{0} · 共 {1} 页",
+    "{0} · 全 {1} ページ"
+  ],
+  "시간 초과": [
+    "Timed out",
+    "超时",
+    "タイムアウト"
+  ],
+  "암호로 보호된 PDF입니다. 원본 프로그램에서 확인해 주세요.": [
+    "This PDF is password protected. Open it in its original application.",
+    "此 PDF 受密码保护。请使用原始程序打开。",
+    "パスワードで保護された PDF です。元のアプリで確認してください。"
+  ],
+  "PDF 미리보기를 생성하지 못했습니다. {0}": [
+    "Could not create the PDF preview. {0}",
+    "无法生成 PDF 预览。{0}",
+    "PDF プレビューを生成できませんでした。{0}"
+  ],
+  "처리 시간이 초과되었습니다.": [
+    "Processing timed out.",
+    "处理超时。",
+    "処理がタイムアウトしました。"
+  ],
+  "파일의 호환성이나 손상 여부를 확인해 주세요.": [
+    "Check the file's compatibility and integrity.",
+    "请检查文件兼容性或是否损坏。",
+    "ファイルの互換性や破損の有無を確認してください。"
+  ],
+  "표시할 시트가 없습니다.": [
+    "No sheets to display.",
+    "没有可显示的工作表。",
+    "表示するシートがありません。"
+  ],
+  "휠로 내용 스크롤 · 상단 확대 버튼으로 크게 보기": [
+    "Wheel to scroll · Expand button for a larger view",
+    "滚轮滚动内容 · 点击上方放大按钮",
+    "ホイールでスクロール · 上部の拡大ボタンで大きく表示"
+  ],
+  "이미지 클릭으로 확대 · 휠로 이전 / 다음": [
+    "Click image to expand · Wheel for previous / next",
+    "点击图片放大 · 滚轮切换上一项 / 下一项",
+    "画像をクリックで拡大 · ホイールで前へ / 次へ"
+  ],
+  "선택·복사": [
+    "Select / copy",
+    "选择 / 复制",
+    "選択・コピー"
+  ],
+  "휠": [
+    "Wheel",
+    "滚轮",
+    "ホイール"
+  ],
+  "로 내용 스크롤 ·": [
+    "to scroll ·",
+    "滚动内容 ·",
+    "でスクロール ·"
+  ],
+  "우클릭": [
+    "Right-click",
+    "右键",
+    "右クリック"
+  ],
+  "좌클릭": [
+    "Left-click",
+    "左键",
+    "左クリック"
+  ],
+  "다음 ·": [
+    "next ·",
+    "下一项 ·",
+    "次へ ·"
+  ],
+  "관리 메뉴 ·": [
+    "manage ·",
+    "管理菜单 ·",
+    "管理メニュー ·"
+  ],
+  "이동": [
+    "navigate",
+    "切换",
+    "移動"
+  ],
+  "내용": [
+    "Content",
+    "内容",
+    "内容"
+  ],
+  "이미지 위에서": [
+    "On the image:",
+    "在图片上：",
+    "画像上で"
+  ],
+  "관리 메뉴": [
+    "Manage",
+    "管理菜单",
+    "管理メニュー"
+  ],
+  "{0} 미리보기": [
+    "Preview of {0}",
+    "{0} 的预览",
+    "{0} のプレビュー"
+  ],
+  "비어 있는 텍스트 파일입니다.": [
+    "This text file is empty.",
+    "此文本文件为空。",
+    "空のテキストファイルです。"
+  ],
+  "미리보기를 찾을 수 없습니다": [
+    "No preview available",
+    "无可用预览",
+    "プレビューがありません"
+  ],
+  "● 애니메이션": [
+    "● Animated",
+    "● 动画",
+    "● アニメーション"
+  ],
+  "셀 내용": [
+    "Cells",
+    "单元格内容",
+    "セル内容"
+  ],
+  "텍스트": [
+    "Text",
+    "文本",
+    "テキスト"
+  ],
+  "같은 이름": [
+    "Same-name",
+    "同名",
+    "同名"
+  ],
+  "동일 이름 이미지": [
+    "Same-name image",
+    "同名图片",
+    "同名の画像"
+  ],
+  "첫 페이지": [
+    "First page",
+    "第一页",
+    "最初のページ"
+  ],
+  "미리보기": [
+    "Preview",
+    "预览",
+    "プレビュー"
+  ],
+  "미리보기를 불러오는 중…": [
+    "Loading preview…",
+    "正在加载预览…",
+    "プレビューを読み込み中…"
+  ],
+  "이 형식은 내용 미리보기를 지원하지 않습니다. 탐색기에서 원본 파일을 확인해 주세요.": [
+    "Content preview is unavailable for this format. View the original in File Explorer.",
+    "此格式不支持内容预览。请在资源管理器中查看原文件。",
+    "この形式の内容プレビューには対応していません。エクスプローラーで元のファイルを確認してください。"
+  ],
+  "미리보기 정보 없음": [
+    "No preview information",
+    "无预览信息",
+    "プレビュー情報なし"
+  ],
+  "애니메이션": [
+    "Animated",
+    "动画",
+    "アニメーション"
+  ],
+  "파일명을 복사했습니다.": [
+    "File name copied.",
+    "已复制文件名。",
+    "ファイル名をコピーしました。"
+  ],
+  "경로를 복사했습니다.": [
+    "Path copied.",
+    "已复制路径。",
+    "パスをコピーしました。"
+  ],
+  "폴더 열기": [
+    "Open folder",
+    "打开文件夹",
+    "フォルダーを開く"
+  ],
+  "북마크 추가": [
+    "Add bookmark",
+    "添加书签",
+    "ブックマークに追加"
+  ],
+  "탐색기에서 보기": [
+    "Show in File Explorer",
+    "在资源管理器中显示",
+    "エクスプローラーで表示"
+  ],
+  "경로 복사": [
+    "Copy path",
+    "复制路径",
+    "パスをコピー"
+  ],
+  "새로고침": [
+    "Refresh",
+    "刷新",
+    "更新"
+  ],
+  "폴더 관리": [
+    "Manage folder",
+    "管理文件夹",
+    "フォルダーを管理"
+  ],
+  "미리보기를 만들 수 없습니다. 파일 정보를 확인해 주세요.": [
+    "Cannot create a preview. Check the file information.",
+    "无法创建预览。请检查文件信息。",
+    "プレビューを作成できません。ファイル情報を確認してください。"
+  ],
+  "선택한 파일의 썸네일을 다시 생성했습니다.": [
+    "Thumbnail regenerated.",
+    "已重新生成所选文件的缩略图。",
+    "選択したファイルのサムネイルを再生成しました。"
+  ],
+  "크게 미리보기": [
+    "Large preview",
+    "放大预览",
+    "大きくプレビュー"
+  ],
+  "기본 프로그램으로 열기": [
+    "Open with default app",
+    "使用默认程序打开",
+    "既定のアプリで開く"
+  ],
+  "PNG / JPG로 변환": [
+    "Convert to PNG / JPG",
+    "转换为 PNG / JPG",
+    "PNG / JPG に変換"
+  ],
+  "PNG로 저장…": [
+    "Save as PNG…",
+    "保存为 PNG…",
+    "PNG で保存…"
+  ],
+  "JPG로 저장…": [
+    "Save as JPG…",
+    "保存为 JPG…",
+    "JPG で保存…"
+  ],
+  "파일명 복사": [
+    "Copy file name",
+    "复制文件名",
+    "ファイル名をコピー"
+  ],
+  "해당 썸네일 다시 생성": [
+    "Regenerate thumbnail",
+    "重新生成缩略图",
+    "サムネイルを再生成"
+  ],
+  "파일 관리": [
+    "Manage file",
+    "管理文件",
+    "ファイルを管理"
+  ],
+  "정렬": [
+    "Sort",
+    "排序",
+    "並べ替え"
+  ],
+  "이름순": [
+    "Name",
+    "名称",
+    "名前順"
+  ],
+  "최근 수정순": [
+    "Recently modified",
+    "最近修改",
+    "更新日時順"
+  ],
+  "큰 파일순": [
+    "Largest first",
+    "大小降序",
+    "サイズの大きい順"
+  ],
+  "썸네일 크기": [
+    "Thumbnail size",
+    "缩略图大小",
+    "サムネイルのサイズ"
+  ],
+  "작게": [
+    "Small",
+    "小",
+    "小"
+  ],
+  "보통": [
+    "Medium",
+    "中",
+    "中"
+  ],
+  "크게": [
+    "Large",
+    "大",
+    "大"
+  ],
+  "아주 크게": [
+    "Extra large",
+    "特大",
+    "特大"
+  ],
+  "미리보기 패널 표시": [
+    "Show preview panel",
+    "显示预览面板",
+    "プレビューパネルを表示"
+  ],
+  "파일 영역 보기": [
+    "File view",
+    "文件视图",
+    "ファイル表示"
+  ],
+  "미리보기 패널 펼치기": [
+    "Expand preview panel",
+    "展开预览面板",
+    "プレビューパネルを展開"
+  ],
+  "미리보기 패널 접기": [
+    "Collapse preview panel",
+    "折叠预览面板",
+    "プレビューパネルを折りたたむ"
+  ],
+  "{0}픽셀": [
+    "{0} pixels",
+    "{0} 像素",
+    "{0} ピクセル"
+  ],
+  "버전 {0} · ": [
+    "Version {0} · ",
+    "版本 {0} · ",
+    "バージョン {0} · "
+  ],
+  "Ghostscript 감지됨 · EPS 변환 사용 가능": [
+    "Ghostscript detected · EPS conversion available",
+    "已检测到 Ghostscript · 可转换 EPS",
+    "Ghostscript 検出済み · EPS 変換が利用可能"
+  ],
+  "Ghostscript 미설치 · EPS는 내장 또는 Windows 미리보기 사용": [
+    "Ghostscript not installed · EPS uses embedded or Windows previews",
+    "未安装 Ghostscript · EPS 使用内嵌或 Windows 预览",
+    "Ghostscript 未インストール · EPS は埋め込みまたは Windows プレビューを使用"
+  ],
+  "저장된 설정을 불러오지 못했습니다. {0}": [
+    "Could not load saved settings. {0}",
+    "无法加载已保存的设置。{0}",
+    "保存された設定を読み込めませんでした。{0}"
+  ],
+  "폴더 경로를 복사했습니다.": [
+    "Folder path copied.",
+    "已复制文件夹路径。",
+    "フォルダーのパスをコピーしました。"
+  ],
+  "북마크 폴더를 열 수 없습니다. {0}": [
+    "Cannot open the bookmarked folder. {0}",
+    "无法打开书签文件夹。{0}",
+    "ブックマークのフォルダーを開けません。{0}"
+  ],
+  "{0} 하위 폴더": [
+    "Subfolders of {0}",
+    "{0} 的子文件夹",
+    "{0} のサブフォルダー"
+  ],
+  "북마크 {0} 열기": [
+    "Open bookmark {0}",
+    "打开书签 {0}",
+    "ブックマーク {0} を開く"
+  ],
+  "북마크에서 삭제했습니다.": [
+    "Bookmark removed.",
+    "已删除书签。",
+    "ブックマークを削除しました。"
+  ],
+  "북마크에 추가했습니다.": [
+    "Bookmark added.",
+    "已添加书签。",
+    "ブックマークに追加しました。"
+  ],
+  "북마크를 변경했습니다.": [
+    "Bookmark updated.",
+    "已更新书签。",
+    "ブックマークを変更しました。"
+  ],
+  "북마크를 변경하지 못했습니다. {0}": [
+    "Could not update the bookmark. {0}",
+    "无法更新书签。{0}",
+    "ブックマークを変更できませんでした。{0}"
+  ],
+  "현재 폴더 북마크 해제": [
+    "Remove current bookmark",
+    "取消当前文件夹书签",
+    "現在のフォルダーのブックマークを解除"
+  ],
+  "현재 폴더 추가": [
+    "Add current folder",
+    "添加当前文件夹",
+    "現在のフォルダーを追加"
+  ],
+  "다른 폴더 선택…": [
+    "Choose another folder…",
+    "选择其他文件夹…",
+    "別のフォルダーを選択…"
+  ],
+  "북마크 관리": [
+    "Manage bookmarks",
+    "管理书签",
+    "ブックマークを管理"
+  ],
+  "더 많은 북마크": [
+    "More bookmarks",
+    "更多书签",
+    "その他のブックマーク"
+  ],
+  "다른 폴더 추가…": [
+    "Add another folder…",
+    "添加其他文件夹…",
+    "別のフォルダーを追加…"
+  ],
+  "북마크 바 관리": [
+    "Manage bookmark bar",
+    "管理书签栏",
+    "ブックマークバーを管理"
+  ],
+  "드래그로 순서 변경 · 우클릭으로 관리": [
+    "Drag to reorder · Right-click to manage",
+    "拖动调整顺序 · 右键管理",
+    "ドラッグで並べ替え · 右クリックで管理"
+  ],
+  "폴더 추가": [
+    "Add folder",
+    "添加文件夹",
+    "フォルダーを追加"
+  ],
+  "북마크 관리 닫기": [
+    "Close bookmark manager",
+    "关闭书签管理",
+    "ブックマーク管理を閉じる"
+  ],
+  "북마크 관리 목록": [
+    "Bookmark list",
+    "书签列表",
+    "ブックマーク一覧"
+  ],
+  "북마크 표시 이름 변경": [
+    "Rename bookmark label",
+    "修改书签显示名称",
+    "ブックマークの表示名を変更"
+  ],
+  "표시 이름 변경": [
+    "Rename label",
+    "修改显示名称",
+    "表示名を変更"
+  ],
+  "북마크 표시 이름": [
+    "Bookmark label",
+    "书签显示名称",
+    "ブックマークの表示名"
+  ],
+  "실제 폴더 이름은 바뀌지 않습니다. 비우면 원래 폴더 이름을 사용합니다.": [
+    "The folder's actual name is unchanged. Leave blank to use its original name.",
+    "不会更改实际文件夹名称。留空则使用原名称。",
+    "実際のフォルダー名は変わりません。空欄にすると元の名前を使用します。"
+  ],
+  "취소": [
+    "Cancel",
+    "取消",
+    "キャンセル"
+  ],
+  "저장": [
+    "Save",
+    "保存",
+    "保存"
+  ],
+  "이름 변경 닫기": [
+    "Close rename",
+    "关闭重命名",
+    "名前の変更を閉じる"
+  ],
+  "이름을 저장하지 못했습니다. 입력 내용을 확인해 주세요.": [
+    "Could not save the name. Check your input.",
+    "无法保存名称。请检查输入内容。",
+    "名前を保存できませんでした。入力内容を確認してください。"
+  ],
+  "순서 이동": [
+    "Move",
+    "移动顺序",
+    "順序を移動"
+  ],
+  "맨 앞으로": [
+    "Move to first",
+    "移到最前",
+    "先頭へ"
+  ],
+  "왼쪽으로": [
+    "Move left",
+    "向左移动",
+    "左へ"
+  ],
+  "오른쪽으로": [
+    "Move right",
+    "向右移动",
+    "右へ"
+  ],
+  "맨 뒤로": [
+    "Move to last",
+    "移到最后",
+    "末尾へ"
+  ],
+  "연결 폴더 변경…": [
+    "Change linked folder…",
+    "更改关联文件夹…",
+    "リンク先フォルダーを変更…"
+  ],
+  "북마크 삭제": [
+    "Remove bookmark",
+    "删除书签",
+    "ブックマークを削除"
+  ],
+  "{0} 북마크 관리": [
+    "Manage bookmark {0}",
+    "管理书签 {0}",
+    "ブックマーク {0} を管理"
+  ],
+  "등록한 북마크가 없습니다.": [
+    "No bookmarks yet.",
+    "尚未添加书签。",
+    "ブックマークがありません。"
+  ],
+  "앞으로 이동": [
+    "Move earlier",
+    "向前移动",
+    "前へ移動"
+  ],
+  "뒤로 이동": [
+    "Move later",
+    "向后移动",
+    "後ろへ移動"
+  ],
+  "{0} 관리 메뉴": [
+    "Manage {0}",
+    "管理 {0}",
+    "{0} の管理メニュー"
+  ],
+  "이미지로 변환": [
+    "Convert to image",
+    "转换为图片",
+    "画像に変換"
+  ],
+  "저장 형식": [
+    "Output format",
+    "保存格式",
+    "保存形式"
+  ],
+  "PNG · 투명 배경 유지": [
+    "PNG · Preserve transparency",
+    "PNG · 保留透明背景",
+    "PNG · 透明背景を維持"
+  ],
+  "JPG · 흰색 배경 / 품질 95": [
+    "JPG · White background / quality 95",
+    "JPG · 白色背景 / 质量 95",
+    "JPG · 白背景 / 品質 95"
+  ],
+  "새 파일로 저장합니다. 저장 위치와 파일 이름은 다음 창에서 선택하세요.": [
+    "Saves a new file. Choose its location and name in the next window.",
+    "将保存为新文件。请在下一个窗口选择保存位置和名称。",
+    "新しいファイルに保存します。次のウィンドウで保存先と名前を指定してください。"
+  ],
+  "저장 위치 선택…": [
+    "Choose save location…",
+    "选择保存位置…",
+    "保存先を選択…"
+  ],
+  "이미지 변환 닫기": [
+    "Close image conversion",
+    "关闭图片转换",
+    "画像変換を閉じる"
+  ],
+  "저장할 이미지": [
+    "Image to save",
+    "待保存的图片",
+    "保存する画像"
+  ],
+  "저장할 이미지를 준비하는 중…": [
+    "Preparing image…",
+    "正在准备图片…",
+    "画像を準備中…"
+  ],
+  "이 파일은 이미지 미리보기가 없어 PNG/JPG로 변환할 수 없습니다. 텍스트·시트 내용만 표시되는 파일은 제외됩니다.": [
+    "This file has no image preview to convert. Text-only and cell-only previews cannot be saved as PNG/JPG.",
+    "此文件没有可转换的图片预览。仅显示文本或单元格内容的文件无法保存为 PNG/JPG。",
+    "画像プレビューがないため変換できません。テキストやセル内容のみのファイルは PNG/JPG 保存の対象外です。"
+  ],
+  "이미지 해상도가 변환 범위를 넘습니다.": [
+    "Image resolution exceeds the conversion limit.",
+    "图片分辨率超过转换限制。",
+    "画像の解像度が変換の上限を超えています。"
+  ],
+  "원본 해상도": [
+    "Original resolution",
+    "原始分辨率",
+    "元の解像度"
+  ],
+  "미리보기 해상도": [
+    "Preview resolution",
+    "预览分辨率",
+    "プレビューの解像度"
+  ],
+  "표시된 이미지 한 장을 저장합니다. PDF는 첫 페이지, 영상·SWF는 대표 장면입니다.": [
+    "Saves the displayed image: first page for PDFs, representative frame for video/SWF.",
+    "保存当前显示的一张图片：PDF 保存第一页，视频和 SWF 保存代表画面。",
+    "表示中の画像 1 枚を保存します。PDF は最初のページ、動画・SWF は代表フレームです。"
+  ],
+  "변환할 수 없습니다": [
+    "Cannot convert",
+    "无法转换",
+    "変換できません"
+  ],
+  "{0} 저장 완료 · {1} × {2}\n{3}": [
+    "{0} saved · {1} × {2}\n{3}",
+    "{0} 已保存 · {1} × {2}\n{3}",
+    "{0} 保存完了 · {1} × {2}\n{3}"
+  ],
+  "폴더 또는 파일을 찾을 수 없습니다. 경로를 확인해 주세요.": [
+    "Folder or file not found. Check the path.",
+    "找不到文件夹或文件。请检查路径。",
+    "フォルダーまたはファイルが見つかりません。パスを確認してください。"
+  ],
+  "이 폴더 또는 파일에 접근할 권한이 없습니다.": [
+    "Access to this folder or file is denied.",
+    "没有访问此文件夹或文件的权限。",
+    "このフォルダーまたはファイルへのアクセス権がありません。"
+  ],
+  "폴더 경로를 입력해 주세요.": [
+    "Enter a folder path.",
+    "请输入文件夹路径。",
+    "フォルダーのパスを入力してください。"
+  ],
+  "요청을 처리하지 못했습니다.": [
+    "Could not process the request.",
+    "无法处理请求。",
+    "要求を処理できませんでした。"
+  ],
+  "등록된 북마크를 선택해 주세요.": [
+    "Select a registered bookmark.",
+    "请选择已添加的书签。",
+    "登録済みのブックマークを選択してください。"
+  ],
+  "미리보기 요청이 취소되었습니다.": [
+    "Preview request canceled.",
+    "预览请求已取消。",
+    "プレビューの要求がキャンセルされました。"
+  ],
+  "미리보기 처리를 완료하지 못했습니다.": [
+    "Could not finish the preview.",
+    "无法完成预览处理。",
+    "プレビュー処理を完了できませんでした。"
+  ],
+  "미리보기 처리 시간이 초과되었습니다. 탐색기에서 원본을 확인해 주세요.": [
+    "Preview timed out. View the original in File Explorer.",
+    "预览处理超时。请在资源管理器中查看原文件。",
+    "プレビュー処理がタイムアウトしました。エクスプローラーで元のファイルを確認してください。"
+  ],
+  "파일을 읽는 중 오류가 발생했습니다.": [
+    "An error occurred while reading the file.",
+    "读取文件时发生错误。",
+    "ファイルの読み込み中にエラーが発生しました。"
+  ],
+  "파일을 선택해 주세요.": [
+    "Select a file.",
+    "请选择文件。",
+    "ファイルを選択してください。"
+  ],
+  "미리 볼 기준 폴더 선택": [
+    "Choose a root folder to preview",
+    "选择要预览的根文件夹",
+    "プレビューするルートフォルダーを選択"
+  ],
+  "북마크에 추가할 폴더 선택": [
+    "Choose a folder to bookmark",
+    "选择要添加到书签的文件夹",
+    "ブックマークに追加するフォルダーを選択"
+  ],
+  "즐겨찾기 폴더를 선택해 주세요.": [
+    "Select a bookmarked folder.",
+    "请选择书签文件夹。",
+    "ブックマークのフォルダーを選択してください。"
+  ],
+  "북마크에 연결할 폴더 선택": [
+    "Choose a folder for this bookmark",
+    "选择此书签关联的文件夹",
+    "ブックマークのリンク先フォルダーを選択"
+  ],
+  "등록된 북마크 폴더를 선택해 주세요.": [
+    "Select a registered bookmark folder.",
+    "请选择已添加的书签文件夹。",
+    "登録済みのブックマークのフォルダーを選択してください。"
+  ],
+  "PNG 또는 JPG 형식을 선택해 주세요.": [
+    "Choose PNG or JPG format.",
+    "请选择 PNG 或 JPG 格式。",
+    "PNG または JPG 形式を選択してください。"
+  ],
+  "저장할 이미지 크기가 처리 범위를 넘습니다.": [
+    "The image exceeds the processing limit.",
+    "待保存的图片超过处理限制。",
+    "保存する画像が処理上限を超えています。"
+  ],
+  "이미지를 변환하지 못했습니다.": [
+    "Could not convert the image.",
+    "无法转换图片。",
+    "画像を変換できませんでした。"
+  ],
+  "{0}로 저장 · {1} × {2}": [
+    "Save as {0} · {1} × {2}",
+    "保存为 {0} · {1} × {2}",
+    "{0} で保存 · {1} × {2}"
+  ],
+  "{0}-변환.{1}": [
+    "{0}-converted.{1}",
+    "{0}-转换.{1}",
+    "{0}-変換.{1}"
+  ],
+  "PNG 이미지": [
+    "PNG image",
+    "PNG 图片",
+    "PNG 画像"
+  ],
+  "JPG 이미지": [
+    "JPG image",
+    "JPG 图片",
+    "JPG 画像"
+  ],
+  "파일 이름 끝에 .{0} 확장자를 지정해 주세요.": [
+    "Add the .{0} extension to the file name.",
+    "请在文件名末尾添加 .{0} 扩展名。",
+    "ファイル名の末尾に .{0} 拡張子を指定してください。"
+  ],
+  "복사할 항목을 선택해 주세요.": [
+    "Select an item to copy.",
+    "请选择要复制的项目。",
+    "コピーする項目を選択してください。"
+  ],
+  "드라이브 이름이 포함된 전체 경로를 입력해 주세요.": [
+    "Enter an absolute path including the drive.",
+    "请输入包含驱动器名称的完整路径。",
+    "ドライブ名を含む完全なパスを入力してください。"
+  ],
+  "파일이 아닌 폴더를 선택해 주세요.": [
+    "Select a folder, rather than a file.",
+    "请选择文件夹，而非文件。",
+    "ファイルではなくフォルダーを選択してください。"
+  ],
+  "먼저 기준 폴더를 선택해 주세요.": [
+    "Choose a root folder first.",
+    "请先选择根文件夹。",
+    "先にルートフォルダーを選択してください。"
+  ],
+  "지정한 기준 폴더 안의 경로만 열 수 있습니다.": [
+    "Only paths inside the selected root folder can be opened.",
+    "只能打开所选根文件夹内的路径。",
+    "指定したルートフォルダー内のパスのみ開けます。"
+  ],
+  "기준 폴더 밖으로 연결된 경로는 열 수 없습니다.": [
+    "Paths linked outside the root folder cannot be opened.",
+    "无法打开链接到根文件夹外部的路径。",
+    "ルートフォルダー外を指すリンクは開けません。"
+  ],
+  "압축을 푼 크기가 미리보기 제한을 넘습니다.": [
+    "Decompressed size exceeds the preview limit.",
+    "解压后的大小超过预览限制。",
+    "展開後のサイズがプレビューの上限を超えています。"
+  ],
+  "이미지 크기가 미리보기 제한을 넘습니다.": [
+    "Image size exceeds the preview limit.",
+    "图片大小超过预览限制。",
+    "画像サイズがプレビューの上限を超えています。"
+  ],
+  "{0} · {1} 애니메이션 재생": [
+    "{0} · {1} animation",
+    "{0} · {1} 动画播放",
+    "{0} · {1} アニメーション再生"
+  ],
+  "내장 미리보기 · {0}": [
+    "Embedded preview · {0}",
+    "内嵌预览 · {0}",
+    "埋め込みプレビュー · {0}"
+  ],
+  "HWP 내장 미리보기": [
+    "HWP embedded preview",
+    "HWP 内嵌预览",
+    "HWP 埋め込みプレビュー"
+  ],
+  "HWP 미리보기 텍스트 · 원본 배치와 다를 수 있음": [
+    "HWP preview text · Layout may differ",
+    "HWP 预览文本 · 排版可能与原文不同",
+    "HWP プレビューテキスト · 元の配置と異なる場合があります"
+  ],
+  "셀 내용 미리보기 · 시트당 최대 35행 × 12열": [
+    "Cell preview · Up to 35 rows × 12 columns per sheet",
+    "单元格预览 · 每张工作表最多 35 行 × 12 列",
+    "セル内容のプレビュー · シートごとに最大 35 行 × 12 列"
+  ],
+  "차트·도형·정밀한 인쇄 배치는 생략됩니다. 수식은 저장된 결과를 표시합니다.": [
+    "Charts, shapes and precise print layout are omitted. Formulas show saved results.",
+    "不显示图表、形状和精确打印排版。公式显示已保存的计算结果。",
+    "グラフ・図形・詳細な印刷レイアウトは省略します。数式は保存された結果を表示します。"
+  ],
+  "EPS 내장 TIFF 미리보기": [
+    "EPS embedded TIFF preview",
+    "EPS 内嵌 TIFF 预览",
+    "EPS 埋め込み TIFF プレビュー"
+  ],
+  "내장 XMP 미리보기": [
+    "Embedded XMP preview",
+    "内嵌 XMP 预览",
+    "埋め込み XMP プレビュー"
+  ],
+  "EPS 내장 EPSI 미리보기": [
+    "EPS embedded EPSI preview",
+    "EPS 内嵌 EPSI 预览",
+    "EPS 埋め込み EPSI プレビュー"
+  ],
+  "Windows 썸네일": [
+    "Windows thumbnail",
+    "Windows 缩略图",
+    "Windows サムネイル"
+  ],
+  "Ghostscript 미리보기": [
+    "Ghostscript preview",
+    "Ghostscript 预览",
+    "Ghostscript プレビュー"
+  ],
+  "같은 이름의 이미지 파일": [
+    "Same-name image file",
+    "同名图片文件",
+    "同名の画像ファイル"
+  ],
+  "중첩 압축 파일은 미리보기를 지원하지 않습니다.": [
+    "Nested archives cannot be previewed.",
+    "不支持嵌套压缩文件预览。",
+    "入れ子の圧縮ファイルはプレビューできません。"
+  ],
+  "이 형식은 64MB까지 직접 읽을 수 있습니다.": [
+    "This format supports direct reading up to 64 MB.",
+    "此格式支持直接读取最大 64MB 的文件。",
+    "この形式は 64MB まで直接読み込めます。"
+  ],
+  "SWF 형식 또는 압축 해제 크기를 확인해 주세요.": [
+    "Check the SWF format or decompressed size.",
+    "请检查 SWF 格式或解压后的大小。",
+    "SWF の形式や展開後のサイズを確認してください。"
+  ],
+  "TGA 이미지": [
+    "TGA image",
+    "TGA 图片",
+    "TGA 画像"
+  ],
+  "DIB 이미지": [
+    "DIB image",
+    "DIB 图片",
+    "DIB 画像"
+  ],
+  "GIF 미리보기": [
+    "GIF preview",
+    "GIF 预览",
+    "GIF プレビュー"
+  ],
+  "이미지 미리보기": [
+    "Image preview",
+    "图片预览",
+    "画像プレビュー"
+  ],
+  "AI PDF 호환 미리보기 · 첫 페이지": [
+    "AI PDF-compatible preview · First page",
+    "AI PDF 兼容预览 · 第一页",
+    "AI PDF 互換プレビュー · 最初のページ"
+  ],
+  "PDF 첫 페이지": [
+    "PDF first page",
+    "PDF 第一页",
+    "PDF の最初のページ"
+  ],
+  "HWPX 미리보기 텍스트": [
+    "HWPX preview text",
+    "HWPX 预览文本",
+    "HWPX プレビューテキスト"
+  ],
+  "PUR 장면 미리보기가 없습니다. PureRef에서 장면 썸네일을 포함해 다시 저장하거나 같은 이름의 PNG를 추가해 주세요.": [
+    "No PUR scene preview. Save with a scene thumbnail in PureRef or add a same-name PNG.",
+    "没有 PUR 场景预览。请在 PureRef 中包含场景缩略图重新保存，或添加同名 PNG。",
+    "PUR のシーンプレビューがありません。PureRef でシーンサムネイルを含めて保存するか、同名の PNG を追加してください。"
+  ],
+  "FLA 장면을 읽지 못했고 사용할 수 있는 썸네일도 없습니다. 구형 파일이나 일부 효과는 지원되지 않을 수 있습니다.": [
+    "Could not read the FLA scene and no thumbnail is available. Some older files or effects may be unsupported.",
+    "无法读取 FLA 场景，也没有可用缩略图。部分旧文件或效果可能不受支持。",
+    "FLA シーンを読み込めず、利用できるサムネイルもありません。古いファイルや一部の効果は未対応の場合があります。"
+  ],
+  "SWF 장면을 읽지 못했습니다. 외부 파일이 필요하거나 일부 Flash 기능은 지원되지 않을 수 있습니다.": [
+    "Could not read the SWF scene. External files or unsupported Flash features may be required.",
+    "无法读取 SWF 场景。可能需要外部文件，或使用了不支持的 Flash 功能。",
+    "SWF シーンを読み込めませんでした。外部ファイルや未対応の Flash 機能が必要な場合があります。"
+  ],
+  "PSD에 저장된 합성 이미지나 썸네일을 읽지 못했습니다.": [
+    "Could not read the PSD composite or thumbnail.",
+    "无法读取 PSD 中保存的合成图或缩略图。",
+    "PSD に保存された合成画像やサムネイルを読み込めませんでした。"
+  ],
+  "PSB에 저장된 합성 이미지나 썸네일을 읽지 못했습니다.": [
+    "Could not read the PSB composite or thumbnail.",
+    "无法读取 PSB 中保存的合成图或缩略图。",
+    "PSB に保存された合成画像やサムネイルを読み込めませんでした。"
+  ],
+  "CLIP STUDIO 파일에 저장된 캔버스 미리보기를 읽지 못했습니다.": [
+    "Could not read the saved CLIP STUDIO canvas preview.",
+    "无法读取 CLIP STUDIO 文件中保存的画布预览。",
+    "CLIP STUDIO ファイルに保存されたキャンバスプレビューを読み込めませんでした。"
+  ],
+  "이 구형 CLIP STUDIO 파일의 캔버스 미리보기를 읽지 못했습니다.": [
+    "Could not read the canvas preview in this older CLIP STUDIO file.",
+    "无法读取此旧版 CLIP STUDIO 文件的画布预览。",
+    "この旧形式の CLIP STUDIO ファイルのキャンバスプレビューを読み込めませんでした。"
+  ],
+  "PDF 호환 정보나 내장 미리보기가 없습니다. Illustrator에서 PDF 호환 옵션으로 저장하거나 같은 이름의 PNG를 추가해 주세요.": [
+    "No PDF-compatible data or embedded preview. Save with PDF compatibility in Illustrator or add a same-name PNG.",
+    "没有 PDF 兼容数据或内嵌预览。请在 Illustrator 中启用 PDF 兼容选项保存，或添加同名 PNG。",
+    "PDF 互換情報や埋め込みプレビューがありません。Illustrator で PDF 互換オプションを有効にして保存するか、同名の PNG を追加してください。"
+  ],
+  "미리보기를 생성하지 못했습니다. 손상·암호화 여부 또는 사용된 글꼴을 확인해 주세요.": [
+    "Could not create a preview. Check file integrity, encryption or fonts.",
+    "无法生成预览。请检查文件是否损坏、加密或所用字体。",
+    "プレビューを生成できませんでした。破損・暗号化の有無や使用フォントを確認してください。"
+  ],
+  "내장 미리보기가 없습니다. Ghostscript를 설치하고 앱을 다시 실행하거나 같은 이름의 PNG를 추가해 주세요.": [
+    "No embedded preview. Install Ghostscript and restart, or add a same-name PNG.",
+    "没有内嵌预览。请安装 Ghostscript 后重启应用，或添加同名 PNG。",
+    "埋め込みプレビューがありません。Ghostscript をインストールして再起動するか、同名の PNG を追加してください。"
+  ],
+  "읽을 수 있는 내장 미리보기 이미지·텍스트가 없습니다. 한글에서 미리보기를 포함해 다시 저장하거나 같은 이름의 PNG를 추가해 주세요.": [
+    "No readable embedded preview image or text. Save with a preview in Hangul or add a same-name PNG.",
+    "没有可读取的内嵌预览图片或文本。请在 Hangul 中包含预览重新保存，或添加同名 PNG。",
+    "読み込める埋め込みプレビュー画像・テキストがありません。Hangul でプレビューを含めて保存するか、同名の PNG を追加してください。"
+  ],
+  "문서 안에 미리보기 이미지·텍스트가 없습니다. 같은 이름의 PNG를 추가하면 표시됩니다.": [
+    "The document has no preview image or text. Add a same-name PNG to display a preview.",
+    "文档中没有预览图片或文本。添加同名 PNG 即可显示。",
+    "文書にプレビュー画像・テキストがありません。同名の PNG を追加すると表示できます。"
+  ],
+  "시트 정보를 읽지 못했습니다. 암호화되었거나 손상된 파일일 수 있습니다.": [
+    "Could not read sheet data. The file may be encrypted or damaged.",
+    "无法读取工作表信息。文件可能已加密或损坏。",
+    "シート情報を読み込めませんでした。暗号化または破損している可能性があります。"
+  ],
+  "이 형식은 64MB까지 직접 읽을 수 있으며 Windows 썸네일도 찾지 못했습니다.": [
+    "Direct reading is limited to 64 MB and no Windows thumbnail was found.",
+    "此格式直接读取限制为 64MB，且未找到 Windows 缩略图。",
+    "直接読み込みは 64MB までです。Windows サムネイルも見つかりませんでした。"
+  ],
+  "이미지를 읽지 못했습니다. 파일 형식이나 손상 여부를 확인해 주세요.": [
+    "Could not read the image. Check its format and integrity.",
+    "无法读取图片。请检查文件格式或是否损坏。",
+    "画像を読み込めませんでした。形式や破損の有無を確認してください。"
+  ],
+  "이 형식은 내용 미리보기를 지원하지 않습니다.": [
+    "This format does not support content previews.",
+    "此格式不支持内容预览。",
+    "この形式の内容プレビューには対応していません。"
+  ],
+  "미리보기를 읽지 못했습니다: {0}": [
+    "Could not read preview: {0}",
+    "无法读取预览：{0}",
+    "プレビューを読み込めませんでした: {0}"
+  ],
+  "알 수 없는 오류": [
+    "Unknown error",
+    "未知错误",
+    "不明なエラー"
+  ],
+  "텍스트 인코딩을 읽을 수 없습니다. UTF-8 또는 UTF-16으로 저장해 주세요.": [
+    "Cannot read text encoding. Save as UTF-8 or UTF-16.",
+    "无法读取文本编码。请另存为 UTF-8 或 UTF-16。",
+    "文字コードを読み取れません。UTF-8 または UTF-16 で保存してください。"
+  ],
+  "텍스트 파일이 아닌 바이너리 데이터입니다.": [
+    "This is binary data, not a text file.",
+    "这是二进制数据，不是文本文件。",
+    "テキストファイルではなくバイナリデータです。"
+  ],
+  "텍스트 · {0} · {1}줄{2}": [
+    "Text · {0} · {1} lines{2}",
+    "文本 · {0} · {1} 行{2}",
+    "テキスト · {0} · {1} 行{2}"
+  ],
+  " (앞부분)": [
+    " (beginning)",
+    "（开头部分）",
+    "（先頭部分）"
+  ],
+  "긴 파일은 앞부분 최대 1MB / {0}자까지 표시합니다.": [
+    "Long files show the first 1 MB / {0} characters.",
+    "长文件最多显示开头 1MB / {0} 个字符。",
+    "長いファイルは先頭から最大 1MB / {0} 文字まで表示します。"
+  ],
+  "압축 파일을 읽는 시간이 초과되었습니다.": [
+    "Reading the archive timed out.",
+    "读取压缩文件超时。",
+    "圧縮ファイルの読み込みがタイムアウトしました。"
+  ],
+  "압축 내부 파일이 미리보기 크기 제한을 넘습니다.": [
+    "An archived file exceeds the preview size limit.",
+    "压缩包内文件超过预览大小限制。",
+    "圧縮内のファイルがプレビューのサイズ上限を超えています。"
+  ],
+  "압축 미리보기 엔진을 찾을 수 없습니다.": [
+    "Archive preview engine not found.",
+    "找不到压缩文件预览引擎。",
+    "圧縮プレビューエンジンが見つかりません。"
+  ],
+  "압축 파일을 읽지 못했습니다.": [
+    "Could not read the archive.",
+    "无法读取压缩文件。",
+    "圧縮ファイルを読み込めませんでした。"
+  ],
+  "암호로 보호된 압축 파일은 미리볼 수 없습니다.": [
+    "Password-protected archives cannot be previewed.",
+    "无法预览受密码保护的压缩文件。",
+    "パスワードで保護された圧縮ファイルはプレビューできません。"
+  ],
+  "압축 파일이 손상되었거나 지원하지 않는 압축 방식입니다.": [
+    "The archive is damaged or uses unsupported compression.",
+    "压缩文件已损坏或使用不支持的压缩方式。",
+    "圧縮ファイルが破損しているか、未対応の圧縮方式です。"
+  ],
+  "압축 내부 항목이 너무 많습니다. 최대 20,000개까지 확인합니다.": [
+    "Too many archive entries. Up to 20,000 entries are inspected.",
+    "压缩包内项目过多。最多检查 20,000 个项目。",
+    "圧縮内の項目が多すぎます。最大 20,000 項目まで確認します。"
+  ],
+  "{0} 압축 내부 · {1}{2}": [
+    "Inside {0} · {1}{2}",
+    "{0} 压缩包内 · {1}{2}",
+    "{0} 圧縮内 · {1}{2}"
+  ],
+  "압축 내부에 미리보기 가능한 파일이 없습니다.": [
+    "No previewable files in the archive.",
+    "压缩包内没有可预览的文件。",
+    "圧縮内にプレビューできるファイルがありません。"
+  ],
+  "암호로 보호된 내부 파일은 미리볼 수 없습니다.": [
+    "Password-protected archive entries cannot be previewed.",
+    "无法预览受密码保护的压缩包内文件。",
+    "パスワードで保護された内部ファイルはプレビューできません。"
+  ],
+  "압축 내부 파일이 64MB 미리보기 제한을 넘습니다.": [
+    "An archive entry exceeds the 64 MB preview limit.",
+    "压缩包内文件超过 64MB 预览限制。",
+    "圧縮内のファイルが 64MB のプレビュー上限を超えています。"
+  ],
+  "압축 내부 파일의 크기가 올바르지 않습니다.": [
+    "Invalid archive entry size.",
+    "压缩包内文件大小无效。",
+    "圧縮内のファイルサイズが無効です。"
+  ],
+  "내부 파일 경로를 읽을 수 없습니다.": [
+    "Cannot read the archive entry path.",
+    "无法读取压缩包内文件路径。",
+    "内部ファイルのパスを読み取れません。"
+  ],
+  "압축 내부에서 미리보기를 만들 수 있는 파일을 찾지 못했습니다.": [
+    "No usable preview file was found in the archive.",
+    "压缩包内未找到可生成预览的文件。",
+    "圧縮内にプレビューを作成できるファイルが見つかりませんでした。"
+  ],
+  "영상 미리보기 엔진을 찾지 못했습니다.": [
+    "Video preview engine not found.",
+    "找不到视频预览引擎。",
+    "動画プレビューエンジンが見つかりません。"
+  ],
+  "영상 썸네일 · {0}": [
+    "Video thumbnail · {0}",
+    "视频缩略图 · {0}",
+    "動画サムネイル · {0}"
+  ],
+  "시작 1초 지점": [
+    "At 1 second",
+    "开始 1 秒处",
+    "開始 1 秒の位置"
+  ],
+  "첫 프레임": [
+    "First frame",
+    "第一帧",
+    "最初のフレーム"
+  ],
+  "영상 프레임을 읽지 못했습니다. 코덱·손상 여부를 확인해 주세요.": [
+    "Could not read a video frame. Check the codec and file integrity.",
+    "无法读取视频帧。请检查编码格式或文件是否损坏。",
+    "動画フレームを読み込めませんでした。コーデックや破損の有無を確認してください。"
+  ],
+  "이미지 해상도가 처리 범위를 넘습니다.": [
+    "Image resolution exceeds the processing limit.",
+    "图片分辨率超过处理限制。",
+    "画像の解像度が処理上限を超えています。"
+  ],
+  "잘못된 파일 구조입니다.": [
+    "Invalid file structure.",
+    "文件结构无效。",
+    "ファイル構造が無効です。"
+  ],
+  "파일을 끝까지 읽지 못했습니다.": [
+    "Could not read the complete file.",
+    "无法读取完整文件。",
+    "ファイルを最後まで読み込めませんでした。"
+  ],
+  "PSD/PSB 파일 헤더를 읽을 수 없습니다.": [
+    "Cannot read the PSD/PSB header.",
+    "无法读取 PSD/PSB 文件头。",
+    "PSD/PSB ヘッダーを読み込めません。"
+  ],
+  "합성 이미지를 직접 읽을 수 있는 256MB 범위를 넘는 PSD/PSB입니다.": [
+    "This PSD/PSB exceeds the 256 MB composite reading limit.",
+    "此 PSD/PSB 超过直接读取合成图的 256MB 限制。",
+    "この PSD/PSB は合成画像を直接読み込める 256MB の上限を超えています。"
+  ],
+  "PSD/PSB에 호환용 합성 이미지가 저장되어 있지 않습니다.": [
+    "No compatibility composite is saved in this PSD/PSB.",
+    "此 PSD/PSB 未保存兼容合成图。",
+    "PSD/PSB に互換用の合成画像が保存されていません。"
+  ],
+  "PSD/PSB에 저장된 합성 이미지가 없습니다.": [
+    "No saved composite in this PSD/PSB.",
+    "此 PSD/PSB 没有已保存的合成图。",
+    "PSD/PSB に保存された合成画像がありません。"
+  ],
+  "PSD/PSB 합성 이미지 · 저장된 전체 캔버스": [
+    "PSD/PSB composite · Saved full canvas",
+    "PSD/PSB 合成图 · 已保存的完整画布",
+    "PSD/PSB 合成画像 · 保存されたキャンバス全体"
+  ],
+  "PSD/PSB 내장 썸네일 · 합성 이미지를 읽을 수 없어 작은 저장 이미지를 확대 표시": [
+    "PSD/PSB embedded thumbnail · Enlarged because the composite is unavailable",
+    "PSD/PSB 内嵌缩略图 · 无法读取合成图，放大显示已保存的小图",
+    "PSD/PSB 埋め込みサムネイル · 合成画像を読み込めないため小さな保存画像を拡大表示"
+  ],
+  "지원하는 CLIP/LIP 컨테이너가 아닙니다.": [
+    "Unsupported CLIP/LIP container.",
+    "不支持的 CLIP/LIP 容器。",
+    "未対応の CLIP/LIP コンテナーです。"
+  ],
+  "잘못된 CLIP 청크 길이입니다.": [
+    "Invalid CLIP chunk length.",
+    "CLIP 数据块长度无效。",
+    "CLIP チャンクの長さが無効です。"
+  ],
+  "CLIP 파일 일부가 누락되었습니다.": [
+    "Part of the CLIP file is missing.",
+    "CLIP 文件部分数据缺失。",
+    "CLIP ファイルの一部が欠落しています。"
+  ],
+  "CLIP 미리보기 데이터베이스가 128MB를 넘습니다.": [
+    "CLIP preview database exceeds 128 MB.",
+    "CLIP 预览数据库超过 128MB。",
+    "CLIP プレビューデータベースが 128MB を超えています。"
+  ],
+  "CLIP 캔버스 미리보기 데이터베이스가 없습니다.": [
+    "No CLIP canvas preview database.",
+    "没有 CLIP 画布预览数据库。",
+    "CLIP キャンバスプレビューデータベースがありません。"
+  ],
+  "CLIP 파일에 CanvasPreview가 없습니다.": [
+    "No CanvasPreview in the CLIP file.",
+    "CLIP 文件中没有 CanvasPreview。",
+    "CLIP ファイルに CanvasPreview がありません。"
+  ],
+  "CLIP STUDIO 저장된 캔버스 미리보기": [
+    "CLIP STUDIO saved canvas preview",
+    "CLIP STUDIO 已保存的画布预览",
+    "CLIP STUDIO 保存済みキャンバスプレビュー"
+  ],
+  "CLIP 파일에서 읽을 수 있는 캔버스 미리보기를 찾지 못했습니다.": [
+    "No readable canvas preview in the CLIP file.",
+    "CLIP 文件中未找到可读取的画布预览。",
+    "CLIP ファイルに読み込めるキャンバスプレビューがありません。"
+  ],
+  "HEIC/HEIF 이미지가 없습니다.": [
+    "No HEIC/HEIF image.",
+    "没有 HEIC/HEIF 图片。",
+    "HEIC/HEIF 画像がありません。"
+  ],
+  "HEIC/HEIF 이미지": [
+    "HEIC/HEIF image",
+    "HEIC/HEIF 图片",
+    "HEIC/HEIF 画像"
+  ],
+  "DIB 헤더가 손상되었습니다.": [
+    "Damaged DIB header.",
+    "DIB 文件头已损坏。",
+    "DIB ヘッダーが破損しています。"
+  ],
+  "이 DIB 압축 방식은 Windows 미리보기가 필요합니다.": [
+    "This DIB compression requires Windows preview.",
+    "此 DIB 压缩方式需要 Windows 预览。",
+    "この DIB 圧縮方式には Windows プレビューが必要です。"
+  ],
+  "잘못된 DIB 색상표입니다.": [
+    "Invalid DIB palette.",
+    "DIB 调色板无效。",
+    "DIB カラーパレットが無効です。"
+  ],
+  "DIB 픽셀 데이터가 누락되었습니다.": [
+    "Missing DIB pixel data.",
+    "DIB 像素数据缺失。",
+    "DIB ピクセルデータが欠落しています。"
+  ],
+  "잘못된 DIB 색상 인덱스입니다.": [
+    "Invalid DIB color index.",
+    "DIB 颜色索引无效。",
+    "DIB カラーインデックスが無効です。"
+  ],
+  "ICO/CUR 헤더를 읽을 수 없습니다.": [
+    "Cannot read the ICO/CUR header.",
+    "无法读取 ICO/CUR 文件头。",
+    "ICO/CUR ヘッダーを読み込めません。"
+  ],
+  "ICO/CUR 이미지 목록이 손상되었습니다.": [
+    "Damaged ICO/CUR image list.",
+    "ICO/CUR 图片列表已损坏。",
+    "ICO/CUR 画像リストが破損しています。"
+  ],
+  "ICO/CUR 이미지": [
+    "ICO/CUR image",
+    "ICO/CUR 图片",
+    "ICO/CUR 画像"
+  ],
+  "ICO/CUR의 이미지 데이터를 읽지 못했습니다.": [
+    "Could not read ICO/CUR image data.",
+    "无法读取 ICO/CUR 图片数据。",
+    "ICO/CUR の画像データを読み込めませんでした。"
+  ],
+  "TGA 헤더가 손상되었습니다.": [
+    "Damaged TGA header.",
+    "TGA 文件头已损坏。",
+    "TGA ヘッダーが破損しています。"
+  ],
+  "지원하지 않는 TGA 형식입니다.": [
+    "Unsupported TGA format.",
+    "不支持的 TGA 格式。",
+    "未対応の TGA 形式です。"
+  ],
+  "지원하지 않는 TGA 색상 깊이입니다.": [
+    "Unsupported TGA color depth.",
+    "不支持的 TGA 色彩深度。",
+    "未対応の TGA 色深度です。"
+  ],
+  "TGA 이미지 데이터가 누락되었습니다.": [
+    "Missing TGA image data.",
+    "TGA 图片数据缺失。",
+    "TGA 画像データが欠落しています。"
+  ],
+  "TGA 색상표를 읽지 못했습니다.": [
+    "Could not read the TGA palette.",
+    "无法读取 TGA 调色板。",
+    "TGA カラーパレットを読み込めませんでした。"
+  ],
+  "TGA 인덱스가 누락되었습니다.": [
+    "Missing TGA index.",
+    "TGA 索引缺失。",
+    "TGA インデックスが欠落しています。"
+  ],
+  "잘못된 TGA 색상 인덱스입니다.": [
+    "Invalid TGA color index.",
+    "TGA 颜色索引无效。",
+    "TGA カラーインデックスが無効です。"
+  ],
+  "잘못된 TGA 패킷 길이입니다.": [
+    "Invalid TGA packet length.",
+    "TGA 数据包长度无效。",
+    "TGA パケットの長さが無効です。"
+  ],
+  "TGA 패킷이 누락되었습니다.": [
+    "Missing TGA packet.",
+    "TGA 数据包缺失。",
+    "TGA パケットが欠落しています。"
+  ],
+  "PUR 파일의 미리보기 구조가 잘못되었거나 잘렸습니다.": [
+    "Invalid or truncated PUR preview structure.",
+    "PUR 预览结构无效或不完整。",
+    "PUR プレビュー構造が無効、または途中で切れています。"
+  ],
+  "PUR 파일을 끝까지 읽지 못했습니다.": [
+    "Could not read the complete PUR file.",
+    "无法读取完整 PUR 文件。",
+    "PUR ファイルを最後まで読み込めませんでした。"
+  ],
+  "PUR 버전 정보를 읽을 수 없습니다.": [
+    "Cannot read the PUR version.",
+    "无法读取 PUR 版本信息。",
+    "PUR のバージョン情報を読み取れません。"
+  ],
+  "저장된 장면 썸네일이 없습니다. PureRef에서 장면 썸네일 생성을 켜고 다시 저장해 주세요.": [
+    "No saved scene thumbnail. Enable scene thumbnails in PureRef and save again.",
+    "没有已保存的场景缩略图。请在 PureRef 中启用场景缩略图并重新保存。",
+    "保存されたシーンサムネイルがありません。PureRef でシーンサムネイルを有効にして保存し直してください。"
+  ],
+  "PUR 장면 미리보기의 크기 또는 파일 구조가 올바르지 않습니다.": [
+    "Invalid PUR scene preview size or structure.",
+    "PUR 场景预览大小或文件结构无效。",
+    "PUR シーンプレビューのサイズまたはファイル構造が無効です。"
+  ],
+  "PureRef {0} · 저장된 장면 미리보기": [
+    "PureRef {0} · Saved scene preview",
+    "PureRef {0} · 已保存的场景预览",
+    "PureRef {0} · 保存済みシーンプレビュー"
+  ],
+  "저장된 장면 썸네일 해상도로 표시합니다. 원본 보드 전체 해상도는 PureRef의 장면 내보내기를 사용하세요.": [
+    "Uses the saved scene thumbnail resolution. Export the scene in PureRef for full board resolution.",
+    "按保存的场景缩略图分辨率显示。要获取原始画板完整分辨率，请使用 PureRef 场景导出。",
+    "保存されたシーンサムネイルの解像度で表示します。ボード全体の元の解像度は PureRef のシーン書き出しを使用してください。"
+  ],
+  "지원하지 않는 PUR 저장 버전입니다: {0}": [
+    "Unsupported PUR save version: {0}",
+    "不支持的 PUR 保存版本：{0}",
+    "未対応の PUR 保存バージョンです: {0}"
+  ],
+  "알 수 없음": [
+    "Unknown",
+    "未知",
+    "不明"
+  ],
+  "이 구형 PUR 파일에는 내장 이미지가 없습니다.": [
+    "This older PUR file has no embedded images.",
+    "此旧版 PUR 文件没有内嵌图片。",
+    "この旧形式の PUR ファイルに埋め込み画像がありません。"
+  ],
+  "구형 PUR의 첫 내장 PNG를 읽지 못했습니다. PureRef에서 최신 형식으로 다시 저장해 주세요.": [
+    "Could not read the first PNG in the older PUR file. Save in the latest PureRef format.",
+    "无法读取旧版 PUR 的第一张内嵌 PNG。请在 PureRef 中另存为最新格式。",
+    "旧形式 PUR の最初の埋め込み PNG を読み込めませんでした。PureRef で最新形式に保存し直してください。"
+  ],
+  "구형 PUR 내장 PNG 헤더가 잘못되었습니다.": [
+    "Invalid embedded PNG header in older PUR file.",
+    "旧版 PUR 内嵌 PNG 文件头无效。",
+    "旧形式 PUR の埋め込み PNG ヘッダーが無効です。"
+  ],
+  "PureRef {0} · 첫 내장 이미지": [
+    "PureRef {0} · First embedded image",
+    "PureRef {0} · 第一张内嵌图片",
+    "PureRef {0} · 最初の埋め込み画像"
+  ],
+  "구형 PUR의 첫 이미지입니다. 보드의 배치·다른 이미지·메모는 포함하지 않습니다. 장면 전체는 PureRef에서 내보내세요.": [
+    "First image of an older PUR file. Board layout, other images and notes are excluded. Export the full scene in PureRef.",
+    "这是旧版 PUR 的第一张图片，不包含画板布局、其他图片和备注。请在 PureRef 中导出完整场景。",
+    "旧形式 PUR の最初の画像です。ボード配置・他の画像・メモは含みません。シーン全体は PureRef から書き出してください。"
+  ],
+  "구형 PUR 내장 이미지가 잘렸거나 처리 크기를 넘습니다.": [
+    "The older PUR embedded image is truncated or too large.",
+    "旧版 PUR 内嵌图片不完整或超过处理大小限制。",
+    "旧形式 PUR の埋め込み画像が途中で切れているか、処理サイズを超えています。"
+  ],
+  "변환할 이미지가 64MB를 넘습니다.": [
+    "The image to convert exceeds 64 MB.",
+    "待转换的图片超过 64MB。",
+    "変換する画像が 64MB を超えています。"
+  ],
+  "이미지 변환은 원본 파일 64MB까지 지원합니다.": [
+    "Image conversion supports source files up to 64 MB.",
+    "图片转换支持最大 64MB 的原文件。",
+    "画像変換は元ファイル 64MB まで対応しています。"
+  ],
+  "원본 이미지 · 첫 프레임/첫 페이지": [
+    "Original image · First frame / page",
+    "原始图片 · 第一帧 / 第一页",
+    "元の画像 · 最初のフレーム / ページ"
+  ],
+  "원본 해상도로 저장합니다. 움직이는 이미지는 첫 프레임, 여러 페이지 이미지는 첫 페이지를 저장합니다.": [
+    "Saves at original resolution. Animated images use the first frame; multipage images use the first page.",
+    "以原始分辨率保存。动画保存第一帧，多页图片保存第一页。",
+    "元の解像度で保存します。アニメーションは最初のフレーム、複数ページの画像は最初のページを保存します。"
+  ],
+  "저장할 PNG 이미지 데이터가 올바르지 않습니다.": [
+    "Invalid PNG data to save.",
+    "待保存的 PNG 图片数据无效。",
+    "保存する PNG 画像データが無効です。"
+  ],
+  "저장할 이미지가 올바르지 않습니다.": [
+    "Invalid image to save.",
+    "待保存的图片无效。",
+    "保存する画像が無効です。"
+  ],
+  "원본 파일은 덮어쓸 수 없습니다. 다른 이름으로 저장해 주세요.": [
+    "The original file cannot be overwritten. Save with another name.",
+    "不能覆盖原文件。请使用其他名称保存。",
+    "元のファイルは上書きできません。別の名前で保存してください。"
+  ],
+  "원본 파일 또는 폴더를 덮어쓸 수 없습니다. 다른 이름을 선택해 주세요.": [
+    "The original file or folder cannot be overwritten. Choose another name.",
+    "不能覆盖原文件或文件夹。请选择其他名称。",
+    "元のファイルまたはフォルダーは上書きできません。別の名前を選択してください。"
+  ],
+  "연결 파일 대신 새 파일 이름을 선택해 주세요.": [
+    "Choose a new file name instead of a linked file.",
+    "请选择新文件名，勿使用链接文件。",
+    "リンク先ではなく新しいファイル名を選択してください。"
+  ],
+  "북마크를 선택해 주세요.": [
+    "Select a bookmark.",
+    "请选择书签。",
+    "ブックマークを選択してください。"
+  ],
+  "이미 삭제되었거나 변경된 북마크입니다.": [
+    "This bookmark was already removed or changed.",
+    "此书签已被删除或更改。",
+    "このブックマークは削除または変更されています。"
+  ],
+  "변경할 내용을 입력해 주세요.": [
+    "Enter the change.",
+    "请输入更改内容。",
+    "変更内容を入力してください。"
+  ],
+  "표시 이름은 줄바꿈 없이 80자 이내로 입력해 주세요.": [
+    "Use a display name of up to 80 characters without line breaks.",
+    "显示名称最多 80 个字符，不能换行。",
+    "表示名は改行なしで 80 文字以内にしてください。"
+  ],
+  "전체 폴더 경로를 입력해 주세요.": [
+    "Enter the complete folder path.",
+    "请输入完整文件夹路径。",
+    "フォルダーの完全なパスを入力してください。"
+  ],
+  "이미 등록된 북마크 폴더입니다.": [
+    "This folder is already bookmarked.",
+    "此文件夹已添加到书签。",
+    "このフォルダーはすでに登録されています。"
+  ],
+  "올바른 이동 방향을 선택해 주세요.": [
+    "Choose a valid direction.",
+    "请选择有效的移动方向。",
+    "有効な移動方向を選択してください。"
+  ],
+  "이동할 위치를 선택해 주세요.": [
+    "Choose a destination position.",
+    "请选择要移动到的位置。",
+    "移動先の位置を選択してください。"
+  ],
+  "이동할 북마크를 찾을 수 없습니다.": [
+    "Cannot find the bookmark to move.",
+    "找不到要移动的书签。",
+    "移動するブックマークが見つかりません。"
+  ],
+  "지원하지 않는 북마크 작업입니다.": [
+    "Unsupported bookmark operation.",
+    "不支持的书签操作。",
+    "未対応のブックマーク操作です。"
+  ],
+  "올 뷰어": [
+    "All Viewer",
+    "All Viewer",
+    "All Viewer"
+  ],
+  "폴더 선택": [
+    "Choose folder",
+    "选择文件夹",
+    "フォルダーを選択"
+  ],
+  "자주 쓰는 폴더를 북마크에 추가하세요.": [
+    "Bookmark your frequently used folders.",
+    "将常用文件夹添加到书签。",
+    "よく使うフォルダーをブックマークに追加しましょう。"
+  ],
+  "폴더 탐색": [
+    "Folders",
+    "文件夹浏览",
+    "フォルダー"
+  ],
+  "기준 폴더를 선택하면": [
+    "Choose a root folder",
+    "选择根文件夹后，",
+    "ルートフォルダーを選ぶと"
+  ],
+  "하위 폴더가 여기에 표시됩니다.": [
+    "to see its subfolders here.",
+    "子文件夹将显示在这里。",
+    "サブフォルダーがここに表示されます。"
+  ],
+  "폴더 속 파일을": [
+    "Find the files you need",
+    "浏览文件夹中的文件，",
+    "フォルダー内のファイルを"
+  ],
+  "눈으로 찾아보세요.": [
+    "at a glance.",
+    "一目了然。",
+    "ひと目で見つけましょう。"
+  ],
+  "폴더를 선택하고, 하위 폴더를 따라 이동하세요.": [
+    "Choose a folder and explore its subfolders.",
+    "选择文件夹，逐级浏览子文件夹。",
+    "フォルダーを選び、サブフォルダーをたどって移動できます。"
+  ],
+  "문서와 디자인 파일을 미리보기로 빠르게 확인할 수 있어요.": [
+    "Quickly identify documents and designs with previews.",
+    "通过预览快速识别文档和设计文件。",
+    "プレビューで文書やデザインファイルをすばやく確認できます。"
+  ],
+  "미리 볼 폴더 선택": [
+    "Choose a folder to preview",
+    "选择要预览的文件夹",
+    "プレビューするフォルダーを選択"
+  ],
+  "폴더를 이 창으로 끌어다 놓아도 됩니다.": [
+    "You can also drop a folder into this window.",
+    "也可以将文件夹拖入此窗口。",
+    "フォルダーをこのウィンドウにドラッグしても開けます。"
+  ],
+  "모든 형식": [
+    "All types",
+    "所有格式",
+    "すべての形式"
+  ],
+  "미리보기 지원 형식": [
+    "Supported types",
+    "可预览格式",
+    "プレビュー対応形式"
+  ],
+  "이미지 / GIF": [
+    "Images / GIF",
+    "图片 / GIF",
+    "画像 / GIF"
+  ],
+  "텍스트 / 코드": [
+    "Text / Code",
+    "文本 / 代码",
+    "テキスト / コード"
+  ],
+  "압축 파일": [
+    "Archives",
+    "压缩文件",
+    "圧縮ファイル"
+  ],
+  "영상": [
+    "Videos",
+    "视频",
+    "動画"
+  ],
+  "어떤 파일인가요?": [
+    "What's in this file?",
+    "文件里有什么？",
+    "どんなファイルですか？"
+  ],
+  "파일을 선택하면 미리보기와": [
+    "Select a file to see its preview",
+    "选择文件即可查看预览",
+    "ファイルを選択するとプレビューと"
+  ],
+  "자세한 정보가 표시됩니다.": [
+    "and details.",
+    "和详细信息。",
+    "詳細情報が表示されます。"
+  ],
+  "파일 크기": [
+    "File size",
+    "文件大小",
+    "ファイルサイズ"
+  ],
+  "수정한 날짜": [
+    "Date modified",
+    "修改日期",
+    "更新日時"
+  ],
+  "위치": [
+    "Location",
+    "位置",
+    "場所"
+  ],
+  "폴더 클릭으로 이동 · 파일 클릭으로 미리보기": [
+    "Click folders to navigate · Click files to preview",
+    "点击文件夹进入 · 点击文件查看预览",
+    "フォルダーをクリックで移動 · ファイルをクリックでプレビュー"
+  ],
+  "여기에 폴더를 놓으세요": [
+    "Drop a folder here",
+    "将文件夹拖到这里",
+    "ここにフォルダーをドロップ"
+  ],
+  "미리보기 지원 안내": [
+    "Preview support",
+    "预览支持说明",
+    "プレビュー対応について"
+  ],
+  "파일을 식별하기 위한 미리보기입니다. GIF·APNG·움직이는 WEBP는 애니메이션을 표시합니다. SWF·영상은 정지 썸네일로 표시합니다. 파일 원본은 수정하지 않습니다.": [
+    "Previews help identify files. GIF, APNG and animated WEBP play animations. SWF and video use still thumbnails. Original files are not modified.",
+    "预览用于识别文件。GIF、APNG 和动态 WEBP 显示动画；SWF 和视频显示静态缩略图。不会修改原文件。",
+    "ファイルを識別するためのプレビューです。GIF・APNG・動画 WEBP はアニメーション表示、SWF・動画は静止サムネイルです。元のファイルは変更しません。"
+  ],
+  "텍스트 · TXT / MD / LOG / CSV / JSON / 소스 코드": [
+    "Text · TXT / MD / LOG / CSV / JSON / Source code",
+    "文本 · TXT / MD / LOG / CSV / JSON / 源代码",
+    "テキスト · TXT / MD / LOG / CSV / JSON / ソースコード"
+  ],
+  "원문을 읽고 선택할 수 있습니다. UTF-8·UTF-16·한글 CP949/EUC-KR을 지원합니다. HTML과 코드는 실행하지 않습니다. 긴 파일은 앞부분 최대 1MB / 200,000자를 표시합니다.": [
+    "Read and select text in UTF-8, UTF-16 or Korean CP949/EUC-KR. HTML and code are not executed. Long files show the first 1 MB / 200,000 characters.",
+    "可读取并选择原文，支持 UTF-8、UTF-16 和韩文 CP949/EUC-KR。不会执行 HTML 或代码。长文件最多显示开头 1MB / 200,000 个字符。",
+    "UTF-8・UTF-16・韓国語 CP949/EUC-KR の原文を読み、選択できます。HTML やコードは実行しません。長いファイルは先頭 1MB / 200,000 文字まで表示します。"
+  ],
+  "압축 · ZIP / 7Z / RAR / TAR / GZ / BZ2 / XZ / 만화 압축": [
+    "Archives · ZIP / 7Z / RAR / TAR / GZ / BZ2 / XZ / Comic archives",
+    "压缩 · ZIP / 7Z / RAR / TAR / GZ / BZ2 / XZ / 漫画压缩包",
+    "圧縮 · ZIP / 7Z / RAR / TAR / GZ / BZ2 / XZ / コミック圧縮"
+  ],
+  "하위 폴더를 포함해 이름순으로 첫 미리보기 가능한 파일을 표시하고 내부 파일 이름을 알려줍니다. GIF 애니메이션도 유지됩니다. 암호·링크·숨김 항목은 제외하며 내부 파일은 64MB까지 읽습니다. 일반 중첩 압축은 제외합니다.": [
+    "Shows the first previewable file by name, including subfolders, with its archive path. GIF animation is preserved. Password-protected, linked and hidden entries are excluded; entries up to 64 MB are read. General nested archives are excluded.",
+    "按名称顺序显示第一个可预览文件（包括子文件夹），并标明内部文件名。保留 GIF 动画。排除加密、链接和隐藏项目，内部文件最多读取 64MB，不处理普通嵌套压缩包。",
+    "サブフォルダーを含め、名前順で最初にプレビューできるファイルと内部名を表示します。GIF のアニメーションも維持します。暗号化・リンク・隠し項目を除き、内部ファイルは 64MB まで読み込みます。通常の入れ子圧縮は対象外です。"
+  ],
+  "PDF · PDF 호환 AI": [
+    "PDF · PDF-compatible AI",
+    "PDF · PDF 兼容 AI",
+    "PDF · PDF 互換 AI"
+  ],
+  "첫 페이지를 이미지로 표시합니다.": [
+    "Displays the first page as an image.",
+    "将第一页显示为图片。",
+    "最初のページを画像で表示します。"
+  ],
+  "내장 썸네일 또는 시트의 셀 내용을 표시합니다. 차트·도형·정밀한 서식은 생략될 수 있습니다.": [
+    "Shows an embedded thumbnail or sheet cells. Charts, shapes and detailed formatting may be omitted.",
+    "显示内嵌缩略图或工作表单元格内容。图表、形状和精确格式可能被省略。",
+    "埋め込みサムネイルまたはシートのセル内容を表示します。グラフ・図形・詳細な書式は省略される場合があります。"
+  ],
+  "저장된 미리보기 이미지 또는 텍스트를 사용합니다.": [
+    "Uses the saved preview image or text.",
+    "使用已保存的预览图片或文本。",
+    "保存されたプレビュー画像またはテキストを使用します。"
+  ],
+  "EPS · 일반 AI": [
+    "EPS · Other AI files",
+    "EPS · 普通 AI",
+    "EPS · 一般 AI"
+  ],
+  "내장 썸네일, Windows 썸네일 또는 설치된 Ghostscript를 사용합니다.": [
+    "Uses embedded thumbnails, Windows thumbnails or installed Ghostscript.",
+    "使用内嵌缩略图、Windows 缩略图或已安装的 Ghostscript。",
+    "埋め込みサムネイル、Windows サムネイル、またはインストール済みの Ghostscript を使用します。"
+  ],
+  "영상 · MP4 / MOV / MKV / AVI / WEBM / WMV / FLV 등": [
+    "Video · MP4 / MOV / MKV / AVI / WEBM / WMV / FLV and more",
+    "视频 · MP4 / MOV / MKV / AVI / WEBM / WMV / FLV 等",
+    "動画 · MP4 / MOV / MKV / AVI / WEBM / WMV / FLV など"
+  ],
+  "별도 코덱 설치 없이 시작 부분의 대표 프레임을 썸네일로 표시합니다. 일부 코덱·손상된 영상은 제한됩니다.": [
+    "Shows a representative early frame without additional codecs. Some codecs and damaged videos are unsupported.",
+    "无需额外安装编码器，即可显示视频开头的代表帧。部分编码和损坏的视频不受支持。",
+    "追加コーデックなしで開始部分の代表フレームを表示します。一部のコーデックや破損動画は制限されます。"
+  ],
+  "내장 Flash 호환 엔진으로 시작 장면의 썸네일을 생성합니다. 외부 파일을 불러오는 SWF와 일부 Flash 기능은 제한됩니다.": [
+    "The bundled Flash-compatible engine renders an early scene. External-file SWFs and some Flash features are limited.",
+    "使用内置 Flash 兼容引擎生成开始场景缩略图。加载外部文件的 SWF 和部分 Flash 功能受限。",
+    "内蔵 Flash 互換エンジンで開始シーンのサムネイルを生成します。外部ファイルを読み込む SWF や一部の Flash 機能には制限があります。"
+  ],
+  "내장 썸네일이 없으면 장면의 첫 내용이 있는 프레임을 직접 그립니다. ZIP/XFL과 구형 FLA를 지원하며 일부 효과·글꼴은 원본과 다를 수 있습니다. 애니메이션은 재생하지 않습니다.": [
+    "If no thumbnail is embedded, renders the first nonempty frame. Supports ZIP/XFL and older FLA; some effects and fonts may differ. Animation is not played.",
+    "没有内嵌缩略图时，直接绘制场景中第一个非空帧。支持 ZIP/XFL 和旧版 FLA，部分效果和字体可能与原文件不同。不播放动画。",
+    "埋め込みサムネイルがなければ、最初に内容があるフレームを描画します。ZIP/XFL と旧形式 FLA に対応しますが、一部の効果・フォントは異なる場合があります。アニメーションは再生しません。"
+  ],
+  "큰 합성 이미지를 우선 읽고, 불가능하면 저장된 썸네일을 화면에 맞춰 확대합니다. Photoshop 설치가 필요하지 않습니다.": [
+    "Reads the full composite first, or enlarges the saved thumbnail if unavailable. Photoshop is not required.",
+    "优先读取大尺寸合成图；无法读取时，将已保存的缩略图放大至适合屏幕。无需安装 Photoshop。",
+    "大きな合成画像を優先して読み込み、できない場合は保存サムネイルを画面に合わせて拡大します。Photoshop は不要です。"
+  ],
+  "파일 안에 저장된 캔버스 미리보기를 표시합니다. 구형 LIP는 저장 구조에 따라 지원이 제한됩니다.": [
+    "Shows the saved canvas preview. Older LIP support depends on the saved structure.",
+    "显示文件内保存的画布预览。旧版 LIP 的支持取决于保存结构。",
+    "ファイル内に保存されたキャンバスプレビューを表示します。旧形式 LIP は保存構造によって対応が制限されます。"
+  ],
+  "파일에 포함된 합성 이미지 또는 썸네일을 표시합니다.": [
+    "Shows the embedded composite image or thumbnail.",
+    "显示文件内的合成图或缩略图。",
+    "ファイルに含まれる合成画像またはサムネイルを表示します。"
+  ],
+  "이미지 내용을 표시합니다. GIF·APNG·움직이는 WEBP는 프레임·재생 속도를 유지합니다.": [
+    "Displays images. GIF, APNG and animated WEBP retain frames and playback speed.",
+    "显示图片内容。GIF、APNG 和动态 WEBP 保留帧和播放速度。",
+    "画像を表示します。GIF・APNG・動画 WEBP はフレームと再生速度を維持します。"
+  ],
+  "미리보기가 없는 파일은 같은 폴더에 같은 이름의 PNG/JPG를 추가하면 됩니다. 예: 디자인.fla + 디자인.png": [
+    "For files without previews, add a same-name PNG/JPG in the same folder. Example: design.fla + design.png",
+    "无预览的文件可在同一文件夹中添加同名 PNG/JPG。例如：设计.fla + 设计.png",
+    "プレビューがないファイルは、同じフォルダーに同名の PNG/JPG を追加してください。例: design.fla + design.png"
+  ],
+  "영상은 파일 전체를 메모리에 올리지 않고 처리합니다. 일반 파일은 64MB, PSD/PSB 합성 이미지는 256MB까지 읽습니다. PSD/PSB 내장 썸네일과 CLIP 미리보기는 큰 파일도 별도로 읽습니다. 숨김 폴더와 연결 폴더는 탐색에서 제외됩니다. 새 파일을 추가하거나 변경한 뒤에는 F5로 새로고침하세요.": [
+    "Videos are processed without loading the whole file into memory. General files support 64 MB and PSD/PSB composites 256 MB. Embedded PSD/PSB thumbnails and CLIP previews are read separately even in large files. Hidden and linked folders are excluded. Press F5 after adding or changing files.",
+    "视频无需整文件载入内存。普通文件支持 64MB，PSD/PSB 合成图支持 256MB。大型文件的 PSD/PSB 内嵌缩略图和 CLIP 预览可单独读取。浏览时排除隐藏和链接文件夹。添加或更改文件后请按 F5 刷新。",
+    "動画はファイル全体をメモリーに読み込まず処理します。一般ファイルは 64MB、PSD/PSB 合成画像は 256MB まで対応します。PSD/PSB サムネイルと CLIP プレビューは大きなファイルでも別途読み込みます。隠しフォルダーとリンク先フォルダーは対象外です。ファイルの追加や変更後は F5 で更新してください。"
+  ],
+  "폴더 경로": [
+    "Folder path",
+    "文件夹路径",
+    "フォルダーのパス"
+  ],
+  "뒤로 (Alt + ←)": [
+    "Back (Alt + ←)",
+    "后退 (Alt + ←)",
+    "戻る (Alt + ←)"
+  ],
+  "뒤로": [
+    "Back",
+    "后退",
+    "戻る"
+  ],
+  "앞으로 (Alt + →)": [
+    "Forward (Alt + →)",
+    "前进 (Alt + →)",
+    "進む (Alt + →)"
+  ],
+  "앞으로": [
+    "Forward",
+    "前进",
+    "進む"
+  ],
+  "상위 폴더 (Alt + ↑)": [
+    "Parent folder (Alt + ↑)",
+    "上级文件夹 (Alt + ↑)",
+    "親フォルダー (Alt + ↑)"
+  ],
+  "상위 폴더": [
+    "Parent folder",
+    "上级文件夹",
+    "親フォルダー"
+  ],
+  "기준 폴더 경로": [
+    "Root folder path",
+    "根文件夹路径",
+    "ルートフォルダーのパス"
+  ],
+  "입력한 경로를 기준 폴더로 열기": [
+    "Open the entered path as root folder",
+    "将输入路径作为根文件夹打开",
+    "入力したパスをルートフォルダーとして開く"
+  ],
+  "경로 열기": [
+    "Open path",
+    "打开路径",
+    "パスを開く"
+  ],
+  "지원 형식 안내": [
+    "Supported formats",
+    "支持的格式",
+    "対応形式について"
+  ],
+  "폴더 북마크": [
+    "Folder bookmarks",
+    "文件夹书签",
+    "フォルダーのブックマーク"
+  ],
+  "등록한 북마크": [
+    "Saved bookmarks",
+    "已保存的书签",
+    "登録したブックマーク"
+  ],
+  "새로고침 (F5)": [
+    "Refresh (F5)",
+    "刷新 (F5)",
+    "更新 (F5)"
+  ],
+  "현재 폴더 위치": [
+    "Current folder location",
+    "当前文件夹位置",
+    "現在のフォルダーの場所"
+  ],
+  "파일 검색": [
+    "Search files",
+    "搜索文件",
+    "ファイルを検索"
+  ],
+  "파일 이름 검색": [
+    "Search file names",
+    "搜索文件名",
+    "ファイル名で検索"
+  ],
+  "파일 형식 필터": [
+    "File type filter",
+    "文件类型筛选",
+    "ファイル形式フィルター"
+  ],
+  "폴더 및 파일": [
+    "Folders and files",
+    "文件夹和文件",
+    "フォルダーとファイル"
+  ],
+  "미리보기 패널 너비": [
+    "Preview panel width",
+    "预览面板宽度",
+    "プレビューパネルの幅"
+  ],
+  "드래그로 너비 조절 · 오른쪽 끝으로 밀어 접기 · 더블클릭으로 기본 너비": [
+    "Drag to resize · Push right to collapse · Double-click to reset width",
+    "拖动调整宽度 · 推到右侧折叠 · 双击恢复默认宽度",
+    "ドラッグで幅調整 · 右端へ押して折りたたむ · ダブルクリックで既定の幅"
+  ],
+  "선택한 파일 미리보기": [
+    "Selected file preview",
+    "所选文件预览",
+    "選択したファイルのプレビュー"
+  ],
+  "크게 보기 (Space)": [
+    "Expand (Space)",
+    "放大 (Space)",
+    "大きく表示 (Space)"
+  ],
+  "미리보기 크게 보기": [
+    "Expand preview",
+    "放大预览",
+    "プレビューを拡大"
+  ],
+  "파일 미리보기. 이미지 클릭으로 확대, 휠로 파일 이동": [
+    "File preview. Click image to expand, wheel to navigate files",
+    "文件预览。点击图片放大，滚轮切换文件",
+    "ファイルのプレビュー。画像クリックで拡大、ホイールでファイル移動"
+  ],
+  "미리보기 파일 이동": [
+    "Preview navigation",
+    "预览文件切换",
+    "プレビューファイルの移動"
+  ],
+  "이전 파일": [
+    "Previous file",
+    "上一个文件",
+    "前のファイル"
+  ],
+  "다음 파일": [
+    "Next file",
+    "下一个文件",
+    "次のファイル"
+  ],
+  "큰 미리보기 닫기": [
+    "Close expanded preview",
+    "关闭放大预览",
+    "拡大プレビューを閉じる"
+  ],
+  "닫기 (Esc)": [
+    "Close (Esc)",
+    "关闭 (Esc)",
+    "閉じる (Esc)"
+  ],
+  "이전 파일 (←)": [
+    "Previous file (←)",
+    "上一个文件 (←)",
+    "前のファイル (←)"
+  ],
+  "다음 파일 (→ / 좌클릭)": [
+    "Next file (→ / left-click)",
+    "下一个文件（→ / 左键）",
+    "次のファイル（→ / 左クリック）"
+  ],
+  "안내 닫기": [
+    "Close help",
+    "关闭帮助",
+    "ヘルプを閉じる"
+  ],
+  "FLA 장면 미리보기 · 장면 {0}, 프레임 {1}{2}": [
+    "FLA scene preview · Scene {0}, frame {1}{2}",
+    "FLA 场景预览 · 场景 {0}，帧 {1}{2}",
+    "FLA シーンプレビュー · シーン {0}、フレーム {1}{2}"
+  ],
+  " · 구형 FLA는 일부 요소가 다를 수 있음": [
+    " · Some elements in older FLA may differ",
+    " · 旧版 FLA 的部分元素可能不同",
+    " · 旧形式 FLA の一部の要素は異なる場合があります"
+  ],
+  "SWF 장면 썸네일 · 시작 부분 · 일부 Flash 기능은 다르게 보일 수 있음": [
+    "SWF scene thumbnail · Beginning · Some Flash features may differ",
+    "SWF 场景缩略图 · 开始部分 · 部分 Flash 功能可能不同",
+    "SWF シーンサムネイル · 開始部分 · 一部の Flash 機能は異なる場合があります"
+  ],
+  "폴더 경로를 붙여넣으세요. 예: D:\\작업파일": [
+    "Paste a folder path, e.g. D:\\Projects",
+    "粘贴文件夹路径，例如 D:\\Projects",
+    "フォルダーのパスを貼り付けてください。例: D:\\Projects"
+  ],
+  "하위 파일 모두 보기": [
+    "View all subfolder files",
+    "查看全部子文件夹文件",
+    "サブフォルダーのファイルをすべて表示"
+  ],
+  "하위 지원 파일 모두 보기": [
+    "View all supported subfolder files",
+    "查看所有支持的子文件夹文件",
+    "サブフォルダー内の対応ファイルをすべて表示"
+  ],
+  "하위 폴더에 있는 지원 파일을 한꺼번에 보기": [
+    "Show all supported files in subfolders together",
+    "一并显示所有子文件夹中支持的文件",
+    "サブフォルダー内の対応ファイルをまとめて表示"
+  ],
+  "현재 폴더 보기로 돌아가기": [
+    "Return to current folder view",
+    "返回当前文件夹视图",
+    "現在のフォルダー表示に戻る"
+  ],
+  "하위 폴더의 지원 파일을 불러오는 중…": [
+    "Loading supported files from subfolders…",
+    "正在加载子文件夹中支持的文件…",
+    "サブフォルダーの対応ファイルを読み込み中…"
+  ],
+  "하위 지원 파일 {0}개{1}": [
+    "{0} supported files in subfolders{1}",
+    "{0} 个子文件夹支持文件{1}",
+    "サブフォルダーの対応ファイル {0} 件{1}"
+  ],
+  " · 표시 한도 도달": [
+    " · Display limit reached",
+    " · 已达显示上限",
+    " · 表示上限に到達"
+  ],
+  "하위 폴더의 파일이 많아 처음 {0}개까지만 표시합니다.": [
+    "Too many files in subfolders. Showing the first {0} files.",
+    "子文件夹中的文件较多，仅显示前 {0} 个。",
+    "サブフォルダー内のファイルが多いため、先頭 {0} 件のみ表示します。"
+  ],
+  "하위 폴더에 미리보기 지원 파일이 없습니다": [
+    "No supported preview files in subfolders",
+    "子文件夹中没有支持预览的文件",
+    "サブフォルダーにプレビュー対応ファイルがありません"
+  ],
+  "다른 폴더를 선택하거나 하위 파일 모두 보기를 꺼 보세요.": [
+    "Choose another folder or turn off subfolder view.",
+    "请选择其他文件夹或关闭全部子文件夹视图。",
+    "別のフォルダーを選ぶか、サブフォルダー一括表示をオフにしてください。"
+  ],
+  "Aseprite 이미지 · {0}×{1}": [
+    "Aseprite image · {0}×{1}",
+    "Aseprite 图像 · {0}×{1}",
+    "Aseprite 画像 · {0}×{1}"
+  ],
+  "Aseprite 애니메이션 · {0}×{1} · {2}프레임": [
+    "Aseprite animation · {0}×{1} · {2} frames",
+    "Aseprite 动画 · {0}×{1} · {2} 帧",
+    "Aseprite アニメーション · {0}×{1} · {2} フレーム"
+  ],
+  "전체 {0}프레임 중 앞 {1}프레임을 표시합니다.": [
+    "Showing the first {1} of {0} frames.",
+    "共 {0} 帧，显示前 {1} 帧。",
+    "全 {0} フレームのうち先頭 {1} フレームを表示します。"
+  ],
+  "일반 이미지 레이어를 기본 합성 방식으로 표시합니다.": [
+    "Image layers are displayed with normal blending.",
+    "图像图层按正常混合模式显示。",
+    "画像レイヤーを通常の合成モードで表示します。"
+  ],
+  "오디오 파형을 읽지 못했습니다. 파일 형식이나 손상 여부를 확인해 주세요.": [
+    "Could not read the audio waveform. Check the file format and make sure the file is intact.",
+    "无法读取音频波形。请确认文件格式并检查文件是否损坏。",
+    "音声波形を読み取れません。ファイル形式と破損の有無を確認してください。"
+  ],
+  "오디오 미리보기 엔진을 찾지 못했습니다.": [
+    "Audio preview engine not found.",
+    "找不到音频预览引擎。",
+    "音声プレビューエンジンが見つかりません。"
+  ],
+  "16MB를 초과하는 오디오는 파형만 표시합니다.": [
+    "Only the waveform is available for audio files larger than 16 MB.",
+    "超过 16 MB 的音频文件仅显示波形。",
+    "16 MB を超える音声ファイルは波形のみ表示します。"
+  ],
+  "파형은 처음 두 시간까지 표시합니다.": [
+    "The waveform covers the first two hours.",
+    "波形最多显示前两小时。",
+    "波形は先頭から最大 2 時間分を表示します。"
+  ],
+  "{0} 오디오 파형": [
+    "{0} audio waveform",
+    "{0} 音频波形",
+    "{0} 音声波形"
+  ],
+  "Affinity 미리보기": [
+    "Affinity preview",
+    "Affinity 预览",
+    "Affinity プレビュー"
+  ],
+  "MediBang / FireAlpaca 미리보기": [
+    "MediBang / FireAlpaca preview",
+    "MediBang / FireAlpaca 预览",
+    "MediBang / FireAlpaca プレビュー"
+  ],
+  "SAI 내장 미리보기": [
+    "Embedded SAI preview",
+    "SAI 内嵌预览",
+    "SAI 埋め込みプレビュー"
+  ],
+  "Procreate 썸네일": [
+    "Procreate thumbnail",
+    "Procreate 缩略图",
+    "Procreate サムネイル"
+  ],
+  "Procreate 브러시 세트 · {0}종": [
+    "Procreate brush set · {0} brushes",
+    "Procreate 笔刷组 · {0} 种笔刷",
+    "Procreate ブラシセット · {0} 種類"
+  ],
+  "CLIP STUDIO 브러시": [
+    "CLIP STUDIO brush",
+    "CLIP STUDIO 笔刷",
+    "CLIP STUDIO ブラシ"
+  ],
+  "Photoshop 브러시 · {0}종": [
+    "Photoshop brushes · {0} tips",
+    "Photoshop 笔刷 · {0} 种笔尖",
+    "Photoshop ブラシ · {0} 種類"
+  ],
+  "저자": [
+    "Author",
+    "作者",
+    "著者"
+  ],
+  "언어": [
+    "Language",
+    "语言",
+    "言語"
+  ],
+  "출판사": [
+    "Publisher",
+    "出版社",
+    "出版社"
+  ],
+  "목차": [
+    "Contents",
+    "目录",
+    "目次"
+  ],
+  "EPUB 전자책": [
+    "EPUB e-book",
+    "EPUB 电子书",
+    "EPUB 電子書籍"
+  ],
+  "글꼴 파일이 손상되었거나 지원하지 않는 형식입니다.": [
+    "The font file is damaged or its format is unsupported.",
+    "字体文件已损坏或格式不受支持。",
+    "フォントファイルが破損しているか、形式がサポートされていません。"
+  ],
+  "글꼴은 16MB까지 미리볼 수 있습니다.": [
+    "Font previews support files up to 16 MB.",
+    "可预览最大 16 MB 的字体文件。",
+    "フォントは 16 MB までプレビューできます。"
+  ],
+  "{0} 글꼴": [
+    "{0} font",
+    "{0} 字体",
+    "{0} フォント"
+  ],
+  "3D 모델 데이터가 손상되었거나 지원 범위를 넘습니다.": [
+    "The 3D model is damaged or exceeds the supported limits.",
+    "3D 模型数据已损坏或超出支持范围。",
+    "3D モデルデータが破損しているか、対応範囲を超えています。"
+  ],
+  "Zstandard 압축 Blender 파일의 썸네일은 지원하지 않습니다.": [
+    "Thumbnail previews are unavailable for Zstandard-compressed Blender files.",
+    "无法预览使用 Zstandard 压缩的 Blender 文件缩略图。",
+    "Zstandard 圧縮された Blender ファイルのサムネイルには対応していません。"
+  ],
+  "Blender 내장 썸네일 · v{0}": [
+    "Embedded Blender thumbnail · v{0}",
+    "Blender 内嵌缩略图 · v{0}",
+    "Blender 埋め込みサムネイル · v{0}"
+  ],
+  "파일이 미리보기 크기 제한을 넘습니다.": [
+    "The file exceeds the preview size limit.",
+    "文件超出预览大小限制。",
+    "ファイルがプレビューのサイズ上限を超えています。"
+  ],
+  "3D 파일이 {0}MB 미리보기 제한을 넘습니다.": [
+    "The 3D file exceeds the {0} MB preview limit.",
+    "3D 文件超过 {0} MB 的预览限制。",
+    "3D ファイルがプレビューの上限 {0} MB を超えています。"
+  ],
+  "저장된 썸네일이 없습니다. 언리얼 에디터에서 저장된 원본(Uncooked) 에셋만 미리볼 수 있습니다.": [
+    "No saved thumbnail. Previews require an uncooked asset saved in Unreal Editor.",
+    "没有已保存的缩略图。只能预览在虚幻编辑器中保存的未烘焙（Uncooked）资产。",
+    "保存済みのサムネイルがありません。Unreal Editor で保存した未クックのアセットのみプレビューできます。"
+  ],
+  "Spine 버전이나 텍스처를 찾지 못했습니다. 내보낸 아틀라스와 텍스처를 함께 두세요.": [
+    "Could not find the Spine version or texture. Keep the exported atlas and textures together.",
+    "找不到 Spine 版本或纹理。请将导出的图集与纹理放在一起。",
+    "Spine のバージョンまたはテクスチャが見つかりません。書き出したアトラスとテクスチャを同じ場所に置いてください。"
+  ],
+  "Live2D 편집 파일에 읽을 수 있는 내장 PNG가 없습니다.": [
+    "The Live2D project contains no readable embedded PNG.",
+    "Live2D 工程文件中没有可读取的内嵌 PNG。",
+    "Live2D 編集ファイルに読み取り可能な埋め込み PNG がありません。"
+  ],
+  "Live2D 모델 정보를 읽을 수 없습니다.": [
+    "Could not read the Live2D model information.",
+    "无法读取 Live2D 模型信息。",
+    "Live2D モデル情報を読み取れません。"
+  ],
+  "{0} 파일에서 지원하는 브러시 썸네일이나 샘플을 찾지 못했습니다.": [
+    "No supported brush thumbnail or sample was found in the {0} file.",
+    "在 {0} 文件中找不到受支持的笔刷缩略图或样本。",
+    "{0} ファイルに対応するブラシのサムネイルやサンプルが見つかりません。"
+  ],
+  "{0} 파일에 읽을 수 있는 내장 미리보기가 없습니다.": [
+    "The {0} file contains no readable embedded preview.",
+    "{0} 文件中没有可读取的内嵌预览。",
+    "{0} ファイルに読み取り可能な埋め込みプレビューがありません。"
+  ],
+  "{0} 타임시트에서 유효한 타임라인을 찾지 못했습니다.": [
+    "No valid timeline was found in the {0} timesheet.",
+    "在 {0} 摄影表中找不到有效的时间线。",
+    "{0} タイムシートに有効なタイムラインが見つかりません。"
+  ],
+  "{0} 파일의 데이터를 읽을 수 없습니다.": [
+    "Could not read the data in the {0} file.",
+    "无法读取 {0} 文件的数据。",
+    "{0} ファイルのデータを読み取れません。"
+  ],
+  "버전": [
+    "Version",
+    "版本",
+    "バージョン"
+  ],
+  "아틀라스 페이지": [
+    "Atlas pages",
+    "图集页面",
+    "アトラスページ"
+  ],
+  "리전": [
+    "Regions",
+    "区域",
+    "リージョン"
+  ],
+  "스킨": [
+    "Skins",
+    "皮肤",
+    "スキン"
+  ],
+  "이 Spine 바이너리의 스킨·애니메이션 목록을 읽을 수 없습니다. 같은 이름의 내보낸 JSON이 있으면 함께 표시합니다.": [
+    "The skin and animation lists could not be read from this Spine binary. An exported JSON file with the same name can supply these lists.",
+    "无法读取此 Spine 二进制文件的皮肤与动画列表。如果有同名的导出 JSON 文件，将显示其中的列表。",
+    "この Spine バイナリのスキン・アニメーション一覧を読み取れません。同名の書き出し済み JSON があれば、その一覧を表示します。"
+  ],
+  "텍스처": [
+    "Textures",
+    "纹理",
+    "テクスチャ"
+  ],
+  "물리": [
+    "Physics",
+    "物理",
+    "物理演算"
+  ],
+  "포즈": [
+    "Poses",
+    "姿势",
+    "ポーズ"
+  ],
+  "표정": [
+    "Expressions",
+    "表情",
+    "表情"
+  ],
+  "모션 · {0} ({1})": [
+    "Motions · {0} ({1})",
+    "动作 · {0}（{1}）",
+    "モーション · {0}（{1}）"
+  ],
+  "Live2D 내장 썸네일": [
+    "Embedded Live2D thumbnail",
+    "Live2D 内嵌缩略图",
+    "Live2D 埋め込みサムネイル"
+  ],
+  "지원하지 않는 텍스처 형식입니다 · {0} ({1}×{2})": [
+    "Unsupported texture format · {0} ({1}×{2})",
+    "不支持的纹理格式 · {0}（{1}×{2}）",
+    "非対応のテクスチャ形式 · {0}（{1}×{2}）"
+  ],
+  "텍스처 파일이 64MB를 초과합니다.": [
+    "The texture file exceeds 64 MB.",
+    "纹理文件超过 64 MB。",
+    "テクスチャファイルが 64 MB を超えています。"
+  ],
+  "DDS 텍스처 · {0}": [
+    "DDS texture · {0}",
+    "DDS 纹理 · {0}",
+    "DDS テクスチャ · {0}"
+  ],
+  "HDR 이미지 · 톤매핑": [
+    "HDR image · tone mapped",
+    "HDR 图像 · 色调映射",
+    "HDR 画像 · トーンマッピング"
+  ],
+  "EXR 이미지 · 톤매핑": [
+    "EXR image · tone mapped",
+    "EXR 图像 · 色调映射",
+    "EXR 画像 · トーンマッピング"
+  ],
+  "KTX 텍스처 · {0}": [
+    "KTX texture · {0}",
+    "KTX 纹理 · {0}",
+    "KTX テクスチャ · {0}"
+  ],
+  "KTX2 텍스처 · {0}": [
+    "KTX2 texture · {0}",
+    "KTX2 纹理 · {0}",
+    "KTX2 テクスチャ · {0}"
+  ],
+  "Unity 패키지의 항목 수가 제한을 넘습니다.": [
+    "The Unity package exceeds the entry limit.",
+    "Unity 包中的条目数量超过限制。",
+    "Unity パッケージの項目数が上限を超えています。"
+  ],
+  "이미지": [
+    "Images",
+    "图像",
+    "画像"
+  ],
+  "모델": [
+    "Models",
+    "模型",
+    "モデル"
+  ],
+  "스크립트": [
+    "Scripts",
+    "脚本",
+    "スクリプト"
+  ],
+  "프리팹": [
+    "Prefabs",
+    "预制体",
+    "プレハブ"
+  ],
+  "머티리얼": [
+    "Materials",
+    "材质",
+    "マテリアル"
+  ],
+  "기타": [
+    "Other",
+    "其他",
+    "その他"
+  ],
+  "에셋 {0}개": [
+    "{0} assets",
+    "{0} 个资产",
+    "アセット {0} 件"
+  ],
+  "파일 목록": [
+    "File list",
+    "文件列表",
+    "ファイル一覧"
+  ],
+  "Unity 에셋 패키지": [
+    "Unity asset package",
+    "Unity 资产包",
+    "Unity アセットパッケージ"
+  ],
+  "전체 {0}개 중 처음 200개를 표시합니다.": [
+    "Showing the first 200 of {0} items.",
+    "共 {0} 项，显示前 200 项。",
+    "全 {0} 件のうち先頭 200 件を表示します。"
+  ],
+  "Unreal 에셋 내장 썸네일": [
+    "Embedded Unreal asset thumbnail",
+    "虚幻资产内嵌缩略图",
+    "Unreal アセットの埋め込みサムネイル"
+  ],
+  "XDTS 타임시트": [
+    "XDTS timesheet",
+    "XDTS 摄影表",
+    "XDTS タイムシート"
+  ],
+  "폰트": [
+    "Fonts",
+    "字体",
+    "フォント"
+  ],
+  "오디오": [
+    "Audio",
+    "音频",
+    "オーディオ"
+  ],
+  "3D 모델": [
+    "3D model",
+    "3D 模型",
+    "3D モデル"
+  ],
+  "입력한 문구를 다섯 크기로 비교하세요.": [
+    "Compare your sample text at five sizes.",
+    "以五种字号比较输入的文字。",
+    "入力した文字を 5 種類のサイズで比較できます。"
+  ],
+  "재생 컨트롤로 오디오를 듣거나 위치를 이동하세요.": [
+    "Use the playback controls to listen or seek.",
+    "使用播放控件试听或跳转到指定位置。",
+    "再生コントロールで音声を再生したり、再生位置を移動したりできます。"
+  ],
+  "갤러리에서 이미지를 선택하고 아래 목록을 확인하세요.": [
+    "Select an image in the gallery and explore the lists below.",
+    "在图库中选择图像，然后查看下方的列表。",
+    "ギャラリーで画像を選び、下の一覧を確認できます。"
+  ],
+  "드래그 회전 · 휠 확대 · 우클릭 이동": [
+    "Drag to rotate · scroll to zoom · right-drag to pan",
+    "拖动旋转 · 滚轮缩放 · 按住右键拖动平移",
+    "ドラッグで回転 · ホイールでズーム · 右ドラッグで移動"
+  ],
+  "파형과 오디오 정보를 확인하세요.": [
+    "View the waveform and audio details.",
+    "查看波形与音频信息。",
+    "波形と音声情報を確認できます。"
+  ],
+  "글리프 {0}개": [
+    "{0} glyphs",
+    "{0} 个字形",
+    "グリフ {0} 個"
+  ],
+  "미리 볼 문구를 입력하세요": [
+    "Enter sample text",
+    "输入要预览的文字",
+    "プレビューする文字を入力"
+  ],
+  "다람쥐 헌 쳇바퀴에 타고파": [
+    "The quick brown fox jumps over the lazy dog",
+    "春风拂过湖面，山间繁花盛开。",
+    "いろはにほへと ちりぬるを"
+  ],
+  "{0}채널": [
+    "{0} channels",
+    "{0} 声道",
+    "{0} チャンネル"
+  ],
+  "Unity 패키지": [
+    "Unity package",
+    "Unity 包",
+    "Unity パッケージ"
+  ],
+  "전자책": [
+    "E-book",
+    "电子书",
+    "電子書籍"
+  ],
+  "에셋": [
+    "Asset",
+    "资产",
+    "アセット"
+  ],
+  "3D 보기 도구": [
+    "3D view controls",
+    "3D 视图工具",
+    "3D 表示ツール"
+  ],
+  "3D 모델 보기": [
+    "3D model view",
+    "3D 模型视图",
+    "3D モデルビュー"
+  ],
+  "와이어프레임": [
+    "Wireframe",
+    "线框",
+    "ワイヤーフレーム"
+  ],
+  "격자": [
+    "Grid",
+    "网格",
+    "グリッド"
+  ],
+  "자동회전": [
+    "Auto-rotate",
+    "自动旋转",
+    "自動回転"
+  ],
+  "초기화": [
+    "Reset",
+    "重置",
+    "リセット"
+  ],
+  "정점 {0} · 면 {1}": [
+    "{0} vertices · {1} faces",
+    "{0} 个顶点 · {1} 个面",
+    "頂点 {0} · 面 {1}"
+  ],
+  "3D 모델을 표시할 수 없습니다.": [
+    "Could not display the 3D model.",
+    "无法显示 3D 模型。",
+    "3D モデルを表示できません。"
+  ],
+  "크리에이터": [
+    "Creator formats",
+    "创作格式",
+    "制作ツール"
+  ],
+  "게임 · 3D": [
+    "Games and 3D",
+    "游戏与 3D",
+    "ゲーム・3D"
+  ],
+  "전자책 (EPUB)": [
+    "E-books (EPUB)",
+    "电子书 (EPUB)",
+    "電子書籍 (EPUB)"
+  ],
+  "일러스트 · 브러시": [
+    "Illustration and brushes",
+    "插画与笔刷",
+    "イラスト・ブラシ"
+  ],
+  "Aseprite": [
+    "Aseprite",
+    "Aseprite",
+    "Aseprite"
+  ],
+  "XDTS": [
+    "XDTS",
+    "XDTS",
+    "XDTS"
+  ],
+  "3D · 버튜버": [
+    "3D and VTuber models",
+    "3D 与虚拟主播模型",
+    "3D・VTuber モデル"
+  ],
+  "Unity · Unreal": [
+    "Unity · Unreal",
+    "Unity · Unreal",
+    "Unity · Unreal"
+  ],
+  "게임 텍스처": [
+    "Game textures",
+    "游戏纹理",
+    "ゲームテクスチャ"
+  ],
+  "Spine · Live2D": [
+    "Spine · Live2D",
+    "Spine · Live2D",
+    "Spine · Live2D"
+  ],
+  "일러스트 · 브러시 · Aseprite · XDTS": [
+    "Illustration · Brushes · Aseprite · XDTS",
+    "插画 · 笔刷 · Aseprite · XDTS",
+    "イラスト・ブラシ・Aseprite・XDTS"
+  ],
+  "브러시 샘플, 저장된 썸네일, 도트 애니메이션과 타임시트를 확인합니다.": [
+    "Preview brush samples, saved thumbnails, pixel-art animations and timesheets.",
+    "预览笔刷样本、已保存的缩略图、像素动画和摄影表。",
+    "ブラシサンプル、保存済みのサムネイル、ドット絵アニメーション、タイムシートを表示します。"
+  ],
+  "전자책 · 폰트 · 오디오": [
+    "E-books · Fonts · Audio",
+    "电子书 · 字体 · 音频",
+    "電子書籍・フォント・オーディオ"
+  ],
+  "EPUB 표지와 목차, 글꼴 견본, 오디오 파형과 재생을 지원합니다.": [
+    "View EPUB covers and contents, compare font samples, and listen to audio with a waveform preview.",
+    "查看 EPUB 封面与目录、字体样张，或预览波形并播放音频。",
+    "EPUB の表紙と目次、フォント見本、音声の波形を表示し、音声を再生できます。"
+  ],
+  "게임 에셋 · 텍스처 · 3D": [
+    "Game assets · Textures · 3D",
+    "游戏资产 · 纹理 · 3D",
+    "ゲームアセット・テクスチャ・3D"
+  ],
+  "Unity 패키지, Unreal 썸네일, Spine·Live2D 리소스와 게임 텍스처를 확인합니다. Blender는 내장 썸네일을 표시하며 지원하는 3D 모델은 드래그로 회전할 수 있습니다.": [
+    "Preview Unity packages, Unreal thumbnails, Spine and Live2D resources, and game textures. Blender files show their embedded thumbnails. Drag to rotate supported 3D models.",
+    "查看 Unity 包、虚幻资产缩略图、Spine 和 Live2D 资源以及游戏纹理。Blender 文件显示内嵌缩略图，支持的 3D 模型可拖动旋转。",
+    "Unity パッケージ、Unreal のサムネイル、Spine・Live2D のリソース、ゲームテクスチャを表示します。Blender は埋め込みサムネイルを表示し、対応する 3D モデルはドラッグで回転できます。"
+  ],
+  "설정이 손상되어 기본값으로 시작했습니다. 기존 파일은 백업됩니다.": [
+    "Settings are damaged. Defaults are in use. The original file will be backed up.",
+    "设置文件已损坏，已使用默认设置。原文件将被备份。",
+    "設定ファイルが破損しているため、初期設定で起動しました。元のファイルはバックアップされます。"
+  ],
+  "폴더 탐색이 취소되었습니다.": [
+    "Folder scan canceled.",
+    "文件夹扫描已取消。",
+    "フォルダーのスキャンをキャンセルしました。"
+  ],
+  "복원할 북마크 정보가 올바르지 않습니다.": [
+    "The bookmark data to restore is invalid.",
+    "要恢复的书签数据无效。",
+    "復元するブックマークの情報が正しくありません。"
+  ],
+  "네트워크 폴더에 연결할 수 없습니다. 연결 상태를 확인해 주세요.": [
+    "Cannot reach the network folder. Check your connection.",
+    "无法连接到网络文件夹。请检查网络连接。",
+    "ネットワークフォルダーに接続できません。接続状況を確認してください。"
+  ],
+  "다른 프로그램이 파일 또는 폴더를 사용 중입니다.": [
+    "Another program is using the file or folder.",
+    "其他程序正在使用此文件或文件夹。",
+    "他のプログラムがこのファイルまたはフォルダーを使用しています。"
+  ],
+  "경로 형식이 올바르지 않습니다.": [
+    "The path format is invalid.",
+    "路径格式无效。",
+    "パスの形式が正しくありません。"
+  ],
+  "경로가 너무 깁니다.": [
+    "The path is too long.",
+    "路径过长。",
+    "パスが長すぎます。"
+  ],
+  "경로에 순환 링크가 있습니다.": [
+    "The path contains a link loop.",
+    "路径中存在循环链接。",
+    "パスに循環リンクがあります。"
+  ],
+  "연결 시간이 초과되었습니다.": [
+    "The connection timed out.",
+    "连接超时。",
+    "接続がタイムアウトしました。"
+  ],
+  "요청을 처리하지 못했습니다. (오류 코드 {0})": [
+    "Could not complete the request (error code {0}).",
+    "无法处理请求（错误代码 {0}）。",
+    "要求を処理できませんでした（エラーコード {0}）。"
+  ],
+  "지원하는 오디오 또는 영상 파일을 선택해 주세요.": [
+    "Choose a supported audio or video file.",
+    "请选择支持的音频或视频文件。",
+    "対応している音声または動画ファイルを選択してください。"
+  ],
+  "EPUB 파일을 선택해 주세요.": [
+    "Choose an EPUB file.",
+    "请选择 EPUB 文件。",
+    "EPUB ファイルを選択してください。"
+  ],
+  "{0} · {1}종 중 {2}종 표시": [
+    "{0} · showing {2} of {1} brushes",
+    "{0} · 显示 {2} 种，共 {1} 种",
+    "{0} · 全{1}種類のうち{2}種類を表示"
+  ],
+  "Procreate 브러시 세트": [
+    "Procreate brush set",
+    "Procreate 笔刷组",
+    "Procreate ブラシセット"
+  ],
+  "Photoshop 브러시": [
+    "Photoshop brushes",
+    "Photoshop 笔刷",
+    "Photoshop ブラシ"
+  ],
+  "지원하지 않는 블렌드 모드: {0}": [
+    "Unsupported blend modes: {0}",
+    "不支持的混合模式：{0}",
+    "未対応の合成モード：{0}"
+  ],
+  "EPUB 장을 읽을 수 없습니다.": [
+    "Unable to read this EPUB chapter.",
+    "无法读取此 EPUB 章节。",
+    "この EPUB の章を読み込めません。"
+  ],
+  "뷰어를 시작할 수 없습니다.": [
+    "The viewer could not start.",
+    "无法启动查看器。",
+    "ビューアーを起動できません。"
+  ],
+  "다시 시도": [
+    "Retry",
+    "重试",
+    "再試行"
+  ],
+  "미리보기 서비스 연결이 끊겼습니다. 앱을 다시 시작해 주세요.": [
+    "The preview service disconnected. Restart the app.",
+    "预览服务已断开连接。请重启应用。",
+    "プレビューサービスの接続が切れました。アプリを再起動してください。"
+  ],
+  "깊이 32단계 제한": [
+    "32-level depth limit",
+    "深度上限为 32 层",
+    "深さの上限は32階層"
+  ],
+  "파일 5,000개 한도": [
+    "5,000-file limit",
+    "文件上限为 5,000 个",
+    "ファイル上限5,000件"
+  ],
+  "폴더 2,000개 한도": [
+    "2,000-folder limit",
+    "文件夹上限为 2,000 个",
+    "フォルダー上限2,000件"
+  ],
+  "하위 파일 모두 보기 켜짐": [
+    "Showing files in subfolders",
+    "正在显示子文件夹中的文件",
+    "サブフォルダーのファイルを表示中"
+  ],
+  "접근 불가 폴더 {0}개": [
+    "Inaccessible folders: {0}",
+    "无法访问的文件夹：{0} 个",
+    "アクセスできないフォルダー：{0}件"
+  ],
+  "탐색 한도 또는 접근 불가 폴더로 일부를 확인하지 못했습니다 (확인된 범위 0개)": [
+    "Scan limits or inaccessible folders prevented a complete search. No files were found in the scanned folders.",
+    "由于扫描限制或部分文件夹无法访问，未能完成搜索。已扫描的范围内找到 0 个文件。",
+    "探索の上限またはアクセスできないフォルダーがあるため、一部を確認できませんでした。確認した範囲では0件です。"
+  ],
+  "검색어 지우기": [
+    "Clear search",
+    "清除搜索词",
+    "検索語を消去"
+  ],
+  "하위 폴더까지 찾기": [
+    "Search subfolders",
+    "同时搜索子文件夹",
+    "サブフォルダーも検索"
+  ],
+  "선택한 형식 필터 때문에 파일 {0}개가 숨겨져 있습니다": [
+    "The selected type filters hide {0} files.",
+    "所选类型筛选条件隐藏了 {0} 个文件。",
+    "選択した形式フィルターにより{0}件のファイルが非表示です。"
+  ],
+  "필터 해제": [
+    "Clear filters",
+    "清除筛选条件",
+    "フィルターを解除"
+  ],
+  "미리보기 패널이 접혀 있습니다": [
+    "The preview panel is collapsed.",
+    "预览面板已折叠。",
+    "プレビューパネルは閉じています。"
+  ],
+  "펼치기": [
+    "Expand",
+    "展开",
+    "展開"
+  ],
+  "PDF · {0} / {1}페이지": [
+    "PDF · Page {0} of {1}",
+    "PDF · 第 {0} 页，共 {1} 页",
+    "PDF · {0} / {1}ページ"
+  ],
+  "주소 복사": [
+    "Copy address",
+    "复制地址",
+    "アドレスをコピー"
+  ],
+  "이미지 클릭으로 확대 · Shift+휠로 파일 이동": [
+    "Click to enlarge · Shift+wheel to change files",
+    "点击图片放大 · Shift+滚轮切换文件",
+    "画像をクリックして拡大 · Shift+ホイールでファイル移動"
+  ],
+  "클릭으로 맞춤 / 100% 전환 · 휠로 확대 · Shift+휠로 파일 이동": [
+    "Click for fit / 100% · Wheel to zoom · Shift+wheel to change files",
+    "点击切换适应窗口 / 100% · 滚轮缩放 · Shift+滚轮切换文件",
+    "クリックで全体表示 / 100% · ホイールで拡大縮小 · Shift+ホイールでファイル移動"
+  ],
+  "영상 재생": [
+    "Play video",
+    "播放视频",
+    "動画を再生"
+  ],
+  "맞춤": [
+    "Fit",
+    "适应窗口",
+    "全体表示"
+  ],
+  "3D 썸네일을 다시 생성하지 못했습니다.": [
+    "Could not regenerate the 3D thumbnail.",
+    "无法重新生成 3D 缩略图。",
+    "3Dサムネイルを再生成できませんでした。"
+  ],
+  "패널 보이기": [
+    "Show panel",
+    "显示面板",
+    "パネルを表示"
+  ],
+  "패널 숨기기": [
+    "Hide panel",
+    "隐藏面板",
+    "パネルを隠す"
+  ],
+  "여러 항목 중 첫 번째 항목만 열었습니다.": [
+    "Opened the first of the dropped items.",
+    "已打开所拖放项目中的第一项。",
+    "ドロップした項目のうち最初の項目を開きました。"
+  ],
+  "북마크됨": [
+    "Bookmarked",
+    "已添加书签",
+    "ブックマーク済み"
+  ],
+  "실행 취소": [
+    "Undo",
+    "撤销",
+    "元に戻す"
+  ],
+  "폴더에서 보기": [
+    "Show in folder",
+    "在文件夹中显示",
+    "フォルダーで表示"
+  ],
+  "파일 목록을 새로고침해 주세요.": [
+    "Refresh the file list.",
+    "请刷新文件列表。",
+    "ファイル一覧を更新してください。"
+  ],
+  "폴더 속 파일을 한눈에": [
+    "Every file in your folders at a glance",
+    "一眼看清文件夹中的文件",
+    "フォルダー内のファイルをひと目で"
+  ],
+  "파일을 열지 않고도": [
+    "Find files by preview",
+    "无需打开文件",
+    "ファイルを開かずに"
+  ],
+  "미리보기로 찾아보세요.": [
+    "without opening them.",
+    "通过预览即可找到。",
+    "プレビューで探せます。"
+  ],
+  "폴더나 파일을 이 창으로 끌어다 놓아도 됩니다.": [
+    "You can also drag a folder or file onto this window.",
+    "也可以将文件夹或文件拖放到此窗口。",
+    "フォルダーやファイルをこのウィンドウにドラッグ＆ドロップすることもできます。"
+  ],
+  "문서 · PDF": [
+    "Documents · PDF",
+    "文档 · PDF",
+    "文書 · PDF"
+  ],
+  "디자인 · PSD/CLIP": [
+    "Design · PSD/CLIP",
+    "设计 · PSD/CLIP",
+    "デザイン · PSD/CLIP"
+  ],
+  "이미지 · GIF": [
+    "Images · GIF",
+    "图片 · GIF",
+    "画像 · GIF"
+  ],
+  "오디오 · 폰트": [
+    "Audio · Fonts",
+    "音频 · 字体",
+    "オーディオ · フォント"
+  ],
+  "3D · 게임": [
+    "3D · Game",
+    "3D · 游戏",
+    "3D · ゲーム"
+  ],
+  "압축 · 코드": [
+    "Archives · Code",
+    "压缩包 · 代码",
+    "圧縮 · コード"
+  ],
+  "끄기": [
+    "Turn off",
+    "关闭",
+    "オフにする"
+  ],
+  "셀 내용 보기": [
+    "Show cell contents",
+    "查看单元格内容",
+    "セルの内容を表示"
+  ],
+  "이미지 클릭으로 크게 보기 · 화살표로 이전 / 다음": [
+    "Click the image to enlarge · Arrows for previous / next",
+    "点击图片放大查看 · 方向键切换上一个 / 下一个",
+    "画像をクリックで拡大 · 矢印キーで前へ / 次へ"
+  ],
+  "여기에 파일이나 폴더를 놓으세요": [
+    "Drop a file or folder here",
+    "将文件或文件夹拖放到此处",
+    "ここにファイルまたはフォルダーをドロップ"
+  ],
+  "ESC 닫기": [
+    "ESC to close",
+    "ESC 关闭",
+    "ESC で閉じる"
+  ],
+  "클릭으로 맞춤 / 100% 전환 · 휠로 확대 · 빈 배경 클릭으로 닫기": [
+    "Click to switch fit / 100% · Wheel to zoom · Click the empty background to close",
+    "点击切换适应 / 100% · 滚轮缩放 · 点击空白背景关闭",
+    "クリックでフィット / 100% 切替 · ホイールで拡大 · 何もない背景をクリックで閉じる"
+  ],
+  "도움말 및 지원 형식": [
+    "Help and supported formats",
+    "帮助与支持的格式",
+    "ヘルプと対応形式"
+  ],
+  "기본 조작 및 단축키": [
+    "Basic controls and shortcuts",
+    "基本操作与快捷键",
+    "基本操作とショートカット"
+  ],
+  "클릭": [
+    "Click",
+    "单击",
+    "クリック"
+  ],
+  "더블클릭": [
+    "Double-click",
+    "双击",
+    "ダブルクリック"
+  ],
+  "파일 미리보기 / 폴더 열기 · 크게 보기": [
+    "Preview a file / Open a folder · Enlarge",
+    "预览文件 / 打开文件夹 · 放大查看",
+    "ファイルをプレビュー / フォルダーを開く · 拡大表示"
+  ],
+  "선택한 파일 크게 보기": [
+    "Enlarge the selected file",
+    "放大查看所选文件",
+    "選択したファイルを拡大表示"
+  ],
+  "이전 / 다음 파일": [
+    "Previous / next file",
+    "上一个 / 下一个文件",
+    "前 / 次のファイル"
+  ],
+  "크게 보기에서 확대 / 축소 · 회전 · 닫기": [
+    "In the enlarged view: zoom in / out · rotate · close",
+    "在放大视图中：放大 / 缩小 · 旋转 · 关闭",
+    "拡大表示で：拡大 / 縮小 · 回転 · 閉じる"
+  ],
+  "뒤로 / 앞으로 / 상위 폴더": [
+    "Back / Forward / Parent folder",
+    "后退 / 前进 / 上级文件夹",
+    "戻る / 進む / 親フォルダー"
+  ],
+  "마우스 뒤로 버튼": [
+    "Mouse back button",
+    "鼠标后退键",
+    "マウスの戻るボタン"
+  ],
+  "이전 폴더로 돌아가기": [
+    "Return to the previous folder",
+    "返回上一个文件夹",
+    "前のフォルダーに戻る"
+  ],
+  "경로 입력 / 파일 검색 / 북마크 추가": [
+    "Enter path / Search files / Add bookmark",
+    "输入路径 / 搜索文件 / 添加书签",
+    "パス入力 / ファイル検索 / ブックマーク追加"
+  ],
+  "지원 형식 자세히 보기": [
+    "Show all supported formats",
+    "查看支持格式详情",
+    "対応形式の詳細を表示"
+  ],
+  "폴더 탐색 패널 열기/닫기": [
+    "Open/close the folder panel",
+    "打开/关闭文件夹浏览面板",
+    "フォルダーパネルを開く/閉じる"
+  ],
+  "폴더 탐색 패널": [
+    "Folder panel",
+    "文件夹浏览面板",
+    "フォルダーパネル"
+  ],
+  "도움말 및 지원 형식 (?)": [
+    "Help and supported formats (?)",
+    "帮助与支持的格式 (?)",
+    "ヘルプと対応形式 (?)"
+  ],
+  "폴더 탐색 패널 너비": [
+    "Folder panel width",
+    "文件夹浏览面板宽度",
+    "フォルダーパネルの幅"
+  ],
+  "드래그로 너비 조절 · 더블클릭으로 기본 너비": [
+    "Drag to resize · Double-click for default width",
+    "拖动调整宽度 · 双击恢复默认宽度",
+    "ドラッグで幅を調整 · ダブルクリックで既定の幅"
+  ],
+  "지원 형식 예시": [
+    "Examples of supported formats",
+    "支持格式示例",
+    "対応形式の例"
+  ],
+  "PDF 페이지 이동": [
+    "PDF page navigation",
+    "PDF 翻页",
+    "PDF ページ移動"
+  ],
+  "이전 페이지": [
+    "Previous page",
+    "上一页",
+    "前のページ"
+  ],
+  "다음 페이지": [
+    "Next page",
+    "下一页",
+    "次のページ"
+  ],
+  "알림 닫기": [
+    "Close notification",
+    "关闭通知",
+    "通知を閉じる"
+  ],
+  "확대 및 회전": [
+    "Zoom and rotate",
+    "缩放与旋转",
+    "拡大と回転"
+  ],
+  "축소": [
+    "Zoom out",
+    "缩小",
+    "縮小"
+  ],
+  "축소 (-)": [
+    "Zoom out (-)",
+    "缩小 (-)",
+    "縮小 (-)"
+  ],
+  "맞춤 / 100% 전환": [
+    "Switch fit / 100%",
+    "切换适应 / 100%",
+    "フィット / 100% 切替"
+  ],
+  "확대": [
+    "Zoom in",
+    "放大",
+    "拡大"
+  ],
+  "확대 (+)": [
+    "Zoom in (+)",
+    "放大 (+)",
+    "拡大 (+)"
+  ],
+  "화면에 맞춤": [
+    "Fit to screen",
+    "适应屏幕",
+    "画面に合わせる"
+  ],
+  "90도 회전": [
+    "Rotate 90 degrees",
+    "旋转 90 度",
+    "90 度回転"
+  ],
+  "90° 회전": [
+    "Rotate 90°",
+    "旋转 90°",
+    "90° 回転"
+  ],
+  "다음 파일 (→)": [
+    "Next file (→)",
+    "下一个文件 (→)",
+    "次のファイル (→)"
+  ],
+  "빈 형식 숨기기": [
+    "Hide empty formats",
+    "隐藏空格式",
+    "空の形式を隠す"
+  ],
+  "빈 형식 보기 ({0})": [
+    "Show empty formats ({0})",
+    "显示空格式 ({0})",
+    "空の形式を表示 ({0})"
+  ],
+  "스크립트와 외부 요청을 차단한 안전한 미리보기입니다.": [
+    "A safe preview with scripts and external requests blocked.",
+    "已阻止脚本和外部请求的安全预览。",
+    "スクリプトと外部リクエストをブロックした安全なプレビューです。"
+  ],
+  "서식을 적용한 화면으로 보기": [
+    "View with formatting applied",
+    "以应用格式的画面查看",
+    "書式を適用した表示で見る"
+  ],
+  "스크립트를 차단한 화면으로 보기": [
+    "View the page with scripts blocked",
+    "以阻止脚本的画面查看",
+    "スクリプトをブロックした表示で見る"
+  ],
+  "마크다운 원문 보기": [
+    "View Markdown source",
+    "查看 Markdown 原文",
+    "Markdown の原文を表示"
+  ],
+  "HTML 소스 코드 보기": [
+    "View HTML source code",
+    "查看 HTML 源代码",
+    "HTML ソースコードを表示"
+  ],
+  "3D 썸네일 생성 실패": [
+    "3D thumbnail could not be generated",
+    "3D 缩略图生成失败",
+    "3D サムネイルを生成できませんでした"
+  ],
+  "글꼴 이름 확인 불가": [
+    "Font name unavailable",
+    "无法识别字体名称",
+    "フォント名を確認できません"
+  ],
+  "누락된 외부 텍스처 {0}개": [
+    "{0} missing external textures",
+    "缺少 {0} 个外部纹理",
+    "外部テクスチャが {0} 個見つかりません"
+  ],
+  "목차 {0}개 중 {1}개만 표시합니다.": [
+    "Showing {1} of {0} contents entries.",
+    "目录共 {0} 项，仅显示 {1} 项。",
+    "目次 {0} 項目中 {1} 項目のみ表示しています。"
+  ],
+  "오디오를 재생할 수 없어 파형만 표시합니다.": [
+    "This audio cannot be played, so only the waveform is shown.",
+    "无法播放此音频，仅显示波形。",
+    "このオーディオは再生できないため、波形のみ表示します。"
+  ],
+  "이 글꼴로 견본을 표시할 수 없습니다.": [
+    "A specimen cannot be shown with this font.",
+    "无法使用此字体显示样张。",
+    "このフォントでは見本を表示できません。"
+  ],
+  "이 장에는 표시할 본문이 없습니다.": [
+    "This chapter has no text to show.",
+    "此章节没有可显示的正文。",
+    "この章には表示できる本文がありません。"
+  ],
+  "장 본문을 불러오는 중…": [
+    "Loading chapter text…",
+    "正在加载章节正文…",
+    "章の本文を読み込み中…"
+  ],
+  "장 본문을 열 수 없습니다.": [
+    "The chapter text cannot be opened.",
+    "无法打开章节正文。",
+    "章の本文を開けません。"
+  ],
+  "장 본문이 길어 앞부분만 표시합니다.": [
+    "This chapter is long, so only the beginning is shown.",
+    "章节正文较长，仅显示开头部分。",
+    "章の本文が長いため、冒頭のみ表示します。"
+  ],
+  "설정 파일 잠금 대기 시간이 초과되었습니다.": [
+    "Timed out waiting for the settings file lock.",
+    "等待设置文件解锁超时。",
+    "設定ファイルのロック待ちがタイムアウトしました。"
+  ],
+  "유효한 압축 파일 항목을 선택해 주세요.": [
+    "Select a valid archive entry.",
+    "请选择有效的压缩包条目。",
+    "有効なアーカイブ項目を選択してください。"
+  ],
+  "지원하는 테마를 선택해 주세요.": [
+    "Select a supported theme.",
+    "请选择支持的主题。",
+    "対応するテーマを選択してください。"
+  ],
+  "스트리밍을 지원하는 파일을 선택해 주세요.": [
+    "Select a file that supports streaming.",
+    "请选择支持流式传输的文件。",
+    "ストリーミングに対応するファイルを選択してください。"
+  ],
+  "보안을 위해 실행 가능한 파일은 확인 후에만 열 수 있습니다.": [
+    "For security, opening an executable file requires confirmation.",
+    "为确保安全，打开可执行文件前需要确认。",
+    "安全のため、実行可能ファイルを開くには確認が必要です。"
+  ],
+  "최대 12개 시트 · 시트당 35행 × 12열 · 셀당 300자": [
+    "Up to 12 sheets · 35 rows × 12 columns per sheet · 300 characters per cell",
+    "最多 12 个工作表 · 每表 35 行 × 12 列 · 每个单元格 300 个字符",
+    "最大12シート · 1シートにつき35行 × 12列 · 1セルにつき300文字"
+  ],
+  "Blender 압축 데이터가 손상되었거나 압축 해제 크기가 64MB를 넘습니다.": [
+    "The Blender data is damaged or exceeds 64 MB when decompressed.",
+    "Blender 压缩数据已损坏，或解压后超过 64 MB。",
+    "Blender の圧縮データが破損しているか、展開後のサイズが 64 MB を超えています。"
+  ],
+  "SAI 1 파일은 Windows 썸네일이나 같은 이름의 PNG로 미리볼 수 있습니다.": [
+    "SAI 1 files can be previewed using a Windows thumbnail or a PNG with the same base name.",
+    "SAI 1 文件可通过 Windows 缩略图或同名 PNG 预览。",
+    "SAI 1 ファイルは Windows のサムネイルまたは同名の PNG でプレビューできます。"
+  ],
+  "정적 미리보기입니다. 같은 이름으로 내보낸 JSON과 아틀라스가 있으면 스킨·애니메이션 이름과 텍스처를 표시합니다. 애니메이션 재생은 지원하지 않습니다.": [
+    "This is a static preview. Exported JSON and atlas files with the same base name supply skin and animation names and textures. Animation playback is unavailable.",
+    "这是静态预览。提供同名的导出 JSON 和图集文件后，可显示皮肤名称、动画名称和纹理。不支持播放动画。",
+    "静的プレビューです。同名で書き出した JSON とアトラスがあれば、スキン名、アニメーション名、テクスチャを表示します。アニメーション再生には対応していません。"
+  ],
+  "압축 항목 번호가 범위를 벗어났습니다.": [
+    "The archive entry index is out of range.",
+    "压缩包条目索引超出范围。",
+    "アーカイブ内の項目番号が範囲外です。"
+  ],
+  "저장하는 동안 원본 파일 또는 대상 폴더가 변경되었습니다.": [
+    "The source file or destination folder changed while saving.",
+    "保存时源文件或目标文件夹已更改。",
+    "保存中に元のファイルまたは保存先のフォルダーが変更されました。"
+  ],
+  "미리보기 파일의 크기를 확인할 수 없습니다.": [
+    "Could not determine a supported size for the preview file.",
+    "无法确认预览文件的大小是否受支持。",
+    "プレビューファイルのサイズが対応範囲内か確認できません。"
+  ],
+  "미리보기 파일을 끝까지 읽지 못했습니다.": [
+    "Could not read the entire preview file.",
+    "未能完整读取预览文件。",
+    "プレビューファイルを最後まで読み込めませんでした。"
+  ],
+  "미리보기를 지원하지 않는 파일입니다. '기본 프로그램으로 열기' 버튼으로 열 수 있습니다.": [
+    "Preview is unavailable. Use the 'Open with default app' button to open this file.",
+    "无法预览此文件。可点击“使用默认程序打开”按钮打开文件。",
+    "このファイルはプレビューできません。「既定のアプリで開く」ボタンで開けます。"
+  ],
+  "이 영상 코덱은 내장 플레이어에서 재생할 수 없습니다. 기본 프로그램으로 열어 보세요.": [
+    "The built-in player cannot play this video codec. Try opening it with the default app.",
+    "内置播放器不支持此视频编码。请尝试使用默认程序打开。",
+    "この動画コーデックは内蔵プレーヤーで再生できません。既定のアプリで開いてください。"
+  ],
+  "이전 폴더를 찾지 못해 시작 화면으로 열었습니다.": [
+    "The previous folder could not be found. The start screen is open.",
+    "找不到上次的文件夹，已打开起始屏幕。",
+    "前回のフォルダーが見つからないため、スタート画面を開きました。"
+  ],
+  "미리보기 서비스를 다시 연결하는 중입니다…": [
+    "Reconnecting to the preview service…",
+    "正在重新连接预览服务…",
+    "プレビューサービスに再接続しています…"
+  ],
+  "미리보기 서비스가 복구되었습니다.": [
+    "The preview service has reconnected.",
+    "预览服务已恢复。",
+    "プレビューサービスに再接続しました。"
+  ],
+  "미리보기 서비스에 연결할 수 없습니다. 다시 시도하거나 앱을 다시 시작해 주세요.": [
+    "The preview service is unavailable. Retry or restart the app.",
+    "无法连接预览服务。请重试或重启应用。",
+    "プレビューサービスに接続できません。再試行するか、アプリを再起動してください。"
+  ],
+  "시작 중 오류가 발생했습니다. 다시 시도해 주세요.": [
+    "An error occurred during startup. Try again.",
+    "启动时发生错误。请重试。",
+    "起動中にエラーが発生しました。もう一度お試しください。"
+  ],
+  "라이트 모드로 전환": [
+    "Switch to light mode",
+    "切换到浅色模式",
+    "ライトモードに切り替え"
+  ],
+  "다크 모드로 전환": [
+    "Switch to dark mode",
+    "切换到深色模式",
+    "ダークモードに切り替え"
+  ],
+  "테마": [
+    "Theme",
+    "主题",
+    "テーマ"
+  ],
+  "시스템 설정": [
+    "System setting",
+    "系统设置",
+    "システム設定"
+  ],
+  "라이트": [
+    "Light",
+    "浅色",
+    "ライト"
+  ],
+  "다크": [
+    "Dark",
+    "深色",
+    "ダーク"
+  ],
+  "클릭으로 크게 보기 · ← / → 또는 Shift+휠로 파일 이동": [
+    "Click to enlarge · ← / → or Shift+wheel to change file",
+    "单击放大 · 使用 ← / → 或 Shift+滚轮切换文件",
+    "クリックで拡大 · ← / → または Shift+ホイールでファイル移動"
+  ],
+  "Esc 닫기": [
+    "Esc to close",
+    "Esc 关闭",
+    "Esc で閉じる"
+  ],
+  "클릭 / 더블클릭": [
+    "Click / double-click",
+    "单击 / 双击",
+    "クリック / ダブルクリック"
+  ],
+  "이전 / 다음 파일 (미리보기 · 크게 보기)": [
+    "Previous / next file (preview · enlarged view)",
+    "上一个 / 下一个文件（预览 · 放大查看）",
+    "前 / 次のファイル（プレビュー · 拡大表示）"
+  ],
+  "+ 휠": [
+    "+ wheel",
+    "+ 滚轮",
+    "+ ホイール"
+  ],
+  "미리보기에서 이전 / 다음 파일": [
+    "Previous / next file in the preview",
+    "在预览中切换上一个 / 下一个文件",
+    "プレビューで前 / 次のファイル"
+  ],
+  "크게 보기에서 확대 / 축소 / 맞춤↔100% / 90° 회전": [
+    "In the enlarged view: zoom in / zoom out / fit↔100% / rotate 90°",
+    "放大查看中：放大 / 缩小 / 适应↔100% / 旋转 90°",
+    "拡大表示で拡大 / 縮小 / フィット↔100% / 90° 回転"
+  ],
+  "마우스 뒤로 / 앞으로 버튼": [
+    "Mouse back / forward buttons",
+    "鼠标后退 / 前进按钮",
+    "マウスの戻る / 進むボタン"
+  ],
+  "이전 폴더 / 다음 폴더": [
+    "Previous folder / next folder",
+    "上一个文件夹 / 下一个文件夹",
+    "前のフォルダー / 次のフォルダー"
+  ],
+  "경로 입력 / 파일 검색 / 북마크 추가·삭제": [
+    "Enter path / search files / add or remove bookmark",
+    "输入路径 / 搜索文件 / 添加或删除书签",
+    "パス入力 / ファイル検索 / ブックマークの追加・削除"
+  ],
+  "이 도움말 열기": [
+    "Open this help",
+    "打开此帮助",
+    "このヘルプを開く"
+  ],
+  "크게 보기 · 대화상자 · 메뉴 닫기": [
+    "Close the enlarged view, dialogs and menus",
+    "关闭放大查看 · 对话框 · 菜单",
+    "拡大表示 · ダイアログ · メニューを閉じる"
+  ],
+  "파일을 식별하기 위한 미리보기입니다. GIF·APNG·움직이는 WEBP는 애니메이션을 표시하고, 영상과 오디오는 내장 플레이어로 재생합니다. 파일 원본은 수정하지 않습니다. 오른쪽 위 달 / 해 버튼이나 설정에서 라이트 · 다크 모드를 바꿀 수 있습니다.": [
+    "Previews help you identify files. GIF, APNG and animated WEBP play as animations, and video and audio play in the built-in player. Original files are never modified. Switch between light and dark mode with the moon / sun button at the top right or in Settings.",
+    "预览用于识别文件。GIF·APNG·动态 WEBP 会显示动画，视频和音频使用内置播放器播放。不会修改原始文件。可通过右上角的月亮 / 太阳按钮或在设置中切换浅色 · 深色模式。",
+    "ファイルを見分けるためのプレビューです。GIF・APNG・アニメーション WEBP はアニメーションを表示し、動画と音声は内蔵プレーヤーで再生します。元のファイルは変更しません。右上の月 / 太陽ボタンまたは設定でライト · ダークモードを切り替えられます。"
+  ],
+  "압축 · ZIP / 7Z / RAR / TAR / CBZ / CBR 등": [
+    "Archives · ZIP / 7Z / RAR / TAR / CBZ / CBR and more",
+    "压缩包 · ZIP / 7Z / RAR / TAR / CBZ / CBR 等",
+    "圧縮 · ZIP / 7Z / RAR / TAR / CBZ / CBR など"
+  ],
+  "ZIP / 7Z / RAR / TAR / CBZ / CBR 등 내부 지원 파일을 순서대로 넘겨 볼 수 있습니다. 암호·링크·숨김 항목은 제외하며 내부 파일은 64MB까지 읽습니다.": [
+    "Page through the supported files inside ZIP / 7Z / RAR / TAR / CBZ / CBR and other archives in order. Encrypted, linked and hidden entries are skipped, and inner files are read up to 64MB.",
+    "可按顺序翻看 ZIP / 7Z / RAR / TAR / CBZ / CBR 等压缩包内的受支持文件。跳过加密、链接和隐藏项目，内部文件最多读取 64MB。",
+    "ZIP / 7Z / RAR / TAR / CBZ / CBR などの内部の対応ファイルを順番にめくって表示できます。暗号化・リンク・隠し項目は除外し、内部ファイルは 64MB まで読み込みます。"
+  ],
+  "첫 페이지와 모든 페이지 이동을 지원합니다.": [
+    "Shows the first page and lets you move through every page.",
+    "显示首页，并支持翻阅所有页面。",
+    "最初のページを表示し、すべてのページへの移動に対応します。"
+  ],
+  "대표 프레임 썸네일과 내장 플레이어 재생을 지원합니다(지원 코덱 기준).": [
+    "Shows a representative frame as the thumbnail and plays in the built-in player (supported codecs).",
+    "支持代表帧缩略图和内置播放器播放（以支持的编解码器为准）。",
+    "代表フレームのサムネイルと内蔵プレーヤーでの再生に対応します（対応コーデックのみ）。"
+  ],
+  "게임 텍스처 · DDS / KTX2 / EXR / HDR": [
+    "Game textures · DDS / KTX2 / EXR / HDR",
+    "游戏纹理 · DDS / KTX2 / EXR / HDR",
+    "ゲームテクスチャ · DDS / KTX2 / EXR / HDR"
+  ],
+  "DDS(BC1~BC7/BC6H), KTX2(Zstd 포함), EXR(PIZ 포함)과 HDR 텍스처를 화면에 맞게 표시합니다.": [
+    "Shows DDS (BC1–BC7/BC6H), KTX2 (including Zstd), EXR (including PIZ) and HDR textures fitted to the view.",
+    "按画面大小显示 DDS（BC1~BC7/BC6H）、KTX2（含 Zstd）、EXR（含 PIZ）和 HDR 纹理。",
+    "DDS（BC1〜BC7/BC6H）、KTX2（Zstd を含む）、EXR（PIZ を含む）、HDR テクスチャを画面に合わせて表示します。"
+  ],
+  "Blender(Zstd 포함)는 내장 썸네일을 표시하고, 지원하는 3D 모델은 드래그로 회전할 수 있습니다. FBX에 포함된 텍스처를 적용합니다.": [
+    "Blender files (including Zstd) show their embedded thumbnail, and supported 3D models can be rotated by dragging. Textures embedded in FBX files are applied.",
+    "Blender（含 Zstd）显示内置缩略图，受支持的 3D 模型可拖动旋转。会应用 FBX 中内嵌的纹理。",
+    "Blender（Zstd を含む）は内蔵サムネイルを表示し、対応する 3D モデルはドラッグで回転できます。FBX に含まれるテクスチャを適用します。"
+  ],
+  "EPUB 표지와 목차, 본문 읽기, 글꼴 견본(WOFF2 메타 정보 포함), 오디오 파형과 재생을 지원합니다.": [
+    "Supports EPUB covers, tables of contents and chapter reading, font specimens (including WOFF2 metadata), and audio waveforms with playback.",
+    "支持 EPUB 封面、目录和正文阅读，字体样张（含 WOFF2 元数据），以及音频波形和播放。",
+    "EPUB の表紙・目次・本文の閲覧、フォント見本（WOFF2 メタ情報を含む）、音声の波形と再生に対応します。"
+  ],
+  "브러시 샘플, 저장된 썸네일, 도트 애니메이션(Aseprite 블렌드 모드 반영)과 타임시트를 확인합니다.": [
+    "Check brush samples, saved thumbnails, pixel animations (with Aseprite blend modes) and timesheets.",
+    "查看画笔样本、已保存的缩略图、像素动画（反映 Aseprite 混合模式）和摄影表。",
+    "ブラシサンプル、保存されたサムネイル、ドットアニメーション（Aseprite のブレンドモードを反映）とタイムシートを確認します。"
+  ],
+  "게임 에셋 · Unity / Unreal / Spine / Live2D": [
+    "Game assets · Unity / Unreal / Spine / Live2D",
+    "游戏资源 · Unity / Unreal / Spine / Live2D",
+    "ゲームアセット · Unity / Unreal / Spine / Live2D"
+  ],
+  "Unity 패키지, Unreal 썸네일, Spine·Live2D 리소스를 확인합니다.": [
+    "Check Unity packages, Unreal thumbnails and Spine / Live2D resources.",
+    "查看 Unity 包、Unreal 缩略图以及 Spine·Live2D 资源。",
+    "Unity パッケージ、Unreal サムネイル、Spine・Live2D リソースを確認します。"
+  ],
+  "실행 파일 열기 확인": [
+    "Confirm opening an executable file",
+    "确认打开可执行文件",
+    "実行ファイルを開く確認"
+  ],
+  "이 파일은 실행 가능한 프로그램 또는 스크립트입니다. 신뢰할 수 있는 출처의 파일만 실행하세요.": [
+    "This file is an executable program or script. Only run files from sources you trust.",
+    "此文件是可执行程序或脚本。请仅运行来自可信来源的文件。",
+    "このファイルは実行可能なプログラムまたはスクリプトです。信頼できる提供元のファイルのみ実行してください。"
+  ],
+  "실행하기": [
+    "Run",
+    "运行",
+    "実行する"
+  ],
+  "라이트 / 다크 모드 전환": [
+    "Switch between light and dark mode",
+    "切换浅色 / 深色模式",
+    "ライト / ダークモードの切り替え"
+  ],
+  "테마 전환": [
+    "Switch theme",
+    "切换主题",
+    "テーマの切り替え"
+  ],
+  "파일 미리보기. 이미지 클릭으로 크게 보기, Shift+휠로 파일 이동": [
+    "File preview. Click the image to enlarge it; Shift+wheel changes the file",
+    "文件预览。单击图像放大查看，Shift+滚轮切换文件",
+    "ファイルプレビュー。画像クリックで拡大表示、Shift+ホイールでファイル移動"
+  ],
+  "압축 항목 이동": [
+    "Move between archive entries",
+    "切换压缩包项目",
+    "圧縮項目の移動"
+  ],
+  "이전 압축 항목": [
+    "Previous archive entry",
+    "上一个压缩包项目",
+    "前の圧縮項目"
+  ],
+  "다음 압축 항목": [
+    "Next archive entry",
+    "下一个压缩包项目",
+    "次の圧縮項目"
+  ],
+  "맞춤 / 100% 전환 (0)": [
+    "Toggle fit / 100% (0)",
+    "切换适应 / 100% (0)",
+    "フィット / 100% 切り替え (0)"
+  ],
+  "90° 회전 (R)": [
+    "Rotate 90° (R)",
+    "旋转 90° (R)",
+    "90° 回転 (R)"
+  ],
+  "글꼴 견본": [
+    "Font specimen",
+    "字体样张",
+    "フォント見本"
+  ],
+  "압축 파일 안의 전자책은 표지와 목차만 표시합니다.": [
+    "E-books inside an archive show only the cover and table of contents.",
+    "压缩文件内的电子书仅显示封面和目录。",
+    "圧縮ファイル内の電子書籍は表紙と目次のみ表示します。"
+  ],
+  "이 화면에서는 전자책의 표지와 목차만 표시합니다.": [
+    "This view shows only the e-book's cover and table of contents.",
+    "此视图仅显示电子书的封面和目录。",
+    "この画面では電子書籍の表紙と目次のみ表示します。"
+  ],
+  "에셋 정보": [
+    "Asset details",
+    "资源信息",
+    "アセット情報"
+  ],
+  "오디오 재생기": [
+    "Audio player",
+    "音频播放器",
+    "オーディオプレーヤー"
+  ],
+  "오디오 정보": [
+    "Audio details",
+    "音频信息",
+    "オーディオ情報"
+  ],
+  "오디오 파형": [
+    "Audio waveform",
+    "音频波形",
+    "オーディオ波形"
+  ],
+  "이미지 갤러리": [
+    "Image gallery",
+    "图片库",
+    "画像ギャラリー"
+  ],
+  "재생 시간 {0}": [
+    "Duration {0}",
+    "时长 {0}",
+    "再生時間 {0}"
+  ],
+  "이미지 {0}": [
+    "Image {0}",
+    "图片 {0}",
+    "画像 {0}"
+  ],
+  "Aseprite 타일맵 레이어는 아직 미리보기를 지원하지 않습니다.": [
+    "Previews of Aseprite tilemap layers are not yet supported.",
+    "暂不支持预览 Aseprite 瓦片地图图层。",
+    "Aseprite のタイルマップレイヤーは、まだプレビューできません。"
+  ],
+  "미리보기 서비스 연결이 끊겼습니다. 다시 시도해 주세요.": [
+    "The preview service disconnected. Please try again.",
+    "预览服务连接已断开。请重试。",
+    "プレビューサービスの接続が切れました。もう一度お試しください。"
+  ],
+  "요청이 거부되었습니다.": [
+    "The request was denied.",
+    "请求被拒绝。",
+    "リクエストが拒否されました。"
+  ],
+  "요청 시간이 초과되었습니다. 다시 시도해 주세요.": [
+    "The request timed out. Please try again.",
+    "请求超时。请重试。",
+    "リクエストがタイムアウトしました。もう一度お試しください。"
+  ],
+  "미리보기를 읽는 중 파일이 변경되었습니다. 다시 시도해 주세요.": [
+    "The file changed while the preview was loading. Please try again.",
+    "读取预览时文件已更改。请重试。",
+    "プレビューの読み込み中にファイルが変更されました。もう一度お試しください。"
+  ],
+  "폴더가 변경되었습니다. 새로고침해 주세요.": [
+    "The folder has changed. Refresh to update the list.",
+    "文件夹已更改。请刷新列表。",
+    "フォルダーが変更されました。一覧を更新してください。"
+  ],
+  "폴더 트리에서 위·아래 이동 / 접기·펼치기": [
+    "Move up / down in the folder tree / collapse · expand",
+    "在文件夹树中上下移动 / 折叠·展开",
+    "フォルダーツリーで上下に移動 / 折りたたみ・展開"
+  ],
+  "폴더 트리의 처음·끝으로 이동 · 선택한 폴더 열기": [
+    "Jump to the first · last folder in the tree · open the selected folder",
+    "跳到文件夹树的开头·末尾 · 打开所选文件夹",
+    "フォルダーツリーの先頭・末尾へ移動 · 選択したフォルダーを開く"
+  ],
+  "내부 지원 파일을 최대 500개 항목까지 순서대로 넘겨 볼 수 있습니다. 읽을 수 없는 항목도 건너뛰어 다음 항목으로 이동할 수 있습니다. 암호·링크·숨김 항목은 제외하며 내부 파일은 64MB까지 읽습니다.": [
+    "Page through up to 500 supported entries inside an archive in order. Entries that cannot be read can be skipped to reach the next one. Encrypted, linked and hidden entries are excluded, and inner files are read up to 64MB.",
+    "可按顺序翻看压缩包内最多 500 个受支持的项目。无法读取的项目也可跳过并移到下一个项目。跳过加密、链接和隐藏项目，内部文件最多读取 64MB。",
+    "アーカイブ内の対応ファイルを最大 500 項目まで順番にめくって表示できます。読み込めない項目も飛ばして次の項目へ移動できます。暗号化・リンク・隠し項目は除外し、内部ファイルは 64MB まで読み込みます。"
+  ],
+  "첫 페이지와 모든 페이지 이동을 지원합니다. 64MB까지 읽습니다.": [
+    "Shows the first page and lets you move through every page. Files up to 64MB are read.",
+    "显示首页，并支持翻阅所有页面。最多读取 64MB。",
+    "最初のページを表示し、すべてのページへの移動に対応します。64MB まで読み込みます。"
+  ],
+  "게임 텍스처 · DDS / KTX / KTX2 / EXR / HDR": [
+    "Game textures · DDS / KTX / KTX2 / EXR / HDR",
+    "游戏纹理 · DDS / KTX / KTX2 / EXR / HDR",
+    "ゲームテクスチャ · DDS / KTX / KTX2 / EXR / HDR"
+  ],
+  "DDS(BC1~BC7/BC6H), KTX / KTX2(Zstd·BasisLZ·UASTC·BC1~7), EXR(PIZ 포함)과 HDR 텍스처를 화면에 맞게 표시합니다. 타일 EXR은 지원하지 않습니다.": [
+    "Shows DDS (BC1–BC7/BC6H), KTX / KTX2 (Zstd · BasisLZ · UASTC · BC1–7), EXR (including PIZ) and HDR textures fitted to the view. Tiled EXR is not supported.",
+    "按画面大小显示 DDS（BC1~BC7/BC6H）、KTX / KTX2（Zstd·BasisLZ·UASTC·BC1~7）、EXR（含 PIZ）和 HDR 纹理。不支持平铺（Tiled）EXR。",
+    "DDS（BC1〜BC7/BC6H）、KTX / KTX2（Zstd・BasisLZ・UASTC・BC1〜7）、EXR（PIZ を含む）、HDR テクスチャを画面に合わせて表示します。タイル形式の EXR には対応していません。"
+  ],
+  "Blender(Zstd 포함)는 내장 썸네일을 표시하고, 지원하는 3D 모델은 드래그로 회전할 수 있습니다. FBX에 포함된 텍스처를 적용하고, 찾을 수 없는 텍스처는 이름과 개수를 알려 줍니다. 3D 모델은 64MB까지 읽습니다.": [
+    "Blender files (including Zstd) show their embedded thumbnail, and supported 3D models can be rotated by dragging. Textures embedded in FBX files are applied, and missing textures are listed by name and count. 3D models are read up to 64MB.",
+    "Blender（含 Zstd）显示内置缩略图，受支持的 3D 模型可拖动旋转。会应用 FBX 中内嵌的纹理，并显示找不到的纹理名称和数量。3D 模型最多读取 64MB。",
+    "Blender（Zstd を含む）は内蔵サムネイルを表示し、対応する 3D モデルはドラッグで回転できます。FBX に含まれるテクスチャを適用し、見つからないテクスチャは名前と数を表示します。3D モデルは 64MB まで読み込みます。"
+  ],
+  "브러시 샘플, 저장된 썸네일, 도트 애니메이션(Aseprite 블렌드 모드 반영)과 타임시트를 확인합니다. Aseprite 애니메이션은 최대 120프레임, 프레임 간격은 최소 20ms로 재생합니다.": [
+    "Check brush samples, saved thumbnails, pixel animations (with Aseprite blend modes) and timesheets. Aseprite animations play up to 120 frames with a minimum frame interval of 20ms.",
+    "查看画笔样本、已保存的缩略图、像素动画（反映 Aseprite 混合模式）和摄影表。Aseprite 动画最多播放 120 帧，帧间隔最短为 20ms。",
+    "ブラシサンプル、保存されたサムネイル、ドットアニメーション（Aseprite のブレンドモードを反映）とタイムシートを確認します。Aseprite アニメーションは最大 120 フレーム、フレーム間隔は最短 20ms で再生します。"
+  ],
+  "레퍼런스 보드에 저장된 이미지를 표시하고 PNG로 내보낼 수 있습니다.": [
+    "Shows the images saved on the reference board and can export them as PNG.",
+    "显示参考板中保存的图像，并可导出为 PNG。",
+    "リファレンスボードに保存された画像を表示し、PNG として書き出せます。"
+  ],
+  "영상은 파일 전체를 메모리에 올리지 않고 처리합니다. 일반 파일·3D·PDF는 64MB, PSD/PSB 합성 이미지는 256MB까지 읽습니다. PSD/PSB 내장 썸네일과 CLIP 미리보기는 큰 파일도 별도로 읽습니다. 숨김 폴더와 연결 폴더는 탐색에서 제외됩니다. 새 파일을 추가하거나 변경한 뒤에는 F5로 새로고침하세요.": [
+    "Videos are processed without loading the whole file into memory. General files, 3D models and PDFs support 64 MB, and PSD/PSB composites 256 MB. Embedded PSD/PSB thumbnails and CLIP previews are read separately even in large files. Hidden and linked folders are excluded. Press F5 after adding or changing files.",
+    "视频无需整文件载入内存。普通文件、3D 和 PDF 支持 64MB，PSD/PSB 合成图支持 256MB。大型文件的 PSD/PSB 内嵌缩略图和 CLIP 预览可单独读取。浏览时排除隐藏和链接文件夹。添加或更改文件后请按 F5 刷新。",
+    "動画はファイル全体をメモリーに読み込まず処理します。一般ファイル・3D・PDF は 64MB、PSD/PSB 合成画像は 256MB まで対応します。PSD/PSB サムネイルと CLIP プレビューは大きなファイルでも別途読み込みます。隠しフォルダーとリンク先フォルダーは対象外です。ファイルの追加や変更後は F5 で更新してください。"
+  ],
+  "설정 파일이 손상되어 마지막으로 저장된 백업에서 복구했습니다.": [
+    "The settings file was damaged. Your settings were recovered from the last saved backup.",
+    "设置文件已损坏，已从最近保存的备份中恢复设置。",
+    "設定ファイルが破損していたため、最後に保存したバックアップから設定を復元しました。"
+  ],
+  "저장 대상 파일이 다른 프로그램에 의해 변경되었습니다. 다시 저장해 주세요.": [
+    "Another program changed the destination file. Please save again.",
+    "其他程序更改了目标文件。请重新保存。",
+    "保存先のファイルが他のプログラムによって変更されました。もう一度保存してください。"
+  ],
+  "PDF 미리보기는 128MB까지 지원합니다.": [
+    "PDF preview supports files up to 128 MB.",
+    "PDF 预览支持最大 128 MB 的文件。",
+    "PDF プレビューは 128 MB までのファイルに対応しています。"
+  ],
+  "PDF 파일 헤더를 찾을 수 없습니다.": [
+    "The PDF file header could not be found.",
+    "找不到 PDF 文件头。",
+    "PDF ファイルのヘッダーが見つかりません。"
+  ],
+  "하위 폴더 더 보기 ({0}개 남음)": [
+    "Show more folders ({0} remaining)",
+    "显示更多文件夹（剩余 {0} 个）",
+    "サブフォルダーをさらに表示（残り {0} 件）"
+  ],
+  "최대 50,000개까지만 표시": [
+    "Showing up to 50,000 items",
+    "最多显示 50,000 项",
+    "最大 50,000 件まで表示"
+  ],
+  "읽지 못한 항목 {0}개 제외": [
+    "Skipped {0} unreadable items",
+    "已跳过 {0} 个无法读取的项目",
+    "読み取れない項目 {0} 件を除外"
+  ],
+  "내용 선택·복사 · 휠로 내용 스크롤 · 우클릭으로 관리 메뉴 열기": [
+    "Select and copy text · Wheel to scroll · Right-click for file actions",
+    "选择并复制内容 · 滚轮滚动 · 右键打开文件操作菜单",
+    "内容を選択・コピー · ホイールでスクロール · 右クリックで操作メニューを開く"
+  ],
+  "원문을 읽고 선택할 수 있습니다. UTF-8·UTF-16·한글 CP949/EUC-KR을 지원합니다. 긴 파일은 앞부분 최대 1MB / 200,000자를 표시합니다. .ts 파일은 내용을 확인해 MPEG-TS 영상이 아니면 TypeScript 코드로 표시합니다.": [
+    "Read and select text in UTF-8, UTF-16, or Korean CP949/EUC-KR. Long files show up to the first 1 MB or 200,000 characters. .ts files are checked by content and shown as TypeScript code when they are not MPEG-TS video.",
+    "可阅读和选择文本，支持 UTF-8、UTF-16 和韩文 CP949/EUC-KR。长文件最多显示开头的 1 MB 或 200,000 个字符。.ts 文件会检查内容，若不是 MPEG-TS 视频则显示为 TypeScript 代码。",
+    "原文を読んで選択できます。UTF-8、UTF-16、韓国語 CP949/EUC-KR に対応しています。長いファイルは先頭から最大 1 MB または 200,000 文字まで表示します。.ts ファイルは内容を確認し、MPEG-TS 動画でなければ TypeScript コードとして表示します。"
+  ],
+  "압축 · ZIP / 7Z / RAR / TAR / TGZ / CBZ / CBR 등": [
+    "Archives · ZIP / 7Z / RAR / TAR / TGZ / CBZ / CBR and more",
+    "压缩包 · ZIP / 7Z / RAR / TAR / TGZ / CBZ / CBR 等",
+    "圧縮 · ZIP / 7Z / RAR / TAR / TGZ / CBZ / CBR など"
+  ],
+  "내부 지원 파일을 최대 500개 항목까지 순서대로 넘겨 볼 수 있습니다. TAR.GZ·TGZ·TBZ2·TXZ는 안쪽 TAR의 항목을 그대로 넘겨 보며, CBZ 같은 만화 압축은 목록을 기억해 페이지를 빠르게 넘깁니다. 읽을 수 없는 항목도 건너뛰어 다음 항목으로 이동할 수 있습니다. 암호·링크·숨김 항목은 제외하며 내부 파일은 64MB까지 읽습니다.": [
+    "Page through up to 500 supported entries inside an archive in order. TAR.GZ, TGZ, TBZ2 and TXZ page through the entries of the inner TAR, and comic archives such as CBZ remember their listing so pages turn quickly. Entries that cannot be read can be skipped to reach the next one. Encrypted, linked and hidden entries are excluded, and inner files are read up to 64MB.",
+    "可按顺序翻看压缩包内最多 500 个受支持的项目。TAR.GZ·TGZ·TBZ2·TXZ 会直接翻看内部 TAR 的项目，CBZ 等漫画压缩包会记住列表，翻页更快。无法读取的项目也可跳过并移到下一个项目。跳过加密、链接和隐藏项目，内部文件最多读取 64MB。",
+    "アーカイブ内の対応ファイルを最大 500 項目まで順番にめくって表示できます。TAR.GZ・TGZ・TBZ2・TXZ は内側の TAR の項目をそのままめくれ、CBZ などのコミック圧縮は一覧を記憶してページを素早くめくれます。読み込めない項目も飛ばして次の項目へ移動できます。暗号化・リンク・隠し項目は除外し、内部ファイルは 64MB まで読み込みます。"
+  ],
+  "첫 페이지와 모든 페이지 이동을 지원합니다. 128MB까지 스트리밍으로 읽고, 크게 보기에서 확대하면 고해상도로 다시 그립니다.": [
+    "Shows the first page and lets you move through every page. Files up to 128MB are streamed, and zooming in the large view re-renders the page at high resolution.",
+    "显示首页，并支持翻阅所有页面。最多以流式读取 128MB，在放大查看中放大时会以高分辨率重新渲染。",
+    "最初のページを表示し、すべてのページへの移動に対応します。128MB までストリーミングで読み込み、拡大表示でズームすると高解像度で再描画します。"
+  ],
+  "영상은 파일 전체를 메모리에 올리지 않고 처리합니다. 일반 파일·3D는 64MB, PDF는 128MB(스트리밍), PSD/PSB 합성 이미지는 256MB까지 읽습니다. PSD/PSB 내장 썸네일과 CLIP 미리보기는 큰 파일도 별도로 읽습니다. 숨김 폴더와 연결 폴더는 탐색에서 제외됩니다. 새 파일을 추가하거나 변경한 뒤에는 F5로 새로고침하세요.": [
+    "Videos are processed without loading the whole file into memory. General files and 3D models support 64 MB, PDFs 128 MB (streamed), and PSD/PSB composites 256 MB. Embedded PSD/PSB thumbnails and CLIP previews are read separately even in large files. Hidden and linked folders are excluded. Press F5 after adding or changing files.",
+    "视频无需整文件载入内存。普通文件和 3D 支持 64MB，PDF 支持 128MB（流式读取），PSD/PSB 合成图支持 256MB。大型文件的 PSD/PSB 内嵌缩略图和 CLIP 预览可单独读取。浏览时排除隐藏和链接文件夹。添加或更改文件后请按 F5 刷新。",
+    "動画はファイル全体をメモリーに読み込まず処理します。一般ファイル・3D は 64MB、PDF は 128MB（ストリーミング）、PSD/PSB 合成画像は 256MB まで対応します。PSD/PSB サムネイルと CLIP プレビューは大きなファイルでも別途読み込みます。隠しフォルダーとリンク先フォルダーは対象外です。ファイルの追加や変更後は F5 で更新してください。"
+  ]
+}

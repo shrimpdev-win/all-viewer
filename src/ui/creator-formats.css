@@ -1,0 +1,366 @@
+/* All Viewer 2.3 — creator, game and 3D formats (font · audio · asset · model3d).
+   Load after rich-filter-preview.css. DOM contract: .test-data/team-v23/common.md §5, design-spec.md.
+   Extends the shared .rich-preview-wrap shell; never restyles existing kinds. */
+
+:root {
+  --cf-ink: var(--text-primary);
+  --cf-text: var(--text-secondary);
+  --cf-sub: var(--muted-text);
+  --cf-hair: var(--line);
+  --cf-soft: var(--bg-subtle);
+  --cf-tint: var(--accent-softer);
+  --cf-ring: color-mix(in srgb, var(--accent) 40%, transparent);
+  --cf-checker: linear-gradient(45deg, var(--bg-canvas-checker-b) 25%, transparent 25%, transparent 75%, var(--bg-canvas-checker-b) 75%), linear-gradient(45deg, var(--bg-canvas-checker-b) 25%, transparent 25%, transparent 75%, var(--bg-canvas-checker-b) 75%);
+  --cf-mono: var(--font-mono);
+}
+
+/* ================================================================
+   1. Type badges (.type-badge.<ext>) and grid labels (.thumb-label)
+   Pastel tint + text >= 5.4:1 on the tint (WCAG AA). Badges set --badge-fg /
+   --badge-bg; styles.css derives the dark-theme pair from the same hue.
+   ================================================================ */
+/* Illustration / brush: rose · magenta · coral */
+.type-badge:is(.procreate, .brushset, .sut, .abr) { --badge-bg: #fff0ef; --badge-fg: #b0303a; }
+.type-badge:is(.afphoto, .afdesign, .afpub) { --badge-bg: #fdeef6; --badge-fg: #a1236a; }
+.type-badge:is(.mdp, .sai, .sai2) { --badge-bg: #fff1e8; --badge-fg: #a4430f; }
+/* Pixel art / animation timesheet: teal · mint */
+.type-badge:is(.ase, .aseprite) { --badge-bg: #e4f6f3; --badge-fg: #0d6e66; }
+.type-badge.xdts { --badge-bg: #e7f7ee; --badge-fg: #156b45; }
+/* Fonts: slate · indigo */
+.type-badge:is(.ttf, .otf, .woff, .woff2) { --badge-bg: #edf0f8; --badge-fg: #36477a; }
+/* Audio: emerald · cyan */
+.type-badge:is(.wav, .mp3, .m4a, .aac) { --badge-bg: #e2f6ee; --badge-fg: #076b4b; }
+.type-badge:is(.ogg, .flac, .opus) { --badge-bg: #e1f3f8; --badge-fg: #0a6680; }
+/* E-book: amber · brown */
+.type-badge.epub { --badge-bg: #fcf2df; --badge-fg: #83530a; }
+/* Game engine assets / textures: deep blue · violet */
+.type-badge:is(.unitypackage, .uasset, .umap) { --badge-bg: #e9edfd; --badge-fg: #2d42ad; }
+.type-badge:is(.dds, .ktx, .ktx2, .exr, .hdr) { --badge-bg: #eee9fd; --badge-fg: #5131b5; }
+/* Subculture rigs: Spine violet · Live2D pink-violet */
+.type-badge:is(.atlas, .skel, .spine) { --badge-bg: #f4edff; --badge-fg: #7632bd; }
+.type-badge:is(.model3, .moc3, .cmo3, .can3) { --badge-bg: #fcecf8; --badge-fg: #9c2683; }
+/* 3D / VTuber: sky · purple */
+.type-badge:is(.glb, .gltf, .obj, .stl, .fbx) { --badge-bg: #e5f3fc; --badge-fg: #0e5d91; }
+.type-badge:is(.vrm, .pmx, .pmd) { --badge-bg: #efeafe; --badge-fg: #5d35c2; }
+.type-badge.blend { --badge-bg: #e8f1fb; --badge-fg: #285a96; }
+
+.thumb-label:is(.font-label, .audio-label, .asset-label, .model3d-label) { font-weight: 600; }
+.thumb-label.font-label { background: #edf0f8ed; color: #36477a; }
+.thumb-label.audio-label { background: #e2f6eeed; color: #076b4b; }
+.thumb-label.asset-label { background: #f4edffed; color: #6a2db0; }
+.thumb-label.model3d-label { background: #e5f3fced; color: #0e5d91; }
+
+/* ================================================================
+   2. Font  (.font-thumb · .rich-preview-wrap.is-font)
+   Specimen text uses --specimen-font (set on .font-thumb / the wrap
+   by script after FontFace load); inline font-family also wins.
+   ================================================================ */
+.font-thumb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 100%; min-width: 0; padding: 8% 9% 24px; overflow: hidden; border-radius: 4px; background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--cf-hair); container-type: size; text-align: center; pointer-events: none; user-select: none; }
+/* Faint baseline guide, like a type specimen sheet. */
+.font-thumb::before { content: ''; position: absolute; left: 9%; right: 9%; top: 52%; height: 1px; background: repeating-linear-gradient(90deg, #dcd8f3 0 4px, transparent 4px 8px); }
+.font-thumb-sample { position: relative; max-width: 100%; overflow: hidden; color: var(--cf-ink); font-family: var(--specimen-font, "Segoe UI", "Malgun Gothic", sans-serif); font-size: clamp(20px, 34cqh, 72px); line-height: 1.12; white-space: nowrap; text-overflow: clip; }
+.font-thumb-family { position: relative; max-width: 100%; overflow: hidden; color: var(--cf-sub); font-size: 11px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; text-overflow: ellipsis; }
+
+.rich-preview-wrap.is-font { background: var(--bg-surface); }
+.font-specimen-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg-subtle); }
+.font-specimen-controls > :not(input) { flex: 0 0 auto; }
+.font-specimen-input { flex: 1 1 auto; width: 100%; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg-surface); color: var(--cf-text); font-size: 12px; transition: border-color .12s, box-shadow .12s; }
+.font-specimen-input::placeholder { color: var(--text-placeholder); }
+.font-specimen-input:hover { border-color: var(--accent-border-strong); }
+.font-specimen-input:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 40%, transparent); }
+.font-specimen-list { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; padding: 4px 0 10px; overflow: auto; background: var(--bg-surface); }
+.font-specimen-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: baseline; gap: 8px; min-width: 0; padding: 8px 14px 8px 10px; border-bottom: 1px solid var(--line-subtle); }
+.font-specimen-row:last-of-type { border-bottom: 0; }
+.font-size-tag { justify-self: start; padding: 1px 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-text); font: 600 11px/1.5 var(--cf-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.font-sample-line { min-width: 0; overflow: hidden; color: var(--cf-ink); font-family: var(--specimen-font, inherit); font-size: var(--sample-size, 24px); line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+/* Default 14/18/24/34/48 ladder; an inline font-size or --sample-size overrides it. */
+.font-specimen-row:nth-of-type(1) { --sample-size: 14px; }
+.font-specimen-row:nth-of-type(2) { --sample-size: 18px; }
+.font-specimen-row:nth-of-type(3) { --sample-size: 24px; }
+.font-specimen-row:nth-of-type(4) { --sample-size: 34px; }
+.font-specimen-row:nth-of-type(5) { --sample-size: 48px; }
+.font-specimen-charset { flex: 0 0 auto; min-width: 0; margin: 8px 10px 0; padding: 12px 12px 10px; border: 1px dashed var(--accent-border); border-radius: 8px; background: var(--accent-softer); color: var(--cf-text); font-family: var(--specimen-font, inherit); font-size: 17px; line-height: 1.7; letter-spacing: .06em; overflow-wrap: anywhere; word-break: break-all; }
+/* Charset placed outside the list: keep it short so the ladder stays visible. */
+.rich-preview-wrap.is-font > .font-specimen-charset { max-height: 34%; margin-bottom: 10px; overflow: auto; }
+
+.modal-preview .rich-preview-wrap.is-font { max-width: 920px; background: transparent; }
+.modal-preview .font-specimen-controls { padding: 6px; border: 1px solid #ffffff14; border-radius: 9px; background: #1f2431; }
+.modal-preview .font-specimen-input { height: 32px; border-color: #ffffff1f; background: #12151e; color: #eef0f7; font-size: 13px; }
+.modal-preview .font-specimen-input::placeholder { color: #8b93aa; }
+.modal-preview .font-specimen-input:focus-visible { border-color: #a799ff; box-shadow: 0 0 0 3px #a799ff40; }
+.modal-preview .font-specimen-list { padding: 18px 8px 24px; border-radius: 10px; box-shadow: 0 8px 30px #080b1a59; }
+.modal-preview .font-specimen-row { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 12px 28px 12px 22px; }
+.modal-preview .font-specimen-charset { margin: 14px 22px 0; padding: 16px 18px; font-size: 22px; }
+.modal-preview .rich-preview-wrap.is-font > .font-specimen-charset { margin: 0; background: var(--bg-surface); }
+
+/* ================================================================
+   3. Audio  (.audio-thumb · .rich-preview-wrap.is-audio)
+   Waveform PNG is transparent with #6658df strokes (see spec).
+   ================================================================ */
+.audio-thumb { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 16% 7% 18%; overflow: hidden; border-radius: 4px; background: radial-gradient(120% 90% at 18% 0%, #ffffffcc, transparent 55%), linear-gradient(160deg, #f3f0ff 0%, #eceffa 55%, #e5e9f3 100%); box-shadow: inset 0 0 0 1px #e3e1f2; pointer-events: none; user-select: none; }
+/* Centre line keeps very quiet audio from reading as an empty card. */
+.audio-thumb::before { content: ''; position: absolute; left: 7%; right: 7%; top: 50%; height: 1px; background: #c9c3ec; opacity: .7; }
+.audio-thumb > img.audio-waveform { position: relative; display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; background: transparent; box-shadow: none; }
+.audio-duration-pill { position: absolute; top: 7px; left: 7px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: #2c2f42e6; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .3px; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.audio-duration-pill::before { content: ''; width: 0; height: 0; border-style: solid; border-width: 3.5px 0 3.5px 5px; border-color: transparent transparent transparent currentColor; }
+
+.rich-preview-wrap.is-audio { background: var(--bg-surface); }
+.audio-preview-stage { display: flex; flex-direction: column; justify-content: center; flex: 1 1 0; gap: 10px; min-width: 0; min-height: 0; padding: 12px; overflow: auto; background: linear-gradient(180deg, #fbfaff, #f3f4f9); }
+.audio-waveform-card { position: relative; display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-width: 0; min-height: 64px; max-height: 220px; padding: 12px; overflow: hidden; border: 1px solid #e3e0f4; border-radius: 10px; background: radial-gradient(110% 120% at 15% 0%, #ffffff, transparent 60%), linear-gradient(160deg, #f3f0ff, #e9edf8); }
+.audio-waveform-card::before { content: ''; position: absolute; left: 12px; right: 12px; top: 50%; height: 1px; background: #c9c3ec; opacity: .6; }
+.audio-waveform-card > img.audio-waveform { position: relative; display: block; width: 100%; height: 100%; max-height: 196px; object-fit: contain; }
+audio.audio-player { display: block; flex: 0 0 auto; width: 100%; min-width: 0; height: 40px; border-radius: 20px; outline: none; }
+audio.audio-player::-webkit-media-controls-panel { background: #efecfc; }
+audio.audio-player:focus-visible { box-shadow: 0 0 0 3px #b1a8ff; }
+.audio-meta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; flex: 0 0 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.audio-meta-row > * { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 22px; padding: 0 9px; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-surface); color: var(--cf-sub); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+.audio-meta-row > * > b, .audio-meta-row > * > strong { color: var(--cf-text); font-weight: 600; }
+.audio-meta-row > :is(.is-codec, [data-codec]) { border-color: #bfe6d6; background: #e2f6ee; color: #076b4b; font-weight: 700; letter-spacing: .4px; }
+
+.modal-preview .rich-preview-wrap.is-audio { max-width: 920px; background: transparent; }
+.modal-preview .audio-preview-stage { gap: 16px; padding: clamp(18px, 4vh, 40px) clamp(18px, 4vw, 44px); border: 1px solid #ffffff14; border-radius: 14px; background: radial-gradient(120% 80% at 50% 0%, #2a2d45, transparent 70%), #181b27; }
+.modal-preview .audio-waveform-card { flex: 0 1 auto; height: min(300px, 38vh); max-height: none; padding: 20px 24px; border-color: #ffffff17; background: radial-gradient(90% 120% at 20% 0%, #3a3463, transparent 65%), linear-gradient(160deg, #23213a, #171a27); }
+.modal-preview .audio-waveform-card::before { left: 24px; right: 24px; background: #6d63b8; opacity: .45; }
+.modal-preview .audio-waveform-card > img.audio-waveform { max-height: none; filter: brightness(1.45) saturate(1.1); }
+.modal-preview audio.audio-player { height: 44px; color-scheme: dark; }
+.modal-preview audio.audio-player::-webkit-media-controls-panel { background: #2a2f40; }
+.modal-preview audio.audio-player:focus-visible { box-shadow: 0 0 0 3px #a799ff; }
+.modal-preview .audio-meta-row { gap: 8px; }
+.modal-preview .audio-meta-row > * { height: 26px; padding: 0 12px; border-color: #ffffff17; border-radius: 13px; background: #ffffff0d; color: #b9c0d4; font-size: 11px; }
+.modal-preview .audio-meta-row > * > :is(b, strong) { color: #eef0f7; }
+.modal-preview .audio-meta-row > :is(.is-codec, [data-codec]) { border-color: #3fb98b55; background: #12382c; color: #7fe0b8; }
+
+/* ================================================================
+   4. Asset cards  (Unity · Spine · Live2D · EPUB)
+   ================================================================ */
+/* 4a. Grid: 2x2 collage. 1-3 images fill the grid without empty holes. */
+.asset-thumb-collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; width: 100%; height: 100%; padding: 5px; overflow: hidden; border-radius: 4px; background: var(--bg-sunken); pointer-events: none; user-select: none; }
+.asset-thumb-collage > * { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; border-radius: 3px; background-color: var(--bg-canvas-checker-a); background-image: var(--cf-checker); background-size: 10px 10px; background-position: 0 0, 5px 5px; object-fit: cover; }
+.asset-thumb-collage > :nth-child(n + 5) { display: none; }
+.asset-thumb-collage > :only-child { grid-area: 1 / 1 / 3 / 3; object-fit: contain; }
+.asset-thumb-collage > :first-child:nth-last-child(2), .asset-thumb-collage > :first-child:nth-last-child(2) ~ * { grid-row: 1 / 3; }
+.asset-thumb-collage > :first-child:nth-last-child(3) { grid-row: 1 / 3; }
+
+/* 4b. Grid: summary card for metadata-only assets (no image). */
+.asset-thumb-card { --asset-tone-bg: #ede9fe; --asset-tone-fg: #5143c4; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; width: 100%; height: 100%; min-width: 0; padding: 10px 12px 26px; overflow: hidden; border-radius: 4px; background: linear-gradient(150deg, #fdfcff 0%, #f2f0fb 100%); box-shadow: inset 0 0 0 1px #e6e3f5; text-align: left; pointer-events: none; user-select: none; }
+/* Decorative corner rings: reads as a "bundle" without competing with the text. */
+.asset-thumb-card::after { content: ''; position: absolute; right: -22px; top: -22px; width: 74px; height: 74px; border: 10px solid var(--asset-tone-bg); border-radius: 50%; opacity: .9; }
+.asset-thumb-card[data-subtype="unitypackage"] { --asset-tone-bg: #e9edfd; --asset-tone-fg: #2d42ad; }
+.asset-thumb-card[data-subtype="spine"] { --asset-tone-bg: #f4edff; --asset-tone-fg: #7632bd; }
+.asset-thumb-card[data-subtype="live2d"] { --asset-tone-bg: #fcecf8; --asset-tone-fg: #9c2683; }
+.asset-thumb-card[data-subtype="epub"] { --asset-tone-bg: #fcf2df; --asset-tone-fg: #83530a; }
+.asset-thumb-badge { position: relative; z-index: 1; max-width: 100%; padding: 3px 7px; overflow: hidden; border-radius: 4px; background: var(--asset-tone-bg); color: var(--asset-tone-fg); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+.asset-thumb-title { position: relative; z-index: 1; display: -webkit-box; max-width: 100%; overflow: hidden; color: var(--cf-ink); font-size: 13px; font-weight: 700; line-height: 1.35; letter-spacing: -.2px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.asset-thumb-sub { position: relative; z-index: 1; max-width: 100%; overflow: hidden; color: var(--cf-sub); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 4c. Detail / modal */
+.rich-preview-wrap.is-asset { background: var(--bg-surface); }
+.asset-preview-stage { display: flex; flex-direction: column; flex: 1 1 0; gap: 12px; min-width: 0; min-height: 0; padding: 12px; overflow: auto; background: var(--bg-surface); }
+.asset-preview-stage > * { flex: 0 0 auto; min-width: 0; }
+.asset-hero { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; max-height: 300px; padding: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg-canvas-checker-a); background-image: var(--cf-checker); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+.asset-hero > img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.asset-hero:empty { display: none; }
+.asset-meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(118px, 100%), 1fr)); gap: 6px; margin: 0; padding: 0; }
+.asset-meta-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 7px 9px; border: 1px solid var(--line-subtle); border-radius: 7px; background: var(--cf-soft); }
+.asset-meta-item > :first-child:not(:only-child), .asset-meta-label { margin: 0; overflow: hidden; color: var(--cf-sub); font-size: 11px; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+.asset-meta-item > :last-child, .asset-meta-value { margin: 0; color: var(--cf-ink); font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.asset-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+.asset-gallery-item { position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 1; padding: 3px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background-color: var(--bg-canvas-checker-a); background-image: var(--cf-checker); background-size: 10px 10px; background-position: 0 0, 5px 5px; transition: border-color .12s, box-shadow .12s, transform .12s; }
+.asset-gallery-item > img { display: block; width: 100%; height: 100%; border-radius: 5px; object-fit: contain; pointer-events: none; }
+.asset-gallery-item > span { position: absolute; left: 3px; right: 3px; bottom: 3px; padding: 1px 4px; overflow: hidden; border-radius: 0 0 5px 5px; background: color-mix(in srgb, var(--bg-surface) 92%, transparent); color: var(--cf-text); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+.asset-gallery-item:hover { border-color: var(--accent-border-strong); }
+.asset-gallery-item[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--cf-ring); }
+.asset-gallery-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.asset-sections { display: flex; flex-direction: column; gap: 0; }
+.asset-section { min-width: 0; padding: 10px 0; border-top: 1px solid var(--line-subtle); }
+.asset-section-title { display: flex; align-items: baseline; gap: 6px; margin: 0 0 7px; color: var(--muted-strong); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.asset-section-title > :is(small, span) { color: var(--cf-sub); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.asset-pill-list { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.asset-pill-list > * { display: inline-block; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; overflow: hidden; border-radius: 11px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; line-height: 22px; white-space: nowrap; text-overflow: ellipsis; }
+.asset-path-list { max-height: 180px; margin: 0; padding: 3px 0; overflow: auto; border: 1px solid var(--line-subtle); border-radius: 7px; background: var(--bg-subtle); list-style: none; font-family: var(--cf-mono); font-size: 11px; line-height: 1.5; }
+.asset-path-list > * { padding: 2px 10px; overflow: hidden; color: var(--text-secondary); white-space: nowrap; text-overflow: ellipsis; }
+.asset-path-list > :nth-child(even) { background: var(--bg-sunken); }
+
+.modal-preview .rich-preview-wrap.is-asset { max-width: 1120px; background: transparent; }
+.modal-preview .asset-preview-stage { gap: 16px; padding: 22px; border-radius: 10px; box-shadow: 0 8px 30px #080b1a59; }
+.modal-preview .asset-hero { aspect-ratio: auto; height: min(52vh, 520px); max-height: none; }
+.modal-preview .asset-gallery { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.modal-preview .asset-path-list { max-height: 260px; }
+/* Scroll chaining: inside the inspector (.detail-preview) inner scrollers hand the
+   wheel back to .inspector at their edges, so short windows (760x520) can still reach
+   file facts and actions below the preview. Only the modal, which is the whole
+   surface, keeps scrolling contained. */
+.detail-preview :is(.font-specimen-list, .audio-preview-stage, .asset-preview-stage, .asset-path-list, .epub-chapter-reader) { overscroll-behavior: auto; }
+.modal-preview :is(.font-specimen-list, .audio-preview-stage, .asset-preview-stage, .asset-path-list, .epub-chapter-reader) { overscroll-behavior: contain; }
+@media (min-width: 1100px) {
+  /* Wide modal: art on the left, facts on the right. Rows are content-sized: a "1fr"
+     middle row collapses to 0 once long sections or the EPUB reader exceed the stage,
+     and the sticky hero then spills out of its area and paints over the rows below. */
+  .modal-preview .asset-preview-stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); grid-template-areas: "hero meta" "hero sections" "gallery sections"; grid-template-rows: auto auto auto; align-content: start; column-gap: 22px; }
+  .modal-preview .asset-hero { grid-area: hero; position: sticky; top: 0; height: min(58vh, 560px); }
+  .modal-preview .asset-meta-grid { grid-area: meta; align-self: start; }
+  .modal-preview .asset-gallery { grid-area: gallery; align-self: start; }
+  .modal-preview .asset-sections { grid-area: sections; align-self: start; }
+  .modal-preview .asset-sections > .asset-section:first-child { border-top: 0; padding-top: 0; }
+  /* Without a hero image the facts take the full width. */
+  .modal-preview .asset-preview-stage:not(:has(> .asset-hero > img)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "meta" "gallery" "sections"; grid-template-rows: none; }
+  /* EPUB chapter reader and the trailing note are appended after the named areas;
+     without an explicit placement they fall into an implicit column-1 row and read
+     as a cramped half-width strip. Give them a full-width editorial row instead. */
+  .modal-preview .asset-preview-stage > :is(.epub-chapter-reader, .rich-empty-note) { grid-column: 1 / -1; width: 100%; max-width: none; }
+  /* Implicit rows size to content (clamped by max-height); "auto" would let the
+     scrolling reader collapse to its padding because the named rows already fill the stage. */
+  .modal-preview .asset-preview-stage { grid-auto-rows: max-content; }
+  /* Chromium bounds a sticky grid item by the whole stage, not by its grid area, so a
+     sticky hero would slide over anything laid out below it (the open chapter reader,
+     the gallery strip). Keep it in flow in those cases. */
+  .modal-preview .asset-preview-stage:is(:has(> .epub-chapter-reader:not([hidden])), :has(> .asset-gallery)) > .asset-hero { position: relative; top: auto; }
+  .modal-preview .asset-preview-stage > .epub-chapter-reader { margin-top: 6px; max-height: min(64vh, 640px); padding: 30px clamp(28px, 5vw, 72px) 34px; border-radius: 12px; font-size: 15.5px; line-height: 1.9; scroll-padding-top: 24px; }
+  /* Comfortable reading measure centred in the wide row; one px value so the title,
+     body and notes share the same left edge despite their different font sizes. */
+  .modal-preview .asset-preview-stage > .epub-chapter-reader > * { max-width: 760px; margin-inline: auto; }
+  .modal-preview .asset-preview-stage > .epub-chapter-reader > :is(h3, h4, .epub-chapter-title) { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #ece3cf; font-size: 19px; letter-spacing: -.2px; line-height: 1.45; }
+  :root[data-theme="dark"] .modal-preview .asset-preview-stage > .epub-chapter-reader > :is(h3, h4, .epub-chapter-title) { border-bottom-color: #3a3324; }
+}
+
+/* ================================================================
+   5. 3D model / VTuber viewer  (.rich-preview-wrap.is-model3d)
+   Canvas must be created with alpha so the studio backdrop shows.
+   ================================================================ */
+.rich-preview-wrap.is-model3d { container: model3d / inline-size; background: var(--bg-surface); }
+.model3d-toolbar { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; flex: 0 1 auto; gap: 2px; min-width: 0; padding: 2px; border-radius: 7px; background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-subtle); }
+.model3d-toolbar .rich-mode-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; max-width: 100%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+.model3d-toolbar .rich-mode-btn > svg { width: 13px; height: 13px; stroke-width: 1.8; }
+.model3d-toolbar .rich-mode-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.model3d-stage { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: clip; isolation: isolate; background: radial-gradient(60% 18% at 50% 84%, #2b2f4a24, transparent 100%), radial-gradient(ellipse 85% 75% at 50% 40%, #f8f9fd 0%, #e4e7f1 52%, #c6cbdd 100%); }
+/* Soft floor grid fading toward the horizon, independent of the 3D grid toggle. */
+.model3d-stage::before { content: ''; position: absolute; inset: 58% -20% -10%; z-index: -1; background-image: linear-gradient(#8a90b026 1px, transparent 1px), linear-gradient(90deg, #8a90b026 1px, transparent 1px); background-size: 28px 28px; transform: perspective(240px) rotateX(58deg); transform-origin: 50% 0; -webkit-mask-image: linear-gradient(#000, transparent 75%); mask-image: linear-gradient(#000, transparent 75%); pointer-events: none; }
+canvas.model3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+canvas.model3d-canvas:active { cursor: grabbing; }
+canvas.model3d-canvas:focus-visible { box-shadow: inset 0 0 0 2px #8f80e7; }
+.model3d-meta-badge { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: flex; align-items: center; gap: 6px; max-width: calc(58% - 10px); padding: 4px 8px; overflow: hidden; border: 1px solid #ffffff; border-radius: 7px; background: #ffffffd9; color: var(--cf-text); box-shadow: 0 2px 8px #1d1f3814; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; }
+.model3d-meta-badge > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.model3d-meta-badge > :is(b, strong) { flex: 0 0 auto; color: var(--cf-ink); font-weight: 700; }
+.model3d-overlay-hint { position: absolute; right: 10px; bottom: 10px; z-index: 1; max-width: calc(42% - 14px); padding: 4px 9px; overflow: hidden; border-radius: 11px; background: #ffffffe0; color: #3f4458; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; transition: opacity .3s; }
+.model3d-stage.is-interacted .model3d-overlay-hint { opacity: 0; }
+/* Optional loading / error states via data-state on the stage. */
+.model3d-stage[data-state="loading"]::after { content: ''; position: absolute; left: calc(50% - 13px); top: calc(50% - 13px); width: 26px; height: 26px; border: 2px solid var(--accent-border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.model3d-stage[data-state="error"] canvas.model3d-canvas { opacity: .25; }
+
+@container model3d (max-width: 380px) {
+  /* Narrow inspector: meta on its own line, buttons share the second line. */
+  .is-model3d > .rich-preview-bar { flex-wrap: wrap; flex: 0 0 auto; height: auto; row-gap: 4px; padding: 5px 6px; }
+  .is-model3d > .rich-preview-bar > .rich-preview-bar-meta { flex: 1 0 100%; }
+  .model3d-toolbar { display: flex; flex: 1 1 100%; }
+  /* Content-sized so the longest label (와이어프레임) never truncates; long locales wrap to a 2nd row. */
+  .model3d-toolbar .rich-mode-btn { flex: 1 1 auto; padding: 0 5px; font-size: 10px; }
+  .model3d-toolbar .rich-mode-btn:has(> svg) > span { display: none; }
+  .model3d-meta-badge { max-width: calc(100% - 20px); }
+  .model3d-overlay-hint { top: 10px; bottom: auto; max-width: calc(100% - 20px); font-size: 10px; }
+}
+
+.modal-preview .rich-preview-wrap.is-model3d { max-width: 1280px; width: 100%; height: 100%; background: transparent; }
+.modal-preview .model3d-toolbar { background: #12151e; }
+.modal-preview .model3d-stage { border: 1px solid #ffffff14; border-radius: 12px; background: radial-gradient(55% 16% at 50% 86%, #05071066, transparent 100%), radial-gradient(ellipse 80% 75% at 50% 38%, #6c7397 0%, #464c69 45%, #23273a 100%); }
+.modal-preview .model3d-stage::before { background-image: linear-gradient(#ffffff1a 1px, transparent 1px), linear-gradient(90deg, #ffffff1a 1px, transparent 1px); background-size: 40px 40px; }
+.modal-preview .model3d-meta-badge { left: 14px; bottom: 14px; padding: 6px 11px; border-color: #ffffff1f; background: #12151ecc; color: #c7cce0; font-size: 11px; }
+.modal-preview .model3d-meta-badge > :is(b, strong) { color: #fff; }
+.modal-preview .model3d-overlay-hint { right: 14px; bottom: 14px; padding: 6px 12px; border-radius: 13px; background: #12151eb3; color: #b9c0d4; font-size: 11px; }
+.modal-preview .model3d-stage[data-state="loading"]::after { border-color: #ffffff2a; border-top-color: #c4b6ff; }
+
+/* ================================================================
+   6. Type filter popover: more preset groups
+   ================================================================ */
+/* Leave room under the trigger even with the two-row toolbar at 980x650. */
+.type-filter-popover { width: min(440px, calc(100vw - 16px)); max-height: min(560px, calc(100vh - 190px)); }
+.type-filter-body { scrollbar-gutter: stable; background: linear-gradient(var(--bg-elevated) 30%, transparent) top / 100% 28px no-repeat local, linear-gradient(transparent, var(--bg-elevated) 70%) bottom / 100% 28px no-repeat local, radial-gradient(farthest-side at 50% 0, #2521391f, #0000) top / 100% 9px no-repeat scroll, radial-gradient(farthest-side at 50% 100%, #2521391f, #0000) bottom / 100% 9px no-repeat scroll; }
+/* Group titles stay pinned while their options scroll by. */
+.type-filter-group-title { position: sticky; top: 0; z-index: 1; padding-block: 3px; background: var(--bg-elevated); }
+.type-filter-grid { grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr)); }
+
+/* ================================================================
+   7. Honest failure states and readers (W5 creator-preview.js)
+   ================================================================ */
+/* Font face failed to load: replace the fake system-font specimen with a note. */
+.font-failed-note { display: flex; align-items: flex-start; gap: 8px; flex: 0 0 auto; margin: 10px; padding: 10px 12px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-soft); color: var(--warning); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.font-failed-note::before { content: '!'; display: grid; place-items: center; flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: currentColor; color: var(--warning-soft); font-size: 11px; font-weight: 700; }
+.rich-preview-wrap.is-font-failed .font-specimen-list, .rich-preview-wrap.is-font-failed .font-specimen-charset, .font-thumb.is-font-failed .font-thumb-sample { display: none; }
+.font-thumb.is-font-failed::before { display: none; }
+.modal-preview .font-failed-note { margin: 0 0 12px; border-color: #a56a0066; background: #2d2414; color: #f4d28e; }
+.modal-preview .font-failed-note::before { background: #f4b740; color: #2d2414; }
+
+/* EPUB: clickable table of contents + chapter text reader. */
+.epub-toc-btn { display: block; width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 30px; padding: 5px 10px; overflow: hidden; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #3b3f8f; font-size: 12px; line-height: 1.5; text-align: left; white-space: nowrap; text-overflow: ellipsis; transition: background-color .12s, border-color .12s; }
+.epub-toc-btn:hover { border-color: #e7d3a8; background: #fdf6e7; color: #6b4300; }
+.epub-toc-btn[aria-pressed="true"], .epub-toc-btn.is-active { border-color: #d9b46a; background: #fcf2df; color: #5c3a00; font-weight: 600; }
+.epub-toc-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.asset-pill-list > :has(> .epub-toc-btn) { height: auto; padding: 0; border-radius: 6px; background: transparent; line-height: normal; }
+.asset-pill-list:has(.epub-toc-btn) { flex-direction: column; flex-wrap: nowrap; gap: 1px; }
+.epub-chapter-reader { min-width: 0; max-height: 360px; padding: 14px 16px; overflow: auto; border: 1px solid #ece3cf; border-radius: 8px; background: #fffdf8; color: #2f2a22; font-family: "Malgun Gothic", "Segoe UI", serif; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.epub-chapter-reader:empty { display: none; }
+.epub-chapter-reader > :is(h3, h4, strong.epub-chapter-title, .epub-chapter-title) { display: block; margin: 0 0 8px; color: #23263a; font-size: 14px; font-weight: 700; white-space: normal; }
+.epub-chapter-reader .epub-chapter-note, .epub-chapter-reader > small { display: block; margin-top: 10px; color: #5e4e30; font-size: 11px; white-space: normal; }
+.modal-preview .epub-chapter-reader { max-height: 52vh; padding: 22px 26px; font-size: 15px; }
+
+/* 3D: external textures that were not found (instead of silently transparent pixels). */
+.model3d-missing-textures { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 20px); padding: 4px 10px; overflow: hidden; border: 1px solid var(--warning-border); border-radius: 11px; background: color-mix(in srgb, var(--warning-soft) 95%, transparent); color: var(--warning); font-size: 11px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; box-shadow: 0 2px 8px #1d1f3814; cursor: help; }
+.model3d-missing-textures::before { content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #d08700; }
+.rich-preview-bar .model3d-missing-textures, .rich-preview-bar-meta .model3d-missing-textures { position: static; box-shadow: none; }
+.modal-preview .model3d-missing-textures { top: 14px; left: 14px; border-color: #f4b74055; background: #2d2414e6; color: #f4d28e; }
+@container model3d (max-width: 380px) {
+  .model3d-stage .model3d-missing-textures { top: 40px; }
+}
+
+/* Video: poster image with a play button; app.js swaps in <video controls>. */
+.detail-preview:has(> .video-play-overlay), .modal-preview:has(> .video-play-overlay), .video-poster { position: relative; }
+.video-play-overlay { position: absolute; left: 50%; top: 50%; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 2px solid #ffffffcc; border-radius: 28px; background: #12151ecc; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 24px #0006; transform: translate(-50%, -50%); transition: background-color .12s, transform .12s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.video-play-overlay::before { content: ''; width: 0; height: 0; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent currentColor; }
+.video-play-overlay:hover { background: #6658dfe6; transform: translate(-50%, -50%) scale(1.04); }
+.video-play-overlay:focus-visible { outline: 3px solid #c4b6ff; outline-offset: 3px; }
+.video-play-overlay > svg { display: none; }
+.detail-preview > video, .modal-preview > video { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: #000; }
+
+/* ================================================================
+   8. Dark theme (data-theme="dark" on <html>)
+   Same hues, re-balanced for charcoal surfaces; every text pair >= 4.5:1.
+   ================================================================ */
+:root[data-theme="dark"] .thumb-label.font-label { background: #262d45ed; color: #b9c6f2; }
+:root[data-theme="dark"] .thumb-label.audio-label { background: #163428ed; color: #86e0bb; }
+:root[data-theme="dark"] .thumb-label.asset-label { background: #2e2248ed; color: #d4b6ff; }
+:root[data-theme="dark"] .thumb-label.model3d-label { background: #15304aed; color: #93cdf5; }
+:root[data-theme="dark"] .font-thumb::before { background: repeating-linear-gradient(90deg, #4a4285 0 4px, transparent 4px 8px); }
+:root[data-theme="dark"] .audio-thumb { background: radial-gradient(120% 90% at 18% 0%, #3a3463aa, transparent 55%), linear-gradient(160deg, #221f3d 0%, #1b1e2b 55%, #161923 100%); box-shadow: inset 0 0 0 1px #2e2a52; }
+:root[data-theme="dark"] .audio-thumb::before, :root[data-theme="dark"] .audio-waveform-card::before { background: #6d63b8; opacity: .45; }
+:root[data-theme="dark"] .audio-thumb > img.audio-waveform, :root[data-theme="dark"] .audio-waveform-card > img.audio-waveform { filter: brightness(1.45) saturate(1.1); }
+:root[data-theme="dark"] .audio-preview-stage { background: linear-gradient(180deg, #1c1f2a, #161923); }
+:root[data-theme="dark"] .audio-waveform-card { border-color: #2e2a52; background: radial-gradient(90% 120% at 20% 0%, #3a3463, transparent 65%), linear-gradient(160deg, #23213a, #171a27); }
+:root[data-theme="dark"] audio.audio-player::-webkit-media-controls-panel { background: #2a2f40; }
+:root[data-theme="dark"] .audio-meta-row > :is(.is-codec, [data-codec]) { border-color: #285a44; background: #133126; color: #86e0bb; }
+:root[data-theme="dark"] .asset-thumb-card { background: linear-gradient(150deg, #1f2330 0%, #1a1d28 100%); box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-theme="dark"] .asset-thumb-card::after { opacity: .28; }
+:root[data-theme="dark"] .asset-thumb-badge { background: color-mix(in srgb, var(--asset-tone-fg) 34%, var(--slate-700)); color: color-mix(in srgb, var(--asset-tone-fg) 22%, #ffffff); }
+/* Inspector 3D stage: charcoal studio instead of the light cyclorama. */
+:root[data-theme="dark"] .model3d-stage { background: radial-gradient(60% 18% at 50% 84%, #05071066, transparent 100%), radial-gradient(ellipse 85% 75% at 50% 40%, #4a5070 0%, #2d3247 50%, #1a1d29 100%); }
+:root[data-theme="dark"] .model3d-stage::before { background-image: linear-gradient(#ffffff17 1px, transparent 1px), linear-gradient(90deg, #ffffff17 1px, transparent 1px); }
+:root[data-theme="dark"] .model3d-meta-badge { border-color: #ffffff1f; background: #12151ecc; color: #c7cce0; box-shadow: none; }
+:root[data-theme="dark"] .model3d-meta-badge > :is(b, strong) { color: #fff; }
+:root[data-theme="dark"] .model3d-overlay-hint { background: #12151eb3; color: #c3c9da; }
+:root[data-theme="dark"] .epub-toc-btn { color: #c3c4ff; }
+:root[data-theme="dark"] .epub-toc-btn:hover { border-color: #6a5220; background: #2b2412; color: #f4d28e; }
+:root[data-theme="dark"] .epub-toc-btn:is([aria-pressed="true"], .is-active) { border-color: #8a6a2a; background: #33290f; color: #f7dca3; }
+:root[data-theme="dark"] .epub-chapter-reader { border-color: #3a3324; background: #1d1b16; color: #e9e2d2; }
+:root[data-theme="dark"] .epub-chapter-reader > :is(h3, h4, strong.epub-chapter-title, .epub-chapter-title) { color: #f6efe0; }
+:root[data-theme="dark"] .epub-chapter-reader .epub-chapter-note, :root[data-theme="dark"] .epub-chapter-reader > small { color: #c9b998; }
+
+/* ================================================================
+   9. Motion, high contrast
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .font-specimen-input, .asset-gallery-item, .model3d-overlay-hint, .epub-toc-btn, .video-play-overlay { transition: none; }
+  .model3d-stage[data-state="loading"]::after { animation-duration: 2.4s; }
+}
+@media (forced-colors: active) {
+  .asset-gallery-item[aria-pressed="true"] { border: 2px solid Highlight; }
+  .font-thumb, .audio-thumb, .asset-thumb-card, .asset-hero, .audio-waveform-card { border: 1px solid CanvasText; }
+  .model3d-meta-badge, .model3d-overlay-hint, .audio-duration-pill, .model3d-missing-textures, .font-failed-note, .video-play-overlay { border: 1px solid CanvasText; }
+}

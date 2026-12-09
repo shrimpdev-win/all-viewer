@@ -1,0 +1,54 @@
+{
+  "name": "all-viewer",
+  "version": "2.5.0",
+  "private": true,
+  "description": "All Viewer — a fast, local-only Windows file previewer for images, documents, design files, media, textures, and 3D models",
+  "license": "GPL-3.0-only",
+  "author": "shrimpdev <shrimpdev001@gmail.com>",
+  "homepage": "https://shrimpdev.win/en/programs/allviewer/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shrimpdev-win/all-viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shrimpdev-win/all-viewer/issues"
+  },
+  "scripts": {
+    "start": "tauri dev",
+    "test": "node --test tests/*.test.cjs",
+    "test:all": "npm test && cargo test --manifest-path src-tauri/Cargo.toml",
+    "pretest:ui": "node scripts/prepare-tauri.cjs && cargo build --manifest-path src-tauri/Cargo.toml",
+    "test:ui": "playwright test --config tests/tauri.config.cjs",
+    "build": "tauri build --no-bundle && node scripts/tauri-artifacts.cjs",
+    "build:installer": "tauri build --bundles nsis && node scripts/tauri-artifacts.cjs --require-installer",
+    "prepare:tauri": "node scripts/prepare-tauri.cjs",
+    "verify:installer": "node scripts/verify-tauri-payload.cjs"
+  },
+  "dependencies": {
+    "@ruffle-rs/ruffle": "0.7.1",
+    "7zip-bin-full": "26.5.1",
+    "ag-psd": "34.1.0",
+    "cfb": "1.2.2",
+    "exceljs": "4.4.0",
+    "fflate": "0.8.3",
+    "ffmpeg-static": "5.3.0",
+    "heic-decode": "2.1.0",
+    "jszip": "3.10.1",
+    "pako": "2.1.0",
+    "pdfjs-dist": "6.5.438",
+    "saxes": "5.0.1",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@tauri-apps/cli": "2.12.5",
+    "acorn": "8.15.0",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  }
+}

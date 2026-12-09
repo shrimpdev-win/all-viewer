@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>올 뷰어</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icon.svg">
+  <link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="context-menu.css">
+  <link rel="stylesheet" href="rich-filter-preview.css">
+  <link rel="stylesheet" href="creator-formats.css">
+</head>
+<body>
+  <div id="service-banner" class="service-banner" role="alert" hidden><span id="service-banner-text"></span><button id="service-banner-retry" type="button" hidden>다시 시도</button></div>
+  <section class="path-bar" aria-label="폴더 경로">
+    <button id="sidebar-toggle" class="icon-button sidebar-toggle" type="button" title="폴더 탐색 패널 열기/닫기" aria-label="폴더 탐색 패널" aria-expanded="true" aria-controls="sidebar" data-icon="panel"></button>
+    <button id="back-button" class="icon-button" type="button" title="뒤로 (Alt + ←)" aria-label="뒤로" data-icon="back" disabled></button>
+    <button id="forward-button" class="icon-button" type="button" title="앞으로 (Alt + →)" aria-label="앞으로" data-icon="chevron" disabled></button>
+    <button id="up-button" class="icon-button" type="button" title="상위 폴더 (Alt + ↑)" aria-label="상위 폴더" data-icon="up" disabled></button>
+    <form id="path-form"><span data-icon="folder"></span><input id="path-input" aria-label="기준 폴더 경로" placeholder="폴더 경로를 붙여넣으세요. 예: D:\작업파일" autocomplete="off" spellcheck="false"><button class="path-go" type="submit" title="입력한 경로를 기준 폴더로 열기" aria-label="경로 열기" data-icon="arrow"></button></form>
+    <button id="browse-button" class="primary-button"><span data-icon="folder-plus"></span>폴더 선택</button>
+    <button id="toggle-inspector" class="panel-toggle" aria-controls="inspector" aria-expanded="true" title="미리보기 패널 접기"><span data-icon="panel"></span>패널 숨기기</button>
+    <button id="theme-toggle" class="icon-button" type="button" title="라이트 / 다크 모드 전환" aria-label="테마 전환" data-icon="moon"></button>
+    <button id="help-button" class="icon-button" type="button" title="도움말 및 지원 형식 (?)" aria-label="도움말 및 지원 형식" data-icon="help"></button>
+  </section>
+  <nav id="bookmark-bar" class="bookmark-bar" aria-label="폴더 북마크">
+    <div id="bookmarks-track" class="bookmarks-track"><p id="bookmarks-empty">자주 쓰는 폴더를 북마크에 추가하세요.</p><ul id="bookmarks-list" aria-label="등록한 북마크"></ul></div>
+    <button id="bookmarks-overflow" class="icon-button" aria-label="더 많은 북마크" aria-haspopup="menu" aria-expanded="false" title="더 많은 북마크" hidden>•••</button>
+    <button id="bookmark-add" class="bookmark-add" aria-haspopup="menu" aria-expanded="false" disabled><span data-icon="star"></span>북마크 추가</button>
+  </nav>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="폴더 탐색">
+      <div class="section-label">폴더 탐색</div>
+      <div id="tree" role="tree"><div class="tree-placeholder">기준 폴더를 선택하면<br>하위 폴더가 여기에 표시됩니다.</div></div>
+    </aside>
+    <div id="sidebar-resizer" class="sidebar-resizer" role="separator" tabindex="0" aria-label="폴더 탐색 패널 너비" aria-orientation="vertical" aria-controls="sidebar" title="드래그로 너비 조절 · 더블클릭으로 기본 너비"></div>
+    <div class="sidebar-scrim" aria-hidden="true"></div>
+    <main class="main-pane">
+      <div id="welcome" class="welcome">
+        <div class="welcome-art"><span class="art-page page-one">PDF</span><span class="art-page page-two">Ai</span><span class="art-folder" data-icon="folder"></span><span class="art-spark">✦</span></div>
+        <span class="eyebrow">폴더 속 파일을 한눈에</span>
+        <h1>파일을 열지 않고도<br>미리보기로 찾아보세요.</h1>
+        <p>폴더를 선택하고, 하위 폴더를 따라 이동하세요.<br>문서와 디자인 파일을 미리보기로 빠르게 확인할 수 있어요.</p>
+        <button id="welcome-browse" class="primary-button large"><span data-icon="folder-plus"></span>폴더 선택</button>
+        <span class="drop-hint">폴더나 파일을 이 창으로 끌어다 놓아도 됩니다.</span>
+        <ul class="format-chips" aria-label="지원 형식 예시"><li class="pdf">문서 · PDF</li><li class="psd">디자인 · PSD/CLIP</li><li class="gif">이미지 · GIF</li><li class="audio">오디오 · 폰트</li><li class="model3d">3D · 게임</li><li class="archive">압축 · 코드</li></ul>
+      </div>
+      <section id="browser" class="browser" hidden>
+        <h1 id="folder-name" class="sr-only"></h1><p id="folder-summary" class="sr-only"></p>
+        <div class="toolbar"><nav id="breadcrumbs" class="breadcrumbs" aria-label="현재 폴더 위치"></nav><button id="recursive-toggle" type="button" class="toolbar-toggle" aria-pressed="false" title="하위 폴더에 있는 지원 파일을 한꺼번에 보기"><span data-icon="layers"></span><span>하위 파일 모두 보기</span></button><label class="search-box"><span data-icon="search"></span><input id="search-input" type="search" placeholder="파일 검색" aria-label="파일 이름 검색"></label><button id="type-filter" type="button" class="type-filter-trigger" aria-label="파일 형식 필터" aria-haspopup="dialog" aria-expanded="false"><span class="type-filter-label">모든 형식</span><span class="type-filter-badge" hidden></span><span class="type-filter-caret" data-icon="chevron"></span></button><select id="sort-select" aria-label="정렬"><option value="name">이름순</option><option value="modified">최근 수정순</option><option value="size">큰 파일순</option></select><button id="refresh-button" class="toolbar-button" type="button" title="새로고침 (F5)" aria-label="새로고침" disabled><span data-icon="refresh"></span><span>새로고침</span></button><div class="view-setting"><span data-icon="grid"></span><input id="size-slider" type="range" min="150" max="280" value="170" aria-label="썸네일 크기" title="썸네일 크기"></div></div>
+        <div id="active-filter-bar" class="active-filter-bar" aria-label="적용된 형식 필터" hidden></div>
+        <div id="recursive-banner" class="recursive-banner" role="status" hidden><span data-icon="layers"></span><span id="recursive-banner-text"></span><button id="recursive-banner-refresh" class="recursive-banner-refresh" type="button" hidden>새로고침</button><button id="recursive-banner-off" type="button" class="recursive-banner-off">끄기</button></div>
+        <div id="grid-scroll" class="grid-scroll"><div id="file-grid" class="file-grid" aria-label="폴더 및 파일"></div><div id="empty-state" class="empty-state" hidden><span data-icon="search"></span><h2></h2><p></p><div id="empty-actions" class="empty-actions"></div></div></div>
+      </section>
+    </main>
+    <div id="inspector-resizer" class="inspector-resizer" role="separator" tabindex="0" aria-label="미리보기 패널 너비" aria-orientation="vertical" aria-controls="inspector" aria-valuemin="280" aria-valuemax="860" aria-valuenow="360" title="드래그로 너비 조절 · 오른쪽 끝으로 밀어 접기 · 더블클릭으로 기본 너비"></div>
+    <button id="restore-inspector" class="inspector-restore" aria-label="미리보기 패널 펼치기" title="미리보기 패널 펼치기" hidden><span data-icon="panel"></span><span>미리보기</span><span data-icon="back"></span></button>
+    <aside id="inspector" class="inspector" aria-label="선택한 파일 미리보기">
+      <div class="inspector-heading"><span>미리보기 <small>PREVIEW</small></span><div class="inspector-actions"><button id="expand-preview" class="icon-button" data-icon="expand" title="크게 보기 (Space)" aria-label="미리보기 크게 보기" disabled></button><button id="collapse-inspector" class="icon-button" data-icon="chevron" title="미리보기 패널 접기" aria-label="미리보기 패널 접기"></button></div></div>
+      <div id="inspector-empty" class="inspector-empty"><span data-icon="image"></span><h2>어떤 파일인가요?</h2><p>파일을 선택하면 미리보기와<br>자세한 정보가 표시됩니다.</p></div>
+      <div id="file-detail" hidden><div id="detail-preview" class="detail-preview" tabindex="0" aria-label="파일 미리보기. 이미지 클릭으로 크게 보기, Shift+휠로 파일 이동"></div><div class="detail-navigation" aria-label="미리보기 파일 이동"><button id="detail-previous" class="icon-button" data-icon="back" aria-label="이전 파일" title="이전 파일" disabled></button><span id="detail-counter" class="preview-counter" aria-live="polite"></span><button id="detail-next" class="icon-button" data-icon="chevron" aria-label="다음 파일" title="다음 파일" disabled></button></div><div class="preview-subcontrols"><div id="pdf-page-controls" class="pdf-page-controls" role="group" aria-label="PDF 페이지 이동" hidden><button type="button" class="icon-button pdf-prev" data-icon="back" aria-label="이전 페이지" title="이전 페이지"></button><span class="pdf-page-counter" aria-live="polite"></span><button type="button" class="icon-button pdf-next" data-icon="chevron" aria-label="다음 페이지" title="다음 페이지"></button></div><div id="archive-page-controls" class="archive-page-controls" role="group" aria-label="압축 항목 이동" hidden><button type="button" class="icon-button archive-prev" data-icon="back" aria-label="이전 압축 항목" title="이전 압축 항목"></button><span class="archive-page-counter preview-counter" aria-live="polite"></span><button type="button" class="icon-button archive-next" data-icon="chevron" aria-label="다음 압축 항목" title="다음 압축 항목"></button></div><button id="detail-sheet-toggle" class="sheet-toggle" type="button" aria-pressed="false" hidden><span data-icon="grid"></span><span>셀 내용 보기</span></button></div><p class="detail-hint">클릭으로 크게 보기 · ← / → 또는 Shift+휠로 파일 이동</p><div class="detail-body"><span id="detail-type" class="type-badge"></span><h2 id="detail-name"></h2><p id="preview-source" class="preview-source"></p><dl><div><dt>파일 크기</dt><dd id="detail-size"></dd></div><div><dt>수정한 날짜</dt><dd id="detail-date"></dd></div></dl><div class="location-label">위치</div><p id="detail-path" class="detail-path"></p><button id="open-default-button" class="primary-button" type="button"><span data-icon="external"></span>기본 프로그램으로 열기</button><button id="reveal-button" class="secondary-button" type="button"><span data-icon="folder"></span>탐색기에서 보기</button></div></div>
+    </aside>
+  </div>
+  <footer class="status-bar"><span id="list-status" role="status" aria-live="polite"></span><span class="status-hint">폴더 클릭으로 이동 · 파일 클릭으로 미리보기</span></footer>
+  <div id="bookmark-menus"></div>
+  <div id="type-filter-popover" class="type-filter-popover" role="dialog" aria-label="파일 형식 필터 선택" popover="manual"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden><span id="toast-message"></span><button id="toast-action" class="toast-action" type="button" hidden></button><button id="toast-close" class="toast-close" type="button" aria-label="알림 닫기" data-icon="close"></button></div>
+  <div id="drop-overlay" hidden><span data-icon="folder-plus"></span><h2>여기에 파일이나 폴더를 놓으세요</h2></div>
+  <dialog id="preview-dialog" aria-labelledby="modal-title" aria-describedby="modal-hint">
+    <div class="preview-topbar"><div class="preview-title-group"><span id="modal-type" class="modal-type"></span><div class="preview-title-text"><strong id="modal-title"></strong><span id="modal-meta"></span></div></div><div class="preview-top-actions"><div id="modal-zoom-controls" class="modal-zoom-controls" role="group" aria-label="확대 및 회전" hidden><button type="button" class="icon-button zoom-btn" data-zoom="out" aria-label="축소" title="축소 (-)">−</button><button type="button" class="zoom-label-btn" data-zoom="reset" title="맞춤 / 100% 전환 (0)">맞춤</button><button type="button" class="icon-button zoom-btn" data-zoom="in" aria-label="확대" title="확대 (+)">+</button><button type="button" class="icon-button zoom-btn" data-zoom="rotate" aria-label="90도 회전" title="90° 회전 (R)">↻</button></div><span id="modal-counter" class="preview-counter" aria-live="polite"></span><span class="escape-hint">Esc 닫기</span><button id="close-preview" class="icon-button" data-icon="close" aria-label="큰 미리보기 닫기" title="닫기 (Esc)" autofocus></button></div></div>
+    <div id="modal-stage" class="modal-stage"><div id="modal-preview" class="modal-preview"></div><button id="modal-previous" class="preview-arrow previous" data-icon="back" aria-label="이전 파일" title="이전 파일 (←)" disabled></button><button id="modal-next" class="preview-arrow next" data-icon="chevron" aria-label="다음 파일" title="다음 파일 (→)" disabled></button></div>
+    <footer class="preview-footer"><p id="modal-source"></p><div class="preview-subcontrols modal-subcontrols"><div id="modal-pdf-controls" class="pdf-page-controls" role="group" aria-label="PDF 페이지 이동" hidden><button type="button" class="icon-button pdf-prev" data-icon="back" aria-label="이전 페이지" title="이전 페이지"></button><span class="pdf-page-counter" aria-live="polite"></span><button type="button" class="icon-button pdf-next" data-icon="chevron" aria-label="다음 페이지" title="다음 페이지"></button></div><div id="modal-archive-controls" class="archive-page-controls" role="group" aria-label="압축 항목 이동" hidden><button type="button" class="icon-button archive-prev" data-icon="back" aria-label="이전 압축 항목" title="이전 압축 항목"></button><span class="archive-page-counter preview-counter" aria-live="polite"></span><button type="button" class="icon-button archive-next" data-icon="chevron" aria-label="다음 압축 항목" title="다음 압축 항목"></button></div><button id="modal-sheet-toggle" class="sheet-toggle" type="button" aria-pressed="false" hidden><span data-icon="grid"></span><span>셀 내용 보기</span></button></div><span id="modal-hint">클릭으로 맞춤 / 100% 전환 · 휠로 확대 · 빈 배경 클릭으로 닫기<span class="key-hint">←</span><span class="key-hint">→</span></span></footer>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-bar"><strong id="help-title">도움말 및 지원 형식</strong><button id="close-help" class="icon-button" type="button" data-icon="close" aria-label="안내 닫기"></button></div><div class="help-body">
+    <h3 class="help-heading">기본 조작 및 단축키</h3>
+    <table class="shortcut-table"><tbody>
+      <tr><th scope="row">클릭 / 더블클릭</th><td>파일 미리보기 / 폴더 열기 · 크게 보기</td></tr>
+      <tr><th scope="row"><kbd>Space</kbd></th><td>선택한 파일 크게 보기</td></tr>
+      <tr><th scope="row"><kbd>←</kbd> / <kbd>→</kbd></th><td>이전 / 다음 파일 (미리보기 · 크게 보기)</td></tr>
+      <tr><th scope="row"><kbd>Shift</kbd> + 휠</th><td>미리보기에서 이전 / 다음 파일</td></tr>
+      <tr><th scope="row"><kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> / <kbd>R</kbd></th><td>크게 보기에서 확대 / 축소 / 맞춤↔100% / 90° 회전</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> / <kbd>↑</kbd></th><td>뒤로 / 앞으로 / 상위 폴더</td></tr>
+      <tr><th scope="row">마우스 뒤로 / 앞으로 버튼</th><td>이전 폴더 / 다음 폴더</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>L</kbd> / <kbd>F</kbd> / <kbd>D</kbd></th><td>경로 입력 / 파일 검색 / 북마크 추가·삭제</td></tr>
+      <tr><th scope="row"><kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>←</kbd> / <kbd>→</kbd></th><td>폴더 트리에서 위·아래 이동 / 접기·펼치기</td></tr>
+      <tr><th scope="row"><kbd>Home</kbd> / <kbd>End</kbd> · <kbd>Enter</kbd></th><td>폴더 트리의 처음·끝으로 이동 · 선택한 폴더 열기</td></tr>
+      <tr><th scope="row"><kbd>F5</kbd></th><td>새로고침</td></tr>
+      <tr><th scope="row"><kbd>?</kbd></th><td>이 도움말 열기</td></tr>
+      <tr><th scope="row"><kbd>Esc</kbd></th><td>크게 보기 · 대화상자 · 메뉴 닫기</td></tr>
+    </tbody></table>
+    <p>파일을 식별하기 위한 미리보기입니다. GIF·APNG·움직이는 WEBP는 애니메이션을 표시하고, 영상과 오디오는 내장 플레이어로 재생합니다. 파일 원본은 수정하지 않습니다. 오른쪽 위 달 / 해 버튼이나 설정에서 라이트 · 다크 모드를 바꿀 수 있습니다.</p>
+    <details class="help-formats"><summary>지원 형식 자세히 보기</summary><dl><dt>텍스트 · TXT / LOG / CSV / JSON / 소스 코드</dt><dd>원문을 읽고 선택할 수 있습니다. UTF-8·UTF-16·한글 CP949/EUC-KR을 지원합니다. 긴 파일은 앞부분 최대 1MB / 200,000자를 표시합니다. .ts 파일은 내용을 확인해 MPEG-TS 영상이 아니면 TypeScript 코드로 표시합니다.</dd><dt>마크다운 · MD / MARKDOWN</dt><dd>목록에서 제목, 목록, 표를 미리 볼 수 있습니다. 미리보기 패널과 크게 보기에서 원문으로 전환할 수 있습니다.</dd><dt>HTML · HTML / HTM</dt><dd>목록과 미리보기에서 HTML 화면을 표시합니다. 스크립트와 외부 요청을 차단하며 소스 보기로 원문을 확인할 수 있습니다.</dd><dt>압축 · ZIP / 7Z / RAR / TAR / TGZ / CBZ / CBR 등</dt><dd>내부 지원 파일을 최대 500개 항목까지 순서대로 넘겨 볼 수 있습니다. TAR.GZ·TGZ·TBZ2·TXZ는 안쪽 TAR의 항목을 그대로 넘겨 보며, CBZ 같은 만화 압축은 목록을 기억해 페이지를 빠르게 넘깁니다. 읽을 수 없는 항목도 건너뛰어 다음 항목으로 이동할 수 있습니다. 암호·링크·숨김 항목은 제외하며 내부 파일은 64MB까지 읽습니다.</dd><dt>PDF · PDF 호환 AI</dt><dd>첫 페이지와 모든 페이지 이동을 지원합니다. 128MB까지 스트리밍으로 읽고, 크게 보기에서 확대하면 고해상도로 다시 그립니다.</dd><dt>영상 · MP4 / MOV / MKV / AVI / WEBM / WMV / FLV 등</dt><dd>대표 프레임 썸네일과 내장 플레이어 재생을 지원합니다(지원 코덱 기준).</dd><dt>게임 텍스처 · DDS / KTX / KTX2 / EXR / HDR</dt><dd>DDS(BC1~BC7/BC6H), KTX / KTX2(Zstd·BasisLZ·UASTC·BC1~7), EXR(PIZ 포함)과 HDR 텍스처를 화면에 맞게 표시합니다. 타일 EXR은 지원하지 않습니다.</dd><dt>3D · Blender / GLB / glTF / VRM / FBX / OBJ / STL / PMX / PMD</dt><dd>Blender(Zstd 포함)는 내장 썸네일을 표시하고, 지원하는 3D 모델은 드래그로 회전할 수 있습니다. FBX에 포함된 텍스처를 적용하고, 찾을 수 없는 텍스처는 이름과 개수를 알려 줍니다. 3D 모델은 64MB까지 읽습니다.</dd><dt>전자책 · 폰트 · 오디오</dt><dd>EPUB 표지와 목차, 본문 읽기, 글꼴 견본(WOFF2 메타 정보 포함), 오디오 파형과 재생을 지원합니다.</dd><dt>일러스트 · 브러시 · Aseprite · XDTS</dt><dd>브러시 샘플, 저장된 썸네일, 도트 애니메이션(Aseprite 블렌드 모드 반영)과 타임시트를 확인합니다. Aseprite 애니메이션은 최대 120프레임, 프레임 간격은 최소 20ms로 재생합니다.</dd><dt>게임 에셋 · Unity / Unreal / Spine / Live2D</dt><dd>Unity 패키지, Unreal 썸네일, Spine·Live2D 리소스를 확인합니다.</dd><dt>TDTS</dt><dd>프레임별 트랙 이름과 셀 번호를 타임시트로 표시합니다.</dd><dt>XLSX</dt><dd>내장 썸네일 또는 시트의 셀 내용을 표시합니다. 차트·도형·정밀한 서식은 생략될 수 있습니다.</dd><dt>HWP · HWPX</dt><dd>저장된 미리보기 이미지 또는 텍스트를 사용합니다.</dd><dt>EPS · 일반 AI</dt><dd>내장 썸네일, Windows 썸네일 또는 설치된 Ghostscript를 사용합니다.</dd><dt>SWF</dt><dd>내장 Flash 호환 엔진으로 시작 장면의 썸네일을 생성합니다. 외부 파일을 불러오는 SWF와 일부 Flash 기능은 제한됩니다.</dd><dt>FLA</dt><dd>내장 썸네일이 없으면 장면의 첫 내용이 있는 프레임을 직접 그립니다. ZIP/XFL과 구형 FLA를 지원하며 일부 효과·글꼴은 원본과 다를 수 있습니다. 애니메이션은 재생하지 않습니다.</dd><dt>PSD · PSB</dt><dd>큰 합성 이미지를 우선 읽고, 불가능하면 저장된 썸네일을 화면에 맞춰 확대합니다. Photoshop 설치가 필요하지 않습니다.</dd><dt>CLIP STUDIO (.clip · .lip)</dt><dd>파일 안에 저장된 캔버스 미리보기를 표시합니다. 구형 LIP는 저장 구조에 따라 지원이 제한됩니다.</dd><dt>Krita · OpenRaster (.kra · .ora)</dt><dd>파일에 포함된 합성 이미지 또는 썸네일을 표시합니다.</dd><dt>PureRef (.pur)</dt><dd>레퍼런스 보드에 저장된 이미지를 표시하고 PNG로 내보낼 수 있습니다.</dd><dt>PNG · APNG · JPG · JPEG · JFIF · WEBP · GIF · BMP · DIB · TIFF · AVIF · SVG · SVGZ · HEIC · HEIF · ICO · CUR · TGA</dt><dd>이미지 내용을 표시합니다. GIF·APNG·움직이는 WEBP는 프레임·재생 속도를 유지합니다.</dd></dl></details>
+    <p class="help-tip">미리보기가 없는 파일은 같은 폴더에 같은 이름의 PNG/JPG를 추가하면 됩니다. 예: 디자인.fla + 디자인.png</p><p id="engine-status"></p><p class="muted">영상은 파일 전체를 메모리에 올리지 않고 처리합니다. 일반 파일·3D는 64MB, PDF는 128MB(스트리밍), PSD/PSB 합성 이미지는 256MB까지 읽습니다. PSD/PSB 내장 썸네일과 CLIP 미리보기는 큰 파일도 별도로 읽습니다. 숨김 폴더와 연결 폴더는 탐색에서 제외됩니다. 새 파일을 추가하거나 변경한 뒤에는 F5로 새로고침하세요.</p></div></dialog>
+  <dialog id="exec-confirm-dialog" class="bookmark-dialog exec-confirm-dialog" aria-labelledby="exec-confirm-title" aria-describedby="exec-confirm-message">
+    <div class="dialog-bar"><strong id="exec-confirm-title">실행 파일 열기 확인</strong></div>
+    <div class="exec-confirm-body"><span class="exec-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5m0 3h.01"/></svg></span><div class="exec-confirm-copy"><code id="exec-confirm-filename"></code><p id="exec-confirm-message">이 파일은 실행 가능한 프로그램 또는 스크립트입니다. 신뢰할 수 있는 출처의 파일만 실행하세요.</p></div></div>
+    <div class="dialog-buttons"><button id="exec-confirm-cancel" class="secondary-button" type="button" autofocus>취소</button><button id="exec-confirm-proceed" class="danger-button" type="button">실행하기</button></div>
+  </dialog>
+  <script type="module" src="bootstrap.js"></script>
+</body>
+</html>

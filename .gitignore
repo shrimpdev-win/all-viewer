@@ -1,0 +1,25 @@
+# Dependencies and build outputs
+node_modules/
+release/
+dist/
+.tauri-stage/
+src-tauri/target/
+src-tauri/gen/
+
+# Test and local review artifacts
+test-results/
+playwright-report/
+qa-artifacts/
+.test-data/
+
+# Environment and local secrets
+.env
+.env.*
+*.local
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

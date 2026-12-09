@@ -1,0 +1,41 @@
+/* =====================================================================
+   All Viewer — brand primitives (load first).
+   Raw palette only. Components never use these directly: they use the
+   semantic tokens in styles.css, which map onto this palette per theme.
+   ===================================================================== */
+:root {
+  /* Iris — the brand accent */
+  --iris-50: #f5f3ff;
+  --iris-100: #ede9fe;
+  --iris-200: #d6cff3;
+  --iris-300: #b9adf0;
+  --iris-400: #a99dff;
+  --iris-500: #7c6ee6;
+  --iris-600: #6052d9;
+  --iris-700: #5143c4;
+  --iris-800: #4b3fb8;
+  --iris-900: #2c2850;
+
+  /* Charcoal slate — neutral dark surfaces (no pure black, minimal hue cast
+     so artwork colours are judged faithfully). */
+  --slate-950: #0d0f15;
+  --slate-900: #11131a;
+  --slate-850: #141720;
+  --slate-800: #181b24;
+  --slate-750: #1c1f2a;
+  --slate-700: #1f2330;
+  --slate-650: #262b3a;
+  --slate-600: #2a2f3d;
+  --slate-500: #3b4153;
+
+  /* Cool paper — neutral light surfaces */
+  --paper-0: #ffffff;
+  --paper-50: #f7f8fb;
+  --paper-100: #f5f6f9;
+  --paper-150: #f0f1f5;
+  --paper-200: #e0e2eb;
+  --paper-300: #cfd2de;
+
+  --font-ui: "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-mono: Consolas, "Malgun Gothic", monospace;
+}

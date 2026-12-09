@@ -1,0 +1,241 @@
+/* =====================================================================
+   Multi-select type filter + Markdown / HTML previews. Load after context-menu.css.
+   HTML documents are always rendered on white paper (it is the page's own
+   design); Markdown follows the app theme.
+   ===================================================================== */
+
+/* ---------- 1. Filter trigger ---------- */
+.type-filter-trigger { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px 0 10px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); font-size: 12px; text-align: left; white-space: nowrap; transition: border-color .12s, background-color .12s; }
+.toolbar .type-filter-trigger { flex: 0 1 128px; min-width: 88px; max-width: 148px; }
+.type-filter-trigger:hover:enabled { border-color: var(--accent-border-strong); background: var(--bg-hover); }
+.type-filter-trigger[aria-expanded="true"] { border-color: var(--accent-border-strong); background: var(--accent-softer); }
+.type-filter-trigger.is-active { border-color: var(--accent-border-strong); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.type-filter-trigger.is-active:hover:enabled, .type-filter-trigger.is-active[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.type-filter-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.type-filter-badge { display: inline-grid; flex: 0 0 auto; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--text-on-accent); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.type-filter-caret { display: grid; flex: 0 0 auto; place-items: center; width: 12px; height: 12px; opacity: .8; }
+.type-filter-caret svg { width: 11px; height: 11px; transform: rotate(90deg); transition: transform .15s; }
+.type-filter-trigger[aria-expanded="true"] .type-filter-caret svg { transform: rotate(-90deg); }
+
+/* ---------- 2. Filter popover ---------- */
+.type-filter-popover { position: fixed; inset: auto; width: min(420px, calc(100vw - 16px)); height: auto; max-height: min(520px, calc(100vh - 96px)); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elevated); color: var(--text-secondary); box-shadow: var(--shadow-popover); font: 12px var(--font-ui); }
+/* display only while open: an unconditional display would defeat the UA rule that hides a closed popover. */
+.type-filter-popover:popover-open { display: flex; flex-direction: column; }
+.type-filter-header { display: flex; flex: 0 0 44px; align-items: center; gap: 6px; min-width: 0; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); }
+.type-filter-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--text-primary); font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.type-filter-reset { flex: 0 0 auto; height: 28px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: var(--accent-text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.type-filter-reset:hover:enabled { background: var(--accent-softer); }
+.type-filter-close { display: grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted-text); }
+.type-filter-close:hover { background: var(--bg-hover); color: var(--accent-text); }
+.type-filter-close svg { width: 15px; height: 15px; }
+.type-filter-body { flex: 1 1 auto; min-height: 0; padding: 4px 12px 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.type-filter-group, .type-filter-ext-section { min-width: 0; margin: 0; padding: 10px 0; border: 0; }
+.type-filter-group + .type-filter-group, .type-filter-group + .type-filter-ext-section, .type-filter-ext-section + .type-filter-group { border-top: 1px solid var(--line-subtle); }
+.type-filter-group-title { margin: 0 0 6px; padding: 0 2px; color: var(--muted-text); font-size: 11px; font-weight: 700; letter-spacing: .3px; line-height: 1.4; }
+.type-filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 2px 6px; }
+.type-filter-option { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; color: var(--text-secondary); font-size: 12px; line-height: 1.35; cursor: pointer; user-select: none; }
+.type-filter-option:hover { background: var(--bg-hover); }
+.type-filter-option:has(input:checked) { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.type-filter-option:has(input:checked):hover { border-color: var(--accent-border-strong); }
+.type-filter-option input { flex: 0 0 auto; width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.type-filter-option-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.type-filter-option-count { flex: 0 0 auto; color: var(--muted-text); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 400; }
+.type-filter-option:has(input:checked) .type-filter-option-count { color: var(--accent-text); }
+/* No matches in this folder: quieter (still >= 4.5:1), but still selectable. */
+.type-filter-option.is-empty:not(:has(input:checked)) { color: var(--muted-text); }
+.type-filter-option.is-empty:not(:has(input:checked)) .type-filter-option-count { color: var(--muted-text); }
+.type-filter-option.is-empty:not(:has(input:checked)) input { opacity: .65; }
+.type-filter-ext-list { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.type-filter-ext-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-surface); color: var(--text-secondary); font-size: 11px; cursor: pointer; user-select: none; transition: border-color .12s, background-color .12s; }
+/* The checkbox stays real and clickable: it covers the whole pill instead of being clipped away. */
+.type-filter-ext-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.type-filter-ext-chip span { min-width: 0; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.type-filter-ext-chip small { flex: 0 0 auto; color: var(--muted-text); font-size: 11px; font-variant-numeric: tabular-nums; }
+.type-filter-ext-chip:hover { border-color: var(--accent-border-strong); background: var(--accent-softer); }
+.type-filter-ext-chip:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
+.type-filter-ext-chip:has(input:checked):hover { background: var(--accent-hover); }
+.type-filter-ext-chip:has(input:checked) small { color: #ece8ff; }
+.type-filter-ext-chip.is-empty:not(:has(input:checked)) { color: var(--muted-text); }
+/* Footer: reveal presets that have no file in this folder. */
+.type-filter-footer { display: flex; flex: 0 0 auto; justify-content: center; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg-subtle); }
+.type-filter-empty-toggle { height: 28px; padding: 0 12px; border: 1px dashed var(--accent-border-strong); border-radius: 6px; background: transparent; color: var(--accent-text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.type-filter-empty-toggle:hover { border-style: solid; background: var(--accent-softer); }
+.type-filter-empty-toggle[aria-expanded="true"] { border-color: var(--line-strong); color: var(--muted-strong); }
+.type-filter-empty-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.type-filter-option:has(input:focus-visible), .type-filter-ext-chip:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+.type-filter-option input:focus-visible, .type-filter-ext-chip input:focus-visible { outline: none; }
+/* The popover and toolbar controls clip overflow, so draw their focus ring inside. */
+.type-filter-trigger:focus-visible, .type-filter-reset:focus-visible, .type-filter-close:focus-visible, .active-filter-chip:focus-visible, .active-filter-clear:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* ---------- 3. Active filter bar ---------- */
+.active-filter-bar { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 5px 6px; min-width: 0; min-height: 34px; max-height: 68px; padding: 4px 12px; overflow-x: hidden; overflow-y: auto; border-bottom: 1px solid var(--line-subtle); background: var(--bg-subtle); }
+.active-filter-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 220px; height: 25px; padding: 0 5px 0 10px; border: 1px solid var(--accent-border); border-radius: 13px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; white-space: nowrap; transition: border-color .12s, background-color .12s; }
+.active-filter-chip > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.active-filter-chip .chip-remove { display: grid; flex: 0 0 auto; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 13px; font-weight: 400; line-height: 1; }
+.active-filter-chip:hover { border-color: var(--accent-border-strong); }
+.active-filter-chip:hover .chip-remove { background: var(--accent); color: var(--text-on-accent); }
+/* Sticky keeps "clear all" reachable when the chips run past two rows. */
+.active-filter-clear { position: sticky; bottom: 0; flex: 0 0 auto; height: 25px; margin-left: auto; padding: 0 8px; border: 0; border-radius: 6px; background: var(--bg-subtle); color: var(--muted-text); font-size: 12px; white-space: nowrap; }
+.active-filter-clear:hover { background: var(--bg-hover); color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- 4. Type colours ---------- */
+.type-badge:is(.md, .markdown) { --badge-bg: #eceefe; --badge-fg: #4f57c4; }
+.type-badge:is(.html, .htm) { --badge-bg: #ffece6; --badge-fg: #b23f20; }
+.thumb-label.md-label { background: color-mix(in srgb, var(--accent-soft) 93%, transparent); color: var(--accent-text); font-weight: 600; }
+.thumb-label.html-label { background: #ffece6ed; color: #a63a1d; font-weight: 600; }
+:root[data-theme="dark"] .thumb-label.html-label { background: #3a2119ed; color: #ffb59e; }
+
+/* ---------- 5. Grid thumbnails ---------- */
+/* Sized containers let each card derive its own scale; --md-thumb-scale / --html-thumb-scale still win when set. */
+.md-thumb, .html-thumb-stage { position: relative; flex: 0 0 auto; width: 100%; height: 100%; overflow: hidden; container-type: size; isolation: isolate; border-radius: 4px; pointer-events: none; user-select: none; }
+.md-thumb { background: var(--bg-sunken); }
+.md-thumb::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, color-mix(in srgb, var(--bg-sunken) 90%, transparent)); }
+.md-preview-thumb { position: absolute; top: 6cqh; left: 50%; width: 440px; min-height: 420px; max-height: 900px; padding: 26px 30px; overflow: hidden; border-radius: 10px; box-shadow: 0 3px 14px #15152a1f; transform: translateX(-50%) scale(var(--md-thumb-scale, tan(atan2(88cqw, 440px)))); transform-origin: top center; pointer-events: none; contain: layout paint style; }
+.html-thumb-stage { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.html-thumb-frame { position: absolute; top: 0; left: 0; width: 1024px; height: 768px; border: 0; background: #fff; transform: scale(var(--html-thumb-scale, max(tan(atan2(100cqw, 1024px)), tan(atan2(100cqh, 768px))))); transform-origin: top left; pointer-events: none; }
+/* Hairline above the page so a white page still reads as a framed viewport. */
+.html-thumb-stage::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+.rich-empty-note { display: grid; place-items: center; width: 100%; height: 100%; margin: 0; padding: 12px; color: var(--muted-text); font-size: 12px; line-height: 1.6; text-align: center; overflow-wrap: anywhere; }
+.thumb .rich-empty-note { font-size: 11px; }
+
+/* ---------- 6. Rendered / source shell ---------- */
+.detail-preview:has(> .rich-preview-wrap) { align-items: stretch; padding: 0; overflow: hidden; background: var(--bg-surface); }
+.modal-preview:has(> .rich-preview-wrap) { align-items: stretch; padding-block: 14px 18px; overflow: hidden; }
+.rich-preview-wrap { display: flex; flex: 1 1 auto; flex-direction: column; align-self: stretch; width: 100%; min-width: 0; height: 100%; min-height: 0; color: var(--text-secondary); cursor: auto; }
+.rich-preview-bar { display: flex; flex: 0 0 36px; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 0 6px 0 10px; border-bottom: 1px solid var(--line); background: var(--bg-subtle); }
+.rich-preview-bar-meta { display: flex; flex: 1; align-items: center; gap: 7px; min-width: 0; overflow: hidden; color: var(--muted-strong); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+/* Calm info badge ("scripts blocked" is a safety note, not a warning). */
+.rich-preview-bar-meta > .rich-info-badge { display: inline-block; height: 20px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-surface); color: var(--muted-strong); font-size: 11px; line-height: 18px; }
+.rich-info-badge::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #3f9b74; vertical-align: 1px; }
+.rich-preview-bar-meta > * { flex: 0 0 auto; }
+.rich-preview-bar-meta > :last-child:not(.type-badge) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rich-mode-switch { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border-radius: 7px; background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-subtle); }
+.rich-mode-btn { height: 22px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-text); font-size: 11px; white-space: nowrap; transition: background-color .12s, color .12s; }
+.rich-mode-btn:hover { background: color-mix(in srgb, var(--bg-surface) 60%, transparent); color: var(--text-primary); }
+.rich-mode-btn[aria-pressed="true"] { background: var(--bg-surface); color: var(--accent-text); font-weight: 600; box-shadow: 0 1px 3px #25213924; }
+.rich-mode-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+.rich-preview-stage { position: relative; display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: auto; background: var(--bg-surface); }
+/* Inspector: let the wheel chain out to .inspector so metadata/actions stay reachable
+   on short windows; the modal is the whole surface, so it keeps scrolling contained. */
+.modal-preview .rich-preview-stage { overscroll-behavior: contain; }
+.rich-preview-stage:has(> .html-preview-frame-wrap) { overflow: hidden; }
+.rich-preview-stage > .text-preview { flex: 1 0 auto; align-self: stretch; width: 100%; max-width: none; min-height: 0; margin: 0; }
+/* Works whether the script swaps the stage content or keeps both views mounted. */
+.rich-preview-wrap[data-view-mode="rendered"] > .rich-preview-stage:has(> .md-preview, > .html-preview-frame-wrap) > .text-preview { display: none; }
+.rich-preview-wrap[data-view-mode="source"] > .rich-preview-stage:has(> .text-preview) > :is(.md-preview, .html-preview-frame-wrap) { display: none; }
+.rich-preview-wrap[data-view-mode="source"] > .rich-preview-stage:has(> .text-preview) { overflow: auto; }
+.html-preview-frame-wrap { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.html-preview-frame { display: block; flex: 1; width: 100%; min-width: 0; height: 100%; border: 0; background: #fff; }
+.detail-preview .rich-preview-stage > .html-preview-frame-wrap { margin: 6px; }
+
+/* Modal: dark chrome around the document sheet. */
+.modal-preview .rich-preview-wrap { max-width: 1200px; gap: 10px; }
+.modal-preview .rich-preview-wrap.is-markdown { max-width: 920px; }
+.modal-preview .rich-preview-bar { padding: 0 6px 0 12px; border: 1px solid #ffffff14; border-radius: 9px; background: var(--modal-raised); }
+.modal-preview .rich-preview-bar-meta { color: var(--modal-muted); }
+.modal-preview .rich-preview-bar-meta > .rich-info-badge { border-color: #ffffff1f; background: #ffffff0d; color: #c7cce0; }
+.modal-preview .rich-mode-switch { background: var(--modal-bg); box-shadow: none; }
+.modal-preview .rich-mode-btn { color: #b3bacd; }
+.modal-preview .rich-mode-btn:hover { background: #ffffff12; color: var(--modal-text); }
+.modal-preview .rich-mode-btn[aria-pressed="true"] { background: #6658df; color: #fff; box-shadow: none; }
+.modal-preview .rich-mode-btn:focus-visible { outline-color: var(--modal-accent); }
+.modal-preview .rich-preview-stage { border-radius: 10px; }
+.modal-preview .is-markdown > .rich-preview-stage { background: transparent; scrollbar-gutter: stable both-edges; }
+.modal-preview .rich-preview-stage > .text-preview { padding: 28px 32px; border-radius: 10px; font-size: 14px; line-height: 1.8; }
+.modal-preview .html-preview-frame-wrap { border-color: #ffffff1f; border-radius: 10px; }
+.modal-preview .rich-preview-stage > .rich-empty-note { border-radius: 10px; background: var(--bg-surface); }
+.modal-preview .rich-preview-stage::-webkit-scrollbar-thumb { background: #454c60 padding-box; }
+.modal-preview .rich-preview-stage::-webkit-scrollbar-thumb:hover { background: #5d657c padding-box; }
+
+/* ---------- 7. Markdown document ---------- */
+.md-preview {
+  --md-ink: #23263a; --md-text: #353a4d; --md-muted: #5f6478; --md-hair: #e0e2eb; --md-hair-soft: #eeeef4;
+  --md-link: #5546cf; --md-link-line: #9d90ec; --md-link-hover: #f3f0ff; --md-marker: #6d5fe0;
+  --md-quote-bg: #f6f4ff; --md-quote-text: #4a4f66; --md-quote-bar: #7c6ee6;
+  --md-code-bg: #f0eff6; --md-code-text: #4b3fa8; --md-pre-bg: #f6f7fa; --md-pre-line: #e9e9f1;
+  --md-th-bg: #f4f2fc; --md-zebra: #fafaff; --md-paper: #ffffff;
+  min-width: 0; background: var(--md-paper); color: var(--md-text); font-family: var(--font-ui); font-size: 14px; line-height: 1.7; text-align: left; white-space: normal; overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .md-preview {
+  --md-ink: #f1f2f8; --md-text: #d4d8e4; --md-muted: #a6acbd; --md-hair: #343a4b; --md-hair-soft: #2a2f3d;
+  --md-link: #b3a9ff; --md-link-line: #7d71d6; --md-link-hover: #2a2650; --md-marker: #a99dff;
+  --md-quote-bg: #221f3d; --md-quote-text: #c9cde0; --md-quote-bar: #8b7ff5;
+  --md-code-bg: #2a2e3c; --md-code-text: #d0c8ff; --md-pre-bg: #141720; --md-pre-line: #2a2f3d;
+  --md-th-bg: #262b3a; --md-zebra: #1c1f2a; --md-paper: var(--bg-surface);
+}
+.md-preview-detail { flex: 1 0 auto; width: 100%; padding: 16px 18px 22px; font-size: 13px; user-select: text; }
+.md-preview-modal { flex: 1 0 auto; width: 100%; max-width: 880px; margin: 0 auto; padding: 32px 40px; border-radius: 10px; box-shadow: 0 8px 30px #080b1a59; font-size: 15px; user-select: text; }
+.md-preview > :first-child { margin-top: 0; }
+.md-preview > :last-child { margin-bottom: 0; }
+.md-preview :is(h1, h2, h3, h4, h5, h6) { margin: 1.5em 0 .55em; color: var(--md-ink); font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+.md-preview h1 { padding-bottom: .3em; border-bottom: 1px solid var(--md-hair); font-size: 1.75em; }
+.md-preview h2 { padding-bottom: .25em; border-bottom: 1px solid var(--md-hair-soft); font-size: 1.4em; }
+.md-preview h3 { font-size: 1.18em; }
+.md-preview h4 { font-size: 1.05em; }
+.md-preview h5 { font-size: .95em; }
+.md-preview h6 { color: var(--md-muted); font-size: .9em; }
+.md-preview p { margin: 0 0 .85em; }
+.md-preview :is(strong, b) { color: var(--md-ink); font-weight: 700; }
+.md-preview :is(del, s) { color: var(--md-muted); }
+/* Links never navigate; clicking shows the address (app.js onLinkClick). Dotted = "not a live link". */
+.md-preview a { color: var(--md-link); text-decoration: underline dotted var(--md-link-line); text-underline-offset: 3px; cursor: pointer; }
+.md-preview a:hover { border-radius: 2px; background: var(--md-link-hover); text-decoration-color: currentColor; }
+.md-preview a:focus-visible { border-radius: 3px; outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.md-preview :is(ul, ol) { margin: 0 0 .85em; padding-left: 1.6em; }
+.md-preview li { margin: .2em 0; }
+.md-preview li > :is(ul, ol) { margin: .2em 0; }
+.md-preview li > p { margin-bottom: .4em; }
+.md-preview li::marker { color: var(--md-marker); }
+.md-preview .md-task-item { list-style: none; }
+.md-preview .md-task-item > input[type="checkbox"], .md-preview .md-task-item > p > input[type="checkbox"] { position: relative; width: 1em; height: 1em; margin: 0 .5em 0 -1.5em; border: 1px solid var(--md-muted); border-radius: 3px; background: var(--md-paper); vertical-align: -.12em; appearance: none; }
+/* Disabled checkboxes ignore accent-color, so the tick is drawn here. */
+.md-preview .md-task-item input[type="checkbox"]:checked { border-color: #6658df; background: #6658df; }
+.md-preview .md-task-item input[type="checkbox"]:checked::after { content: ''; position: absolute; top: 8%; left: 31%; width: 26%; height: 54%; border: solid #fff; border-width: 0 .13em .13em 0; transform: rotate(45deg); }
+.md-preview blockquote { margin: 0 0 .95em; padding: .6em 1em; border-left: 3px solid var(--md-quote-bar); border-radius: 0 6px 6px 0; background: var(--md-quote-bg); color: var(--md-quote-text); }
+.md-preview blockquote > :first-child { margin-top: 0; }
+.md-preview blockquote > :last-child { margin-bottom: 0; }
+.md-preview code { padding: .12em .38em; border-radius: 4px; background: var(--md-code-bg); color: var(--md-code-text); font-family: var(--font-mono); font-size: .9em; }
+.md-preview pre { margin: 0 0 .95em; padding: .85em 1em; overflow-x: auto; border: 1px solid var(--md-pre-line); border-radius: 7px; background: var(--md-pre-bg); color: var(--md-text); line-height: 1.6; tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.md-preview pre > code { display: block; width: max-content; min-width: 100%; padding: 0; border-radius: 0; background: none; color: inherit; font-size: .88em; white-space: inherit; }
+.md-preview .md-code-block[data-lang]:not([data-lang=""])::before { content: attr(data-lang); position: sticky; left: 0; display: block; width: max-content; margin-bottom: .5em; color: var(--md-muted); font: 600 11px/1.2 var(--font-ui); letter-spacing: .4px; }
+.md-preview .md-table-wrap { max-width: 100%; margin: 0 0 .95em; overflow-x: auto; }
+.md-preview table { width: max-content; min-width: min(100%, 320px); max-width: 100%; border-collapse: collapse; font-size: .93em; }
+.md-preview .md-table-wrap > table { max-width: none; }
+.md-preview :is(th, td) { min-width: 56px; max-width: 420px; padding: .45em .8em; border: 1px solid var(--md-hair); text-align: left; vertical-align: top; }
+.md-preview th { background: var(--md-th-bg); color: var(--md-ink); font-weight: 600; }
+.md-preview tbody tr:nth-child(even) td { background: var(--md-zebra); }
+.md-preview hr { height: 1px; margin: 1.6em 0; border: 0; background: var(--md-hair); }
+.md-preview img { max-width: 100%; height: auto; border-radius: 6px; vertical-align: middle; }
+.md-preview .md-image-placeholder { display: inline-flex; align-items: center; max-width: 100%; padding: .2em .65em; border: 1px dashed var(--md-hair); border-radius: 6px; background: var(--md-zebra); color: var(--md-muted); font-size: .88em; }
+/* Compact rhythm so a heading, a list and a table all fit in one card. */
+.md-preview-thumb { font-size: 17px; line-height: 1.5; }
+.md-preview-thumb :is(h1, h2, h3, h4, h5, h6) { margin: .8em 0 .4em; }
+.md-preview-thumb h1 { font-size: 1.65em; }
+.md-preview-thumb :is(p, ul, ol, pre, blockquote, .md-table-wrap) { margin-bottom: .6em; }
+.md-preview-thumb :is(pre, .md-table-wrap) { overflow: hidden; }
+.md-preview-thumb img { max-height: 180px; }
+
+/* ---------- 8. Narrow panes, motion, high contrast ---------- */
+@container (max-width: 730px) {
+  /* Long Japanese toolbar labels overflow by 6-11px just above the 690px step; compact the size slider earlier. */
+  .toolbar .view-setting > span { display: none; }
+  .toolbar .view-setting input { width: 48px; }
+}
+@container (max-width: 690px) {
+  .toolbar .type-filter-trigger { flex-basis: 108px; gap: 4px; padding: 0 7px 0 8px; }
+  .active-filter-chip { max-width: 160px; }
+}
+@container (max-width: 540px) {
+  /* Grid cell "type" from layout.css owns the width here. */
+  .toolbar .type-filter-trigger { min-width: 0; max-width: none; }
+  .active-filter-bar { padding-inline: 10px; }
+}
+@media (max-width: 1180px) {
+  .modal-preview .md-preview-modal { padding: 28px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-filter-trigger, .type-filter-caret svg, .type-filter-ext-chip, .active-filter-chip, .rich-mode-btn { transition: none; }
+}
+@media (forced-colors: active) {
+  .type-filter-trigger.is-active, .type-filter-option:has(input:checked), .type-filter-ext-chip:has(input:checked), .rich-mode-btn[aria-pressed="true"] { border: 2px solid Highlight; }
+}
