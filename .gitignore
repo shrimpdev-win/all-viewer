@@ -23,3 +23,6 @@ qa-artifacts/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local design drafts (published to Google Drive, never committed)
+.design/

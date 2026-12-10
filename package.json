@@ -1,8 +1,8 @@
 {
   "name": "all-viewer",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "private": true,
-  "description": "All Viewer — a fast, local-only Windows file previewer for images, documents, design files, media, textures, and 3D models",
+  "description": "All Viewer Desktop File Previewer",
   "license": "GPL-3.0-only",
   "author": "shrimpdev <shrimpdev001@gmail.com>",
   "homepage": "https://shrimpdev.win/en/programs/allviewer/",

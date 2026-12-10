@@ -2,6 +2,12 @@
 
 All notable changes to **All Viewer** are documented in this file. Installers for each version are published on [shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/).
 
+## 2.5.1 - 2026-12-10
+
+- **Installer upgrade fix:** upgrading from 2.0.0–2.2.0 and choosing **Uninstall before installing** no longer fails with "unable to uninstall". Those versions recorded their install folder under the former publisher name (`folderpreview`); setup now migrates that record before the reinstall page.
+- **Single setup window:** starting the installer again while it is already open shows a notice instead of opening a second setup window.
+- Installer file properties now show `Copyright (c) 2026 shrimpdev`.
+
 ## 2.5.0 - 2026-12-09
 
 First public open-source release under `GPL-3.0-only`.
