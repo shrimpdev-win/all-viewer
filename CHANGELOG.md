@@ -2,6 +2,10 @@
 
 All notable changes to **All Viewer** are documented in this file. Installers for each version are published on [shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/).
 
+## 2.6.1 - 2026-12-10
+
+- **Esc closes the large view over HTML pages:** after clicking or scrolling inside an HTML preview, `Esc` now closes the large view right away. Previously the key stayed inside the page. Page scripts remain blocked.
+
 ## 2.6.0 - 2026-12-10
 
 - **Redesigned large view:** content fills the window. File info sits in a single pill and the tools float as translucent pills that fade while the pointer rests; the pin button (`P`) keeps them visible. Over HTML pages, pointing at a window edge brings the tools back.

@@ -1,6 +1,6 @@
 [package]
 name = "all-viewer"
-version = "2.6.0"
+version = "2.6.1"
 description = "Windows desktop previews for documents, textures, animation and 3D models"
 authors = ["shrimpdev <shrimpdev001@gmail.com>"]
 license = "GPL-3.0-only"

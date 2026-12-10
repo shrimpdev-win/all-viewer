@@ -35,13 +35,27 @@ function markdownDocument(markup, mode, onLinkClick) {
 
 function htmlFrame(markup, thumbnail, title) {
   const frame = element('iframe', thumbnail ? 'html-thumb-frame' : 'html-preview-frame');
-  frame.setAttribute('sandbox', '');
+  // Scripts stay blocked (no allow-scripts). The full preview keeps the app's origin only so the app
+  // can hear keys pressed inside the page: otherwise Esc after a click in the page never closes the large view.
+  frame.setAttribute('sandbox', thumbnail ? '' : 'allow-same-origin');
   frame.referrerPolicy = 'no-referrer';
   frame.title = title;
   if (thumbnail) {
     frame.tabIndex = -1;
     frame.setAttribute('scrolling', 'no');
     frame.setAttribute('aria-hidden', 'true');
+  } else {
+    frame.addEventListener('load', () => {
+      let doc = null;
+      try { doc = frame.contentDocument; } catch { doc = null; }
+      doc?.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        const dialog = frame.closest('dialog[open]');
+        if (!dialog) return;
+        event.preventDefault();
+        dialog.close();
+      });
+    });
   }
   frame.srcdoc = markup;
   return frame;

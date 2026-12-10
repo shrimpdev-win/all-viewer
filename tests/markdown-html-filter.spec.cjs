@@ -134,7 +134,7 @@ test('HTML is painted in sandboxed cards, inspector and modal, and Escape closes
     }
     const wrap = page.locator('#' + mode + '-preview > .rich-preview-wrap');
     const content = wrap.frameLocator('.html-preview-frame');
-    await expect(wrap.locator('iframe')).toHaveAttribute('sandbox', '');
+    await expect(wrap.locator('iframe')).toHaveAttribute('sandbox', 'allow-same-origin');
     await expect(content.locator('h1')).toHaveText('HTML 카드 렌더');
     await expect(content.locator('body')).not.toContainText('HACKED');
     await wrap.getByRole('button', { name: '소스 보기' }).click();
