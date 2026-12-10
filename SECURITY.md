@@ -17,7 +17,7 @@ Include:
 
 Before sharing logs (`%APPDATA%\폴더 미리보기\logs\sidecar.log`) or screenshots, redact personal file names and paths. Please coordinate public disclosure with the maintainer until a fix is available.
 
-## Security model in v2.5.1
+## Security model in v2.6.0
 
 All Viewer opens untrusted files, so the design assumes any previewed file may be malicious.
 

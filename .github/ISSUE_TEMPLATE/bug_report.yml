@@ -7,7 +7,7 @@ body:
     attributes:
       label: 사용 환경 / Environment
       description: 올 뷰어, Windows, WebView2 버전을 적어주세요. / Include your All Viewer, Windows, and WebView2 versions.
-      placeholder: All Viewer 2.5.1, Windows 11 24H2, WebView2 131
+      placeholder: All Viewer 2.6.0, Windows 11 24H2, WebView2 131
     validations:
       required: true
   - type: input

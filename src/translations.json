@@ -3878,5 +3878,120 @@
     "Videos are processed without loading the whole file into memory. General files and 3D models support 64 MB, PDFs 128 MB (streamed), and PSD/PSB composites 256 MB. Embedded PSD/PSB thumbnails and CLIP previews are read separately even in large files. Hidden and linked folders are excluded. Press F5 after adding or changing files.",
     "视频无需整文件载入内存。普通文件和 3D 支持 64MB，PDF 支持 128MB（流式读取），PSD/PSB 合成图支持 256MB。大型文件的 PSD/PSB 内嵌缩略图和 CLIP 预览可单独读取。浏览时排除隐藏和链接文件夹。添加或更改文件后请按 F5 刷新。",
     "動画はファイル全体をメモリーに読み込まず処理します。一般ファイル・3D は 64MB、PDF は 128MB（ストリーミング）、PSD/PSB 合成画像は 256MB まで対応します。PSD/PSB サムネイルと CLIP プレビューは大きなファイルでも別途読み込みます。隠しフォルダーとリンク先フォルダーは対象外です。ファイルの追加や変更後は F5 で更新してください。"
+  ],
+  "휠·PageDown으로 읽기 · 쪽 끝에서 한 번 더 내리면 다음 쪽 · Ctrl+휠로 확대 · T 쪽·목차": [
+    "Wheel or PageDown to read · scroll once more at the end for the next page · Ctrl+wheel to zoom · T pages/contents",
+    "滚轮或 PageDown 阅读 · 到页尾再滚动一次翻到下一页 · Ctrl+滚轮缩放 · T 页面/目录",
+    "ホイールまたは PageDown で読む · ページ末尾でもう一度スクロールすると次のページ · Ctrl+ホイールで拡大 · T ページ/目次"
+  ],
+  "도구 자동 숨김으로 바꾸기 (P)": [
+    "Auto-hide the tools (P)",
+    "自动隐藏工具 (P)",
+    "ツールを自動で隠す (P)"
+  ],
+  "도구 항상 표시 (P)": [
+    "Always show the tools (P)",
+    "始终显示工具 (P)",
+    "ツールを常に表示 (P)"
+  ],
+  "도구 항상 표시": [
+    "Always show the tools",
+    "始终显示工具",
+    "ツールを常に表示"
+  ],
+  "제목 {0}개": [
+    "{0} headings",
+    "{0} 个标题",
+    "見出し {0} 件"
+  ],
+  "목차를 읽는 중…": [
+    "Reading the contents…",
+    "正在读取目录…",
+    "目次を読み込み中…"
+  ],
+  "{0} / {1}쪽": [
+    "Page {0} / {1}",
+    "第 {0} / {1} 页",
+    "{0} / {1} ページ"
+  ],
+  "{0}쪽으로 이동": [
+    "Go to page {0}",
+    "转到第 {0} 页",
+    "{0} ページへ移動"
+  ],
+  "◀ {0}쪽으로 돌아가기": [
+    "◀ Back to page {0}",
+    "◀ 返回第 {0} 页",
+    "◀ {0} ページに戻る"
+  ],
+  "◀ 이전 위치로 돌아가기": [
+    "◀ Back to where you were",
+    "◀ 返回之前的位置",
+    "◀ 前の位置に戻る"
+  ],
+  "실제 크기(100%) / 기본 배율 전환 (0)": [
+    "Switch between actual size (100%) and the default zoom (0)",
+    "在实际大小 (100%) 与默认缩放之间切换 (0)",
+    "実際のサイズ (100%) と既定の倍率を切り替え (0)"
+  ],
+  "문서 탐색": [
+    "Document navigation",
+    "文档导航",
+    "文書ナビゲーション"
+  ],
+  "쪽": [
+    "Pages",
+    "页面",
+    "ページ"
+  ],
+  "쪽·목차 패널 닫기": [
+    "Close the pages/contents panel",
+    "关闭页面/目录面板",
+    "ページ/目次パネルを閉じる"
+  ],
+  "쪽·목차 패널 닫기 (T)": [
+    "Close the pages/contents panel (T)",
+    "关闭页面/目录面板 (T)",
+    "ページ/目次パネルを閉じる (T)"
+  ],
+  "쪽·목차 패널": [
+    "Pages/contents panel",
+    "页面/目录面板",
+    "ページ/目次パネル"
+  ],
+  "쪽·목차 패널 (T)": [
+    "Pages/contents panel (T)",
+    "页面/目录面板 (T)",
+    "ページ/目次パネル (T)"
+  ],
+  "실제 크기 (0)": [
+    "Actual size (0)",
+    "实际大小 (0)",
+    "実際のサイズ (0)"
+  ],
+  "화면에 맞춤 (F)": [
+    "Fit to screen (F)",
+    "适合屏幕 (F)",
+    "画面に合わせる (F)"
+  ],
+  "실제 크기": [
+    "Actual size",
+    "实际大小",
+    "実際のサイズ"
+  ],
+  "크게 보기에서 확대 / 축소 / 실제 크기(100%) 전환 / 맞춤 / 90° 회전": [
+    "Large view: zoom in / out / toggle actual size (100%) / fit / rotate 90°",
+    "大图查看：放大 / 缩小 / 切换实际大小 (100%) / 适合 / 旋转 90°",
+    "拡大表示：拡大 / 縮小 / 実際のサイズ (100%) 切替 / 合わせる / 90° 回転"
+  ],
+  "PDF·긴 이미지 읽기 (쪽 끝에서 다음 쪽) · 크게 보기 확대": [
+    "Read PDFs and long images (next page at the end) · zoom in large view",
+    "阅读 PDF 和长图（页尾翻到下一页）· 大图查看中缩放",
+    "PDF・長い画像を読む（ページ末尾で次のページ）・拡大表示でズーム"
+  ],
+  "크게 보기의 쪽·목차 패널 / 도구 항상 표시": [
+    "Large view pages/contents panel / always show the tools",
+    "大图查看的页面/目录面板 / 始终显示工具",
+    "拡大表示のページ/目次パネル / ツールを常に表示"
   ]
 }

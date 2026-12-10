@@ -11,3 +11,5 @@ The README screenshots show All Viewer opening the following images from Wikimed
 | [Blue Tit on bird feeder](https://commons.wikimedia.org/wiki/File:Blue_Tit_(Cyanistes_caeruleus)_on_bird_feeder_01.jpg) | Jojovavasasa | CC0 |
 | [Red fox](https://commons.wikimedia.org/wiki/File:Red_fox_(48324404981).jpg) | PeCeT_full from Poland | CC0 |
 | [Katze trinkt aus einer Pfütze](https://commons.wikimedia.org/wiki/File:Katze_trinkt_aus_einer_Pf%C3%BCtze.gif) | User:Mattes | Public domain |
+
+`large-view.png` (2.6.0) shows a sample PDF generated for the screenshot; it contains no third-party images.

@@ -6,7 +6,7 @@
   <a href="https://shrimpdev.win/ko/programs/allviewer/"><img alt="shrimpdev.win에서 다운로드" src="https://img.shields.io/badge/Download-shrimpdev.win-0f6cbd"></a>
   <a href="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
-  <a href="https://shrimpdev.win/ko/programs/allviewer/"><img alt="Version v2.5.1" src="https://img.shields.io/badge/Version-v2.5.1-326d54"></a>
+  <a href="https://shrimpdev.win/ko/programs/allviewer/"><img alt="Version v2.6.0" src="https://img.shields.io/badge/Version-v2.6.0-326d54"></a>
   <img alt="Tauri 2 · Rust · Node.js" src="https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20Node.js-43556c">
   <img alt="Windows x64" src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4">
   <img alt="KO · EN · ZH · JA" src="https://img.shields.io/badge/Languages-KO%20%C2%B7%20EN%20%C2%B7%20ZH%20%C2%B7%20JA-654e88">
@@ -24,7 +24,7 @@
 
 | 문서 미리보기 | 크게 보기 |
 | :--- | :--- |
-| <img src="docs/screenshots/documents.png" width="420" alt="XLSX 셀 내용을 오른쪽 미리보기에 표시한 화면"> | <img src="docs/screenshots/large-view.png" width="420" alt="이미지를 크게 보기 모달로 연 화면"> |
+| <img src="docs/screenshots/documents.png" width="420" alt="XLSX 셀 내용을 오른쪽 미리보기에 표시한 화면"> | <img src="docs/screenshots/large-view.png" width="420" alt="PDF를 실제 크기로 크게 보기에서 열고 왼쪽에 쪽 미리보기 패널을 띄운 화면"> |
 
 ## 다운로드 및 설치
 
@@ -34,11 +34,11 @@
 - **English**: [Download All Viewer on shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/)
 - **日本語**: [shrimpdev.win でダウンロード](https://shrimpdev.win/ja/programs/allviewer/) · **简体中文**: [在 shrimpdev.win 下载](https://shrimpdev.win/zh/programs/allviewer/)
 
-## 실행 (2.5.1)
+## 실행 (2.6.0)
 
-**설치 버전:** 내려받은 `AllViewer-Setup-2.5.1-x64.exe`를 실행하세요. Windows x64용이며 사용자 계정에 설치합니다. WebView2가 없는 PC에서는 설치 프로그램이 Microsoft 런타임을 내려받으므로 인터넷 연결이 필요합니다. **오프라인 PC에 설치할 때는 WebView2 런타임(Evergreen 독립 실행형 설치 관리자)을 미리 준비**해야 합니다. Node.js는 파일 처리기와 함께 포함되어 별도 설치하지 않아도 됩니다. 기존 `%APPDATA%\폴더 미리보기\settings.json`의 마지막 기준 폴더·북마크·표시 이름·언어·테마를 그대로 사용합니다. Electron에서 저장한 화면 배치 값은 Tauri의 별도 WebView 저장소로 자동 이전되지 않으며, 기존 Electron 설치는 자동으로 삭제하지 않습니다.
+**설치 버전:** 내려받은 `AllViewer-Setup-2.6.0-x64.exe`를 실행하세요. Windows x64용이며 사용자 계정에 설치합니다. WebView2가 없는 PC에서는 설치 프로그램이 Microsoft 런타임을 내려받으므로 인터넷 연결이 필요합니다. **오프라인 PC에 설치할 때는 WebView2 런타임(Evergreen 독립 실행형 설치 관리자)을 미리 준비**해야 합니다. Node.js는 파일 처리기와 함께 포함되어 별도 설치하지 않아도 됩니다. 기존 `%APPDATA%\폴더 미리보기\settings.json`의 마지막 기준 폴더·북마크·표시 이름·언어·테마를 그대로 사용합니다. Electron에서 저장한 화면 배치 값은 Tauri의 별도 WebView 저장소로 자동 이전되지 않으며, 기존 Electron 설치는 자동으로 삭제하지 않습니다.
 
-**소스에서 직접 빌드한 경우:** `npm run build` 결과물인 `release/tauri/AllViewer-2.5.1-x64/AllViewer.exe`를 무설치로 실행할 수 있습니다. 다른 PC에는 **AllViewer-2.5.1-x64 폴더 전체**를 복사하고 WebView2 런타임을 준비하세요.
+**소스에서 직접 빌드한 경우:** `npm run build` 결과물인 `release/tauri/AllViewer-2.6.0-x64/AllViewer.exe`를 무설치로 실행할 수 있습니다. 다른 PC에는 **AllViewer-2.6.0-x64 폴더 전체**를 복사하고 WebView2 런타임을 준비하세요.
 
 **WebView2 요구 버전:** WebView2 런타임 **120 이상**이 필요합니다(설치 정보의 `minimumWebview2Version` 120.0.0.0). 2.5.0은 120~145+ 모두에서 동작하도록 PDF.js는 구형 브라우저용 `pdfjs-dist/legacy` 빌드를, 3D 미리보기 번들은 `chrome120` 대상으로 빌드합니다(Chromium 140 이상에만 있는 `Uint8Array.fromBase64` 등을 쓰지 않음). 설치된 런타임이 120보다 오래되면 설치 프로그램이 WebView2 업데이트를 시도합니다(오프라인 PC는 최신 독립 실행형 런타임을 먼저 설치하세요).
 
@@ -83,12 +83,16 @@
 
 ### 크게 보기(모달)
 
-미리보기 이미지를 클릭하거나 파일 더블클릭 / `Space`로 큰 모달을 엽니다.
+미리보기 이미지를 클릭하거나 파일 더블클릭 / `Space`로 큰 모달을 엽니다. 콘텐츠가 창 전체를 쓰고, 파일 정보는 왼쪽 위 한 줄, 도구는 반투명 막대로 떠 있다가 마우스를 멈추면 사라집니다(2.6.0). 핀 버튼이나 `P`로 도구를 항상 표시할 수 있습니다.
+
+**배율 기준은 실제 크기(100%)입니다.** PDF·문서는 100%(A4 폭 794px)로, 화면보다 큰 이미지는 화면에 맞게 줄여서(실제 % 표시), 작은 이미지는 키우지 않고, 세로로 긴 이미지는 화면 폭에 맞춰 엽니다.
 
 | 조작 | 동작 |
 | --- | --- |
-| 이미지 클릭 / `0` / **맞춤·100%** 버튼 | 화면 맞춤 ↔ 100% 전환. 100%에서는 원본 해상도 이미지를 불러옵니다(압축 파일 안의 현재 항목 포함) |
-| 마우스 휠, 터치패드 핀치(`Ctrl`+휠) | 커서 위치를 기준으로 확대·축소 |
+| `0` / **100%** 버튼, `F` / **맞춤** 버튼, 이미지 클릭 | 실제 크기(100%) ↔ 기본 배율 / 화면 맞춤. 100%에서는 원본 해상도 이미지를 불러옵니다(압축 파일 안의 현재 항목 포함) |
+| 마우스 휠, 터치패드 핀치(`Ctrl`+휠) | 커서 위치를 기준으로 확대·축소. PDF와 긴 이미지에서는 휠이 스크롤이며, 쪽 끝에서 계속 내리면 다음 쪽으로 넘어갑니다 |
+| `PageDown` / `PageUp` / `Space`, `Home` / `End` | PDF·긴 이미지 한 화면씩 읽기, PDF 처음 / 마지막 쪽 |
+| `T` / 목록 버튼 | 쪽·목차 패널: PDF 쪽 미리보기와 목차, 마크다운 제목 목록. 멀리 이동하면 "돌아가기" 버튼 표시 |
 | 드래그 | 확대한 이미지 이동(패닝). 이미지가 화면 밖으로 완전히 벗어나지 않도록 이동 범위를 제한 |
 | `+` / `-` | 확대 / 축소 |
 | `R` / **↻** 버튼 | 90° 회전 |

@@ -186,3 +186,105 @@
   .modal-preview { padding: 10px 68px; }
   .preview-footer { min-height: 44px; padding-block: 6px; }
 }
+
+/* ---------- Large view 2.6: full-window content, translucent auto-hiding chrome ----------
+   The stage fills the whole dialog; the info line (top) and the tool bar (bottom) float over
+   it and fade out after the pointer rests. #preview-dialog.lv-idle hides them, .lv-pinned
+   keeps them (and reserves room so they never cover content). large-view.js owns the classes. */
+#preview-dialog { inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+#preview-dialog[open] { display: block; }
+#preview-dialog .modal-stage { position: absolute; inset: 0; }
+#preview-dialog.lv-rail-open .modal-stage { left: var(--lv-rail-width, 212px); }
+.modal-preview { padding: 12px; }
+#preview-dialog.lv-pinned .modal-preview { padding: 62px 12px 66px; }
+.lv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lv-chrome { position: absolute; z-index: 3; transition: opacity .18s ease, transform .18s ease; }
+#preview-dialog.lv-idle:not(.lv-pinned) .lv-chrome,
+#preview-dialog.lv-idle:not(.lv-pinned) .preview-arrow { opacity: 0; }
+#preview-dialog.lv-idle:not(.lv-pinned) .preview-topbar { transform: translateY(-6px); }
+#preview-dialog.lv-idle:not(.lv-pinned) .preview-footer { transform: translate(-50%, 6px); }
+.preview-topbar.lv-chrome { top: 10px; left: 10px; right: 10px; flex: none; height: auto; padding: 0; border: 0; background: none; pointer-events: none; }
+#preview-dialog.lv-rail-open .preview-topbar.lv-chrome { left: calc(var(--lv-rail-width, 212px) + 10px); }
+.preview-topbar.lv-chrome > * { pointer-events: auto; }
+.lv-info { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: min(100%, 980px); height: 40px; padding: 0 14px 0 6px; border: 1px solid #ffffff1f; border-radius: 999px; background: #12151ed1; box-shadow: 0 8px 28px #0007; backdrop-filter: blur(14px); font-size: 13px; white-space: nowrap; }
+.lv-info .modal-type { min-width: 0; height: 28px; padding: 0 9px; border-radius: 999px; font-size: 10.5px; }
+.lv-info #modal-title { min-width: 60px; overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; }
+.lv-info #modal-meta, .lv-info #modal-source { flex: none; margin: 0; color: var(--modal-muted); font-size: 12px; }
+.lv-info #modal-source { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lv-info :is(#modal-meta, #modal-source):not(:empty)::before { content: '·'; margin-right: 8px; color: #ffffff40; }
+.lv-info #modal-meta:empty, .lv-info #modal-source:empty { display: none; }
+.lv-info .preview-counter { flex: none; padding: 0 0 0 10px; border-left: 1px solid #ffffff1f; color: #d7d9ea; font-weight: 600; }
+.preview-top-actions.preview-top-actions { gap: 6px; }
+#preview-dialog .preview-top-actions .icon-button { width: 38px; height: 38px; border-color: #ffffff1f; border-radius: 999px; background: #12151ed1; box-shadow: 0 8px 28px #0007; backdrop-filter: blur(14px); }
+#preview-dialog .preview-top-actions .icon-button[aria-pressed="true"] { border-color: #b5a2ff88; background: #4d3fb0e6; color: #fff; }
+#preview-dialog .preview-top-actions .icon-button svg { width: 18px; height: 18px; }
+.preview-footer.lv-chrome { left: 50%; bottom: 12px; transform: translateX(-50%); justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); min-height: 0; padding: 5px; border: 1px solid #ffffff1f; border-radius: 999px; background: #12151ed9; box-shadow: 0 10px 32px #0008; backdrop-filter: blur(14px); }
+#preview-dialog.lv-rail-open .preview-footer.lv-chrome { left: calc(50% + var(--lv-rail-width, 212px) / 2); max-width: calc(100vw - var(--lv-rail-width, 212px) - 24px); }
+.preview-footer.lv-chrome:not(:has(.modal-zoom-controls:not([hidden]), .pdf-page-controls:not([hidden]), .archive-page-controls:not([hidden]), .sheet-toggle:not([hidden]))) { display: none; }
+.preview-footer .modal-zoom-controls { border: 0; background: transparent; box-shadow: none; }
+.zoom-mode-btn { height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #c9cee0; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.zoom-mode-btn:hover { background: #ffffff1a; color: #fff; }
+.zoom-mode-btn[aria-pressed="true"] { background: #6658df; color: #fff; }
+.zoom-mode-btn[data-zoom="actual"] { margin-left: 4px; }
+.preview-arrow { top: calc(50% - 26px); background: #12151ec4; backdrop-filter: blur(10px); transition: opacity .18s ease, background-color .15s, border-color .15s; }
+.preview-arrow:disabled { opacity: 0; pointer-events: none; }
+#preview-dialog.lv-rail-open .preview-arrow.previous { left: 14px; }
+/* HTML previews live in an iframe, which swallows pointer events: thin edge strips above it
+   still tell the dialog that the pointer reached an edge, so the chrome can come back. */
+.lv-hot { position: absolute; z-index: 2; display: none; }
+.lv-hot.top { top: 0; left: 0; right: 0; height: 14px; }
+.lv-hot.bottom { bottom: 0; left: 0; right: 0; height: 14px; }
+.lv-hot.left { top: 0; bottom: 0; left: 0; width: 14px; }
+.lv-hot.right { top: 0; bottom: 0; right: 0; width: 14px; }
+#preview-dialog:has(#modal-preview[data-preview-kind="html"]) .lv-hot { display: block; }
+#preview-dialog:has(#modal-preview[data-preview-kind="html"]) .modal-preview { padding: 14px; }
+/* Long-document rail: page thumbnails and outline. */
+.lv-rail { position: absolute; z-index: 4; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: var(--lv-rail-width, 212px); border-right: 1px solid #ffffff14; background: #161a25f2; color: var(--modal-text); }
+.lv-rail[hidden] { display: none; }
+.lv-rail-head { display: flex; align-items: center; gap: 6px; padding: 10px 8px 8px 10px; }
+.lv-rail-tabs { display: flex; flex: 1; gap: 2px; padding: 3px; border-radius: 999px; background: #ffffff0d; }
+.lv-rail-tabs button { flex: 1; height: 28px; border: 0; border-radius: 999px; background: transparent; color: #b9c0d4; font-size: 12px; font-weight: 600; }
+.lv-rail-tabs button[aria-selected="true"] { background: #6658df; color: #fff; }
+.lv-rail-tabs button[hidden] { display: none; }
+#preview-dialog .lv-rail-close { width: 30px; height: 30px; border-radius: 999px; }
+.lv-rail-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 10px 12px; outline: none; }
+.lv-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin: 0 0 10px; padding: 6px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #aeb5c9; font-size: 11px; font-variant-numeric: tabular-nums; }
+.lv-thumb:hover { background: #ffffff0d; }
+.lv-thumb[aria-current="page"] { border-color: #b5a2ff; background: #6658df33; color: #fff; }
+.lv-thumb-box { display: grid; place-items: center; width: 100%; aspect-ratio: var(--lv-thumb-ratio, 210 / 297); overflow: hidden; border-radius: 3px; background: #ffffff14; }
+.lv-thumb-box > img { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.lv-outline-item { display: block; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: #d7dbea; font-size: 12.5px; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+.lv-outline-item:hover { background: #ffffff12; }
+.lv-outline-item[aria-current="true"] { background: #6658df40; color: #fff; }
+.lv-outline-item .lv-outline-page { float: right; margin-left: 8px; color: #8f97ad; font-variant-numeric: tabular-nums; }
+.lv-rail-status { margin: 0; padding: 8px 12px; border-top: 1px solid #ffffff12; color: var(--modal-muted); font-size: 11px; }
+.lv-rail-status:empty { display: none; }
+.lv-return { position: absolute; z-index: 5; left: 50%; bottom: 66px; transform: translateX(-50%); height: 34px; padding: 0 16px; border: 1px solid #b5a2ff66; border-radius: 999px; background: #2b2550ee; color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 24px #0008; }
+#preview-dialog.lv-rail-open .lv-return { left: calc(50% + var(--lv-rail-width, 212px) / 2); }
+.lv-return[hidden] { display: none; }
+@media (max-width: 900px) {
+  :root { --lv-rail-width: 176px; }
+  .lv-info #modal-source { display: none; }
+  .preview-arrow.previous { left: 8px; }
+  .preview-arrow.next { right: 8px; }
+}
+@media (max-width: 640px) {
+  .lv-info #modal-meta { display: none; }
+  .zoom-mode-btn[data-zoom="actual"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lv-chrome, .preview-arrow { transition: none; } }
+/* Markdown / HTML view switch (rendered | source) floats like the tool bar instead of taking a row. */
+#preview-dialog .modal-preview .rich-preview-wrap { gap: 0; }
+#preview-dialog .modal-preview .rich-preview-wrap.is-html { max-width: none; }
+#preview-dialog .modal-preview .rich-preview-bar { position: absolute; z-index: 3; left: 50%; bottom: 12px; flex: none; height: 42px; transform: translateX(-50%); padding: 0 5px 0 10px; border: 1px solid #ffffff1f; border-radius: 999px; background: #12151ed9; box-shadow: 0 10px 32px #0008; backdrop-filter: blur(14px); transition: opacity .18s ease, transform .18s ease; }
+#preview-dialog.lv-rail-open .modal-preview .rich-preview-bar { left: calc(50% + var(--lv-rail-width, 212px) / 2); }
+#preview-dialog .modal-preview .rich-preview-bar-meta > .type-badge,
+#preview-dialog .modal-preview .is-markdown .rich-preview-bar-meta { display: none; }
+#preview-dialog.lv-idle:not(.lv-pinned) .modal-preview .rich-preview-bar { opacity: 0; transform: translate(-50%, 6px); }
+#preview-dialog:has(.preview-footer :is(.archive-page-controls, .pdf-page-controls, .sheet-toggle):not([hidden])) .modal-preview .rich-preview-bar { bottom: 64px; }
+/* Pinned tools reserve their rows, also over HTML frames. */
+#preview-dialog.lv-pinned:has(#modal-preview) .modal-preview { padding: 62px 14px 66px; }
+/* Hidden tools stay hit-testable: pointing at one (even across an HTML frame) reveals it
+   instead of falling through to the content beneath. */
+/* Sheets carry their own tab row at the top; keep it clear of the floating title pill. */
+#modal-preview[data-preview-kind="sheet"] { padding-top: 58px; }

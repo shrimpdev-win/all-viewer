@@ -95,9 +95,12 @@ test.describe('desktop previews', () => {
     await card(names[0]).click(); await page.locator('#detail-preview img').click();
     await expect(page.locator('#modal-counter')).toHaveText('1 / 5');
     await expect(page.locator('#modal-previous')).toBeDisabled();
-    await page.locator('#modal-preview img').click();
+    // Small images open at their real size (100%) instead of being enlarged; a click fits them.
     const scale = page.locator('#modal-zoom-controls [data-zoom=reset]');
     await expect(scale).toHaveText('100%');
+    await page.locator('#modal-preview img').click();
+    await expect(page.locator('#modal-zoom-controls [data-zoom=fit]')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('0'); await expect(scale).toHaveText('100%');
     await expect(page.locator('#modal-title')).toHaveText(names[0]);
     await page.locator('#modal-preview img').hover(); await page.mouse.wheel(0, -120);
     await expect(scale).toHaveText('125%');
@@ -162,7 +165,7 @@ test.describe('desktop previews', () => {
     const toolbarFits = await page.locator('.toolbar').evaluate(el => [...el.children].every(child => child.getBoundingClientRect().right <= el.getBoundingClientRect().right));
     expect(toolbarFits).toBe(true);
     await page.locator('#expand-preview').click();
-    await expect(page.locator('#close-preview')).toBeInViewport(); await expect(page.locator('#modal-hint')).toBeInViewport();
+    await expect(page.locator('#close-preview')).toBeInViewport(); await expect(page.locator('#modal-zoom-controls')).toBeInViewport();
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1440, height: 930 });
     await page.locator('#inspector-resizer').dblclick();
@@ -358,9 +361,10 @@ test('source renderer supports safe opening, archive pages, cursor zoom and them
     expect((y - after.y) / after.height).toBeCloseTo((y - bounds.y) / bounds.height, 3);
     await page.keyboard.press('r');
     await expect(image).toHaveCSS('transform', /matrix\(0, 1, -1, 0,/);
-    await page.keyboard.press('0'); await expect(zoom).toHaveText('맞춤');
+    const fit = page.locator('#modal-zoom-controls [data-zoom=fit]');
+    await page.keyboard.press('f'); await expect(fit).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#modal-stage').dispatchEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true });
-    await expect(zoom).not.toHaveText('맞춤');
+    await expect(fit).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('Escape');
     await card('notes.txt').click(); await card('book.cbz').click();
     await expect(page.locator('#preview-source')).toHaveText('page-2');

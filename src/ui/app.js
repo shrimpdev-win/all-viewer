@@ -1,4 +1,5 @@
 import { createModalZoom } from './modal-zoom.js';
+import { createLargeView } from './large-view.js';
 import { createVirtualGrid } from './virtual-grid.js';
 import { saveTheme } from './settings.js';
 import { t, locale } from './i18n.js';
@@ -26,6 +27,8 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
   moon: '<path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>',
+  pin: '<path d="M12 16v6"/><path d="M8.5 3h7l-1 6.5 3.5 3V16H6v-3.5l3.5-3Z"/>',
   star: '<path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L2.9 9.6l6.3-.9Z"/>',
 };
 function icon(name) {
@@ -715,6 +718,56 @@ async function getPreview(item, { interactive = false, fullResolution = false, p
   return result;
 }
 let selectedPdf = null;
+async function loadPdfJs() {
+  pdfModule ||= import('../../engines/pdfjs/build/pdf.mjs');
+  const pdf = await pdfModule;
+  pdf.GlobalWorkerOptions.workerSrc = new URL('../../engines/pdfjs/build/pdf.worker.mjs', import.meta.url).href;
+  return pdf;
+}
+function openPdfTask(pdf, raw) {
+  const base = new URL('../../engines/pdfjs/', import.meta.url).href;
+  return pdf.getDocument({ data: new Uint8Array(raw.bytes), isEvalSupported: false, useSystemFonts: true, cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', wasmUrl: base + 'wasm/', stopAtErrors: true });
+}
+// The open document of the selected PDF (shared with page rendering) for thumbnails and outline.
+async function selectedPdfDocument(session = selectedPdf) {
+  if (!session || session.closed) throw new Error(t('미리보기 없음'));
+  if (!session.task) {
+    const raw = await selectedPdfBytes(session), pdf = await loadPdfJs();
+    if (session.closed) throw new Error(t('미리보기 없음'));
+    session.task ||= openPdfTask(pdf, raw);
+  }
+  return session.task.promise;
+}
+async function pdfThumbnail(pageNumber, width = 168) {
+  const doc = await selectedPdfDocument();
+  const page = await doc.getPage(pageNumber), canvas = document.createElement('canvas');
+  try {
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(2, width * Math.min(2, devicePixelRatio || 1) / base.width) });
+    canvas.width = Math.max(1, Math.ceil(viewport.width)); canvas.height = Math.max(1, Math.ceil(viewport.height));
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport, background: '#ffffff' }).promise;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .82));
+    if (!blob) throw new Error(t('미리보기 없음'));
+    return { url: URL.createObjectURL(blob), ratio: base.width / base.height };
+  } finally { page.cleanup?.(); canvas.width = canvas.height = 0; }
+}
+async function pdfOutline() {
+  const doc = await selectedPdfDocument(), outline = await doc.getOutline(), items = [];
+  async function walk(nodes, level) {
+    for (const node of nodes || []) {
+      if (items.length >= 500) return;
+      let page = null;
+      try {
+        const dest = typeof node.dest === 'string' ? await doc.getDestination(node.dest) : node.dest;
+        if (Array.isArray(dest) && dest[0] !== undefined && dest[0] !== null) page = (typeof dest[0] === 'object' ? await doc.getPageIndex(dest[0]) : Number(dest[0])) + 1;
+      } catch {}
+      items.push({ title: String(node.title || '').trim(), level, page: Number.isInteger(page) && page > 0 ? page : null });
+      if (level < 3) await walk(node.items, level + 1);
+    }
+  }
+  await walk(outline, 0);
+  return items;
+}
 function dropPdf() {
   const session = selectedPdf; selectedPdf = null;
   if (session) { session.closed = true; session.task?.destroy().catch(() => {}); }
@@ -726,12 +779,9 @@ async function renderPdf(result, pageNumber = 1, session = null, maxDim = 1400) 
   const owner = session || {};
   try {
     const work = async () => {
-      pdfModule ||= import('../../engines/pdfjs/build/pdf.mjs');
-      const pdf = await pdfModule;
+      const pdf = await loadPdfJs();
       if (owner.closed) throw new Error(t('시간 초과'));
-      const base = new URL('../../engines/pdfjs/', import.meta.url).href;
-      pdf.GlobalWorkerOptions.workerSrc = new URL('../../engines/pdfjs/build/pdf.worker.mjs', import.meta.url).href;
-      owner.task ||= pdf.getDocument({ data: new Uint8Array(result.bytes), isEvalSupported: false, useSystemFonts: true, cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', wasmUrl: base + 'wasm/', stopAtErrors: true });
+      owner.task ||= openPdfTask(pdf, result);
       const doc = await owner.task.promise;
       page = await doc.getPage(pageNumber);
       const original = page.getViewport({ scale: 1 });
@@ -745,6 +795,7 @@ async function renderPdf(result, pageNumber = 1, session = null, maxDim = 1400) 
         : pdfLabel;
       return { kind: 'image', dataUrl: canvas.toDataURL('image/png'), source, width: canvas.width, height: canvas.height,
         originalWidth: Math.max(canvas.width, Math.round(original.width * 2)), originalHeight: Math.max(canvas.height, Math.round(original.height * 2)),
+        pageWidthPx: Math.round(original.width * 96 / 72), pageHeightPx: Math.round(original.height * 96 / 72),
         fullResolution: maxDim >= 2800, isPdf: true, pageNumber, pageCount: doc.numPages, ...archive, note: result.note };
     };
     return await Promise.race([work(), new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error(t("시간 초과"))), 20000); })]);
@@ -825,6 +876,8 @@ function renderPreview(container, result, mode, item) {
       hint.textContent = t("휠로 스크롤 · 소스 보기에서 선택·복사 · 양쪽 화살표로 파일 이동");
     } else if (documentPreview) {
       hint.textContent = t('내용 선택·복사 · 휠로 내용 스크롤 · 우클릭으로 관리 메뉴 열기');
+    } else if (result.isPdf) {
+      hint.textContent = t('휠·PageDown으로 읽기 · 쪽 끝에서 한 번 더 내리면 다음 쪽 · Ctrl+휠로 확대 · T 쪽·목차');
     } else {
       hint.textContent = t('클릭으로 맞춤 / 100% 전환 · 휠로 확대 · Shift+휠로 파일 이동');
     }
@@ -994,11 +1047,11 @@ async function selectedPdfBytes(session) {
     return raw;
   } finally { session.read = null; }
 }
-async function changePdfPage(delta) {
+async function changePdfPage(delta, edge = 'top') {
   const session = selectedPdf;
   if (!session || session.busy) return;
   const page = state.preview.pageNumber + delta;
-  if (page < 1 || page > state.preview.pageCount) return;
+  if (!delta || page < 1 || page > state.preview.pageCount) return;
   session.busy = true; updateFormatControls();
   try {
     const raw = await selectedPdfBytes(session);
@@ -1008,7 +1061,7 @@ async function changePdfPage(delta) {
     if (result.kind === 'unavailable') {
       selectedPdf = { raw: session.raw }; reportError(result.reason); return;
     }
-    state.preview = result; renderDetail(); resetZoom();
+    state.preview = result; renderDetail(); resetZoom({ keepScale: true, edge });
     if ($('#preview-dialog').open) renderExpanded();
   } catch (error) { if (session === selectedPdf) reportError(error); }
   finally { session.busy = false; updateFormatControls(); }
@@ -1081,15 +1134,27 @@ const modalZoom = createModalZoom({ getResult: () => state.preview, reportError,
     return renderPdf(raw, result.pageNumber, session, 3200);
   }
   return getPreview(state.selected, { fullResolution: true, archiveEntryIndex: result.archiveEntryIndex });
+}, onEdge: direction => {
+  const result = state.preview;
+  if (!result?.isPdf || !selectedPdf || selectedPdf.busy) return false;
+  const page = result.pageNumber + direction;
+  if (page < 1 || page > result.pageCount) return false;
+  changePdfPage(direction, direction > 0 ? 'top' : 'bottom'); return true;
 } });
 const { resetZoom, applyZoom } = modalZoom;
+const largeView = createLargeView({ pdf: {
+  info: () => state.preview?.isPdf ? { pageNumber: state.preview.pageNumber, pageCount: state.preview.pageCount } : null,
+  thumbnail: page => pdfThumbnail(page), outline: () => pdfOutline(),
+  go: page => { if (state.preview?.isPdf && page !== state.preview.pageNumber) changePdfPage(page - state.preview.pageNumber); },
+} });
+let expandedKey = null;
 function renderExpanded() {
   const item = state.selected, result = state.preview;
   if (!item) return;
   $('#modal-title').textContent = item.name; $('#modal-title').title = item.name;
   $('#modal-type').className = 'modal-type ' + badgeClass(item);
   $('#modal-type').textContent = badgeLabel(item);
-  $('#modal-meta').textContent = [sizeText(item.size), result?.width && result?.height ? `${(result.originalWidth || result.width).toLocaleString(locale)} × ${(result.originalHeight || result.height).toLocaleString(locale)}` : '', result?.animated ? t("애니메이션") : ''].filter(Boolean).join(' · ');
+  $('#modal-meta').textContent = [sizeText(item.size), result?.width && result?.height && !result.isPdf ? `${(result.originalWidth || result.width).toLocaleString(locale)} × ${(result.originalHeight || result.height).toLocaleString(locale)}` : '', result?.animated ? t("애니메이션") : ''].filter(Boolean).join(' · ');
   $('#modal-zoom-controls').hidden = result?.kind !== 'image';
   const surface = $('#modal-preview');
   surface.style.overflow = result?.kind === 'image' ? 'hidden' : '';
@@ -1097,9 +1162,11 @@ function renderExpanded() {
   if (result) { renderPreview($('#modal-preview'), modalZoom.original || result, 'modal', item); applyZoom(); }
   else { disposeCreatorPreview($('#modal-preview')); $('#modal-preview').replaceChildren(el('span', 'loading-thumb')); $('#modal-preview').dataset.previewKind = 'loading'; }
   $('#modal-preview').scrollTop = 0;
-  $('#modal-source').textContent = result ? [result.source || t("미리보기 정보 없음"), result.note].filter(Boolean).join(' · ') : t("미리보기를 불러오는 중…");
+  $('#modal-source').textContent = result ? [result.source, result.note].filter(Boolean).join(' · ') : t("미리보기를 불러오는 중…");
   $('#modal-source').title = $('#modal-source').textContent;
   updatePreviewNavigation();
+  const key = item.path + '|' + (result?.archiveEntryIndex ?? '');
+  largeView.update(result, { key, fileChanged: key !== expandedKey }); expandedKey = key;
 }
 async function expandItem(item, explainUnavailable = false) {
   if (!item || item.isDirectory) return;
@@ -1118,14 +1185,14 @@ function showExpanded() {
   if (!state.selected || !state.preview || state.preview.kind === 'unavailable') return;
   $('#detail-preview audio, #detail-preview video')?.pause();
   setCreatorPreviewPaused($('#detail-preview'), true); resetZoom();
-  if (!$('#preview-dialog').open) $('#preview-dialog').showModal();
+  if (!$('#preview-dialog').open) { $('#preview-dialog').showModal(); expandedKey = null; largeView.opened(); }
   renderExpanded();
 }
 $('#expand-preview').addEventListener('click', showExpanded);
 $('#close-preview').addEventListener('click', () => $('#preview-dialog').close());
 $('#preview-dialog').addEventListener('close', () => {
   if ($('#preview-dialog').open) return;
-  resetZoom(); disposeCreatorPreview($('#modal-preview'));
+  resetZoom(); disposeCreatorPreview($('#modal-preview')); largeView.closed(); expandedKey = null;
   $('#modal-preview').replaceChildren();
   if (['sheet', 'markdown', 'html'].includes(state.preview?.kind)) renderDetail();
   setCreatorPreviewPaused($('#detail-preview'), panelCollapsed);
@@ -1353,9 +1420,24 @@ layoutInspector();
 document.addEventListener('keydown', event => {
   if ($('#exec-confirm-dialog')?.open || $('#help-dialog').open || typeFilter.isOpen() || $('#bookmark-editor').open || $('#bookmark-manager').open || $('#image-export-dialog').open || $('#settings-dialog')?.open) return;
   if ($('#preview-dialog').open) {
-    const zoomKey = { '+': 'in', '=': 'in', '-': 'out', '0': 'reset', r: 'rotate', R: 'rotate' }[event.key];
-    if (zoomKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.target.closest('input, select, textarea, [contenteditable=true]') && !$('#modal-zoom-controls').hidden) {
+    const typing = event.target.closest('input, select, textarea, [contenteditable=true]');
+    const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
+    const zoomKey = { '+': 'in', '=': 'in', '-': 'out', '0': 'reset', r: 'rotate', R: 'rotate', f: 'fit', F: 'fit' }[event.key];
+    if (zoomKey && plain && !typing && !$('#modal-zoom-controls').hidden) {
       event.preventDefault(); modalZoom.changeZoom(zoomKey); return;
+    }
+    if (plain && !typing && ['t', 'T'].includes(event.key)) { event.preventDefault(); largeView.toggleRail(); return; }
+    if (plain && !typing && ['p', 'P'].includes(event.key)) { event.preventDefault(); largeView.togglePin(); return; }
+    // Reading views (PDF pages, tall images): PageDown/Space read down and turn the page at the end.
+    const readKey = { PageDown: 1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key];
+    const view = !typing && !event.altKey && !event.ctrlKey && !event.metaKey && state.preview?.kind === 'image' ? modalZoom.view() : null;
+    if (readKey && view?.reading && !event.target.closest('button, a, audio, video')) {
+      event.preventDefault();
+      if (!modalZoom.scrollBy(readKey * view.roomY * .9) && state.preview?.isPdf) changePdfPage(readKey, readKey > 0 ? 'top' : 'bottom');
+      return;
+    }
+    if (plain && !typing && state.preview?.isPdf && ['Home', 'End'].includes(event.key) && !event.target.closest('button, a')) {
+      event.preventDefault(); largeView.reveal(); changePdfPage((event.key === 'Home' ? 1 : state.preview.pageCount) - state.preview.pageNumber); return;
     }
     if (!event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft', 'ArrowRight'].includes(event.key) && !event.target.closest('input, select, textarea, [contenteditable=true]')) { event.preventDefault(); navigatePreview(event.key === 'ArrowLeft' ? -1 : 1); }
     return;

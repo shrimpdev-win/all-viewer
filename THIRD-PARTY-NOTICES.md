@@ -1,4 +1,4 @@
-All Viewer 2.5.1 uses Tauri 2 (MIT OR Apache-2.0) and the system Microsoft WebView2
+All Viewer 2.6.0 uses Tauri 2 (MIT OR Apache-2.0) and the system Microsoft WebView2
 runtime (version 120 or later). It does not bundle Electron or a Chromium
 distribution. Rust dependency versions, declared licenses and license texts are
 included in service/licenses/rust.

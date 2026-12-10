@@ -2,6 +2,13 @@
 
 All notable changes to **All Viewer** are documented in this file. Installers for each version are published on [shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/).
 
+## 2.6.0 - 2026-12-10
+
+- **Redesigned large view:** content fills the window. File info sits in a single pill and the tools float as translucent pills that fade while the pointer rests; the pin button (`P`) keeps them visible. Over HTML pages, pointing at a window edge brings the tools back.
+- **Real-size scale:** documents and PDFs open at 100 % (A4 = 794 px wide), images larger than the window shrink to fit and show their real percentage, small images are never upscaled, and tall images fit to width. New **100 %** / **Fit** buttons and `0` / `F` keys.
+- **Long documents:** a pages/contents rail (`T`) with lazy PDF page thumbnails, the PDF outline, and Markdown headings; wheel and `PageDown` continue onto the next PDF page at a page's end, and a "back to page N" chip appears after a jump.
+- Spreadsheet sheet tabs stay clear of the floating title; the help dialog lists the new shortcuts.
+
 ## 2.5.1 - 2026-12-10
 
 - **Installer upgrade fix:** upgrading from 2.0.0–2.2.0 and choosing **Uninstall before installing** no longer fails with "unable to uninstall". Those versions recorded their install folder under the former publisher name (`folderpreview`); setup now migrates that record before the reinstall page.

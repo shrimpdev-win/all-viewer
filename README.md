@@ -6,7 +6,7 @@
   <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Download on shrimpdev.win" src="https://img.shields.io/badge/Download-shrimpdev.win-0f6cbd"></a>
   <a href="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
-  <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Version v2.5.1" src="https://img.shields.io/badge/Version-v2.5.1-326d54"></a>
+  <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Version v2.6.0" src="https://img.shields.io/badge/Version-v2.6.0-326d54"></a>
   <img alt="Tauri 2 · Rust · Node.js" src="https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20Node.js-43556c">
   <img alt="Windows x64" src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4">
   <img alt="EN · KO · ZH · JA" src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20KO%20%C2%B7%20ZH%20%C2%B7%20JA-654e88">
@@ -26,7 +26,7 @@ Pick a root folder, move through its subfolders, and see every supported file as
 
 | Document preview | Large view |
 | :--- | :--- |
-| <img src="docs/screenshots/documents.png" width="420" alt="XLSX cell contents shown in the preview inspector"> | <img src="docs/screenshots/large-view.png" width="420" alt="An image opened in the large view modal"> |
+| <img src="docs/screenshots/documents.png" width="420" alt="XLSX cell contents shown in the preview inspector"> | <img src="docs/screenshots/large-view.png" width="420" alt="A PDF opened at real size in the large view, with the page thumbnail rail and floating tools"> |
 
 ## Key features
 
@@ -35,7 +35,7 @@ Pick a root folder, move through its subfolders, and see every supported file as
 | Folder browsing | Folder tree, folder cards, path input, drag-and-drop, command-line `AllViewer.exe "D:\Work"` or `--root=`. Navigation stays inside the chosen root. Big trees render the first 200 children with **Show more**. |
 | Bookmarks | Bookmark bar with nested subfolder menus, rename, reorder (drag or menu), relink, and a bookmark manager. `Ctrl+D` toggles the current folder. |
 | Large folders | Virtual scrolling, up to **50,000** entries per folder, fast **360 px WebP** grid thumbnails, live folder watching, and a **Show all files in subfolders** mode (bounded at 5,000 files · depth 32 · 2,000 folders). |
-| Inspector & large view | Resizable/collapsible inspector, `Shift`+wheel to step through files, all PDF pages, XLSX thumbnail ↔ cells, archive paging. Large view supports fit ↔ 100 % (original resolution), cursor-anchored zoom, panning, rotation, and PDF re-rendering at up to 3200 px when zoomed. |
+| Inspector & large view | Resizable/collapsible inspector, `Shift`+wheel to step through files, all PDF pages, XLSX thumbnail ↔ cells, archive paging. The large view fills the window with a one-line info pill and translucent tools that fade while the pointer rests (pin with `P`). Documents and PDFs open at real size (100 %), large images shrink to fit, small ones are never upscaled; a pages/contents rail (`T`) shows PDF thumbnails, the PDF outline and Markdown headings, and reading past a page's end continues onto the next. Cursor-anchored zoom, panning, rotation, and PDF re-rendering at up to 3200 px when zoomed. |
 | Convert to PNG / JPG | Right-click any previewable file to save a PNG (transparent) or JPG (white, quality 95) to a location you choose — never over the original — using an atomic `fsync` + rename write. |
 | Safety | Double-clicking an unsupported file never launches another program. Opening any of 52 executable extensions (`.exe`, `.ps1`, `.lnk`, `.iso`, …) requires explicit confirmation, enforced by both the UI and the file service. |
 | Themes & languages | Light / dark / follow Windows, WCAG AA contrast in both themes. UI in **English, Korean, Simplified Chinese, and Japanese**. |
@@ -65,7 +65,8 @@ Files that cannot be decoded directly fall back to the Windows thumbnail provide
 | `Ctrl+L` / `Ctrl+F` | Focus the path input / name search |
 | `F5` | Refresh |
 | `Space` / `Esc` | Open / close the large view |
-| `←` `→` · `+` `-` `0` · `R` | In the large view: previous/next · zoom/fit · rotate |
+| `←` `→` · `+` `-` `0` `F` · `R` | In the large view: previous/next · zoom / actual size (100 %) / fit · rotate |
+| `PageDown` `PageUp` · `T` · `P` | In the large view: read PDFs and long images page by page · pages/contents rail · always show tools |
 
 ## Download and install
 
@@ -75,7 +76,7 @@ Download the official Windows x64 installer from the All Viewer website:
 - **한국어**: [**개발새우(shrimpdev.win)에서 내려받기**](https://shrimpdev.win/ko/programs/allviewer/)
 - **日本語**: [shrimpdev.win でダウンロード](https://shrimpdev.win/ja/programs/allviewer/) · **简体中文**: [在 shrimpdev.win 下载](https://shrimpdev.win/zh/programs/allviewer/)
 
-Run `AllViewer-Setup-2.5.1-x64.exe`. It installs per user and upgrades an existing installation in place, keeping your settings and bookmarks in `%APPDATA%\폴더 미리보기`. All Viewer requires the **Microsoft Edge WebView2 Runtime 120 or later**; the installer downloads it when missing (offline PCs should install the Evergreen standalone runtime first). The bundled Node.js file service needs no separate installation. Builds are currently unsigned, so Windows SmartScreen may show an "unknown publisher" warning. There is no auto-update: install a newer version over the old one.
+Run `AllViewer-Setup-2.6.0-x64.exe`. It installs per user and upgrades an existing installation in place, keeping your settings and bookmarks in `%APPDATA%\폴더 미리보기`. All Viewer requires the **Microsoft Edge WebView2 Runtime 120 or later**; the installer downloads it when missing (offline PCs should install the Evergreen standalone runtime first). The bundled Node.js file service needs no separate installation. Builds are currently unsigned, so Windows SmartScreen may show an "unknown publisher" warning. There is no auto-update: install a newer version over the old one.
 
 ## Build from source
 
