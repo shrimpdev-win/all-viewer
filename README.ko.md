@@ -223,6 +223,7 @@ npm run verify:installer
 | 변경 내역 | [CHANGELOG.md](CHANGELOG.md) |
 | 기여 방법 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 보안 모델과 취약점 신고 | [SECURITY.md](SECURITY.md) |
+| 코드 서명 정책 (SignPath Foundation) | [CODE_SIGNING.md](CODE_SIGNING.md) |
 | 외부 라이브러리 고지 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 ## 라이선스

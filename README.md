@@ -115,6 +115,7 @@ npm run test:ui                                        # WebView2 UI tests (Play
 | Release history | [Changelog](CHANGELOG.md) |
 | Contributing guidelines | [Contributing](CONTRIBUTING.md) |
 | Security model and vulnerability reporting | [Security policy](SECURITY.md) |
+| Windows code signing policy (SignPath Foundation) | [Code signing policy](CODE_SIGNING.md) |
 | Third-party components | [Third-party notices](THIRD-PARTY-NOTICES.md) |
 
 ## License
