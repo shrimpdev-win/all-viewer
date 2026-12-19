@@ -72,8 +72,10 @@
   /* Chrome details */
   --scrollbar-thumb: #cdd0dc;
   --scrollbar-thumb-hover: #aeb2c2;
-  --toast-bg: #2b2a3d;
-  --toast-text: #ffffff;
+  --toast-bg: #fffffff5;
+  --toast-text: var(--text-primary);
+  --toast-border: var(--line);
+  --toast-shadow: 0 12px 32px #1d1a3a1f, 0 2px 6px #1d1a3a0f;
   --kbd-bg: #fafafd;
   --kbd-border: #d0d2dd;
   --folder-art: #b9addf;
@@ -148,8 +150,10 @@
 
   --scrollbar-thumb: #3a4052;
   --scrollbar-thumb-hover: #4c5369;
-  --toast-bg: #2b3040;
-  --toast-text: #f3f4f9;
+  --toast-bg: #232736f5;
+  --toast-text: var(--text-primary);
+  --toast-border: var(--line-strong);
+  --toast-shadow: 0 14px 36px #00000073, 0 2px 8px #0000004d;
   --kbd-bg: #262b3a;
   --kbd-border: #3b4153;
   --folder-art: #8d80d6;
@@ -186,7 +190,7 @@ svg {
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -283,6 +287,8 @@ button svg { pointer-events: none; }
 .path-bar input:focus-visible { outline: none; }
 .path-go { padding: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-text); }
 .path-go:hover { color: var(--accent-text); background: var(--bg-hover); }
+/* One optical size for every icon button in the bar (navigation, theme, settings, help). */
+.path-bar .icon-button svg { width: 18px; height: 18px; }
 
 /* Light / dark quick toggle. The glyph is drawn here (mask) so it always
    matches the resolved theme, whatever icon app.js appends. */
@@ -296,10 +302,10 @@ button svg { pointer-events: none; }
   mask: var(--theme-glyph) center / contain no-repeat;
 }
 :root {
-  --theme-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'/%3E%3C/svg%3E");
+  --theme-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] {
-  --theme-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  --theme-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E");
 }
 
 /* ---------- 6. Service recovery banner ---------- */
@@ -917,13 +923,14 @@ input[type="range"] { width: 75px; height: 3px; accent-color: var(--accent); cur
   left: 50%;
   z-index: 50;
   max-width: 70vw;
-  padding: 13px 22px;
+  padding: 9px 10px 9px 14px;
+  border: 1px solid var(--toast-border);
   border-radius: var(--radius-lg);
   background: var(--toast-bg);
   color: var(--toast-text);
-  box-shadow: 0 7px 30px #1e1e3826;
-  font-size: 12px;
-  line-height: 1.6;
+  box-shadow: var(--toast-shadow);
+  font-size: 12.5px;
+  line-height: 1.5;
   transform: translateX(-50%);
 }
 #drop-overlay {

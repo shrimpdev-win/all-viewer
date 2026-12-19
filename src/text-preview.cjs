@@ -110,7 +110,7 @@ async function markdownPreviewHtml(text, options) {
   return renderMarkdown(text, { resolveLocalImage: src => images.get(src) });
 }
 
-async function textPreview(filePath, { root = null, archiveDepth = 0, locale } = {}) {
+async function textPreview(filePath, { root = null, archiveDepth = 0, locale, cacheDependencies } = {}) {
   const file = await fs.open(filePath, 'r');
   try {
     const stat = await file.stat();
@@ -131,7 +131,8 @@ async function textPreview(filePath, { root = null, archiveDepth = 0, locale } =
       note: truncated ? t("긴 파일은 앞부분 최대 1MB / {0}자까지 표시합니다.", MAX_TEXT_CHARS.toLocaleString(locale)) : undefined };
     const ext = path.extname(filePath).toLowerCase();
     const dependencies = new Map();
-    const options = { filePath, root, archiveDepth, dependencies };
+    // Direct callers have no worker to merge skipped resources into the result.
+    const options = { filePath, root, archiveDepth, dependencies, cacheDependencies: cacheDependencies ?? dependencies };
     if (ext === '.md' || ext === '.markdown') {
       return { ...common, kind: 'markdown', html: await markdownPreviewHtml(text, options), dependencies: [...dependencies.values()],
         source: t("마크다운 · {0} · {1}줄{2}", decoded.encoding, lines.toLocaleString(locale), truncated ? t(" (앞부분)") : '') };

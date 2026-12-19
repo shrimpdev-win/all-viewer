@@ -48,16 +48,27 @@ async function executableMatches(source, unpacked) {
   }
   const servicePackage = JSON.parse(await fs.readFile(path.join(portable, 'service/package.json'), 'utf8'));
   if (servicePackage.version !== version) throw new Error(`Expected service ${version}, found ${servicePackage.version}`);
-  for (const module of ['aseprite-preview.cjs', 'model3d-preview.cjs', 'epub-preview.cjs', 'texture-preview.cjs']) {
+  for (const module of ['aseprite-preview.cjs', 'model3d-preview.cjs', 'epub-preview.cjs', 'texture-preview.cjs', 'xlsx-preview.cjs']) {
     const relative = path.join('service', 'src', module);
     if (!files.includes(relative)) throw new Error(`Required preview module missing: ${relative}`);
   }
   if (files.some(name => /(?:^|[\\/])(?:electron|chrome_elf|libEGL|libGLESv2)\.(?:exe|dll)$/i.test(name))) throw new Error('Unexpected Chromium/Electron payload');
   await fs.mkdir(path.join(root, '.test-data'), { recursive: true });
   const extracted = await fs.mkdtemp(path.join(root, '.test-data/tauri-installer-'));
-  await run(require('7zip-bin-full').path7z, ['x', installer, `-o${extracted}`, '-y'], { windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
+  const innerPayload = path.join(root, 'installer/target/release/payload', `all-viewer-${version}.exe`);
+  const hasInnerPayload = (await fs.stat(innerPayload).catch(() => null))?.isFile();
+  if (!hasInnerPayload) throw new Error(`Missing inner NSIS payload for Modern Custom Setup: ${innerPayload}`);
   await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
     path.join(__dirname, 'verify-installer-branding.ps1'), '-Installer', installer], { windowsHide: true });
+  await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
+    path.join(__dirname, 'verify-installer-branding.ps1'), '-Installer', innerPayload, '-ExpectedDescription',
+    require('../package.json').description], { windowsHide: true });
+  const payloadHash = await hash(innerPayload);
+  const wrapperBytes = await fs.readFile(installer);
+  if (!wrapperBytes.includes(Buffer.from(payloadHash, 'ascii'))) {
+    throw new Error('Modern Custom Setup binary is missing the verified inner NSIS payload SHA-256 digest');
+  }
+  await run(require('7zip-bin-full').path7z, ['x', innerPayload, `-o${extracted}`, '-y'], { windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
   for (const [source, embedded] of [['welcome.bmp', 'modern-wizard.bmp'], ['header.bmp', 'modern-header.bmp']]) {
     if (await hash(path.join(root, 'src-tauri/installer', source)) !== await hash(path.join(extracted, '$PLUGINSDIR', embedded))) {
       throw new Error(`Installer artwork differs: ${embedded}`);

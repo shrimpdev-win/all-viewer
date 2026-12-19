@@ -6,7 +6,7 @@
   <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Download on shrimpdev.win" src="https://img.shields.io/badge/Download-shrimpdev.win-0f6cbd"></a>
   <a href="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/shrimpdev-win/all-viewer/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
-  <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Version v2.6.1" src="https://img.shields.io/badge/Version-v2.6.1-326d54"></a>
+  <a href="https://shrimpdev.win/en/programs/allviewer/"><img alt="Version v2.7.0" src="https://img.shields.io/badge/Version-v2.7.0-326d54"></a>
   <img alt="Tauri 2 · Rust · Node.js" src="https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20Node.js-43556c">
   <img alt="Windows x64" src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4">
   <img alt="EN · KO · ZH · JA" src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20KO%20%C2%B7%20ZH%20%C2%B7%20JA-654e88">
@@ -76,7 +76,7 @@ Download the official Windows x64 installer from the All Viewer website:
 - **한국어**: [**개발새우(shrimpdev.win)에서 내려받기**](https://shrimpdev.win/ko/programs/allviewer/)
 - **日本語**: [shrimpdev.win でダウンロード](https://shrimpdev.win/ja/programs/allviewer/) · **简体中文**: [在 shrimpdev.win 下载](https://shrimpdev.win/zh/programs/allviewer/)
 
-Run `AllViewer-Setup-2.6.1-x64.exe`. It installs per user and upgrades an existing installation in place, keeping your settings and bookmarks in `%APPDATA%\폴더 미리보기`. All Viewer requires the **Microsoft Edge WebView2 Runtime 120 or later**; the installer downloads it when missing (offline PCs should install the Evergreen standalone runtime first). The bundled Node.js file service needs no separate installation. Builds are currently unsigned, so Windows SmartScreen may show an "unknown publisher" warning. There is no auto-update: install a newer version over the old one.
+Run `AllViewer-Setup-2.7.0-x64.exe`. It installs per user and upgrades an existing installation in place, keeping your settings and bookmarks in `%APPDATA%\폴더 미리보기`. All Viewer requires the **Microsoft Edge WebView2 Runtime 120 or later**; the installer downloads it when missing (offline PCs should install the Evergreen standalone runtime first). The bundled Node.js file service needs no separate installation. Builds are currently unsigned, so Windows SmartScreen may show an "unknown publisher" warning. There is no auto-update: install a newer version over the old one.
 
 ## Build from source
 

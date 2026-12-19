@@ -41,6 +41,8 @@
 .type-filter-option-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .type-filter-option-count { flex: 0 0 auto; color: var(--muted-text); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 400; }
 .type-filter-option:has(input:checked) .type-filter-option-count { color: var(--accent-text); }
+/* Count not known yet (the recursive listing holds the other side only): a quiet dash, never a false 0. */
+.type-filter-option-count.is-unknown { opacity: .7; letter-spacing: 0; }
 /* No matches in this folder: quieter (still >= 4.5:1), but still selectable. */
 .type-filter-option.is-empty:not(:has(input:checked)) { color: var(--muted-text); }
 .type-filter-option.is-empty:not(:has(input:checked)) .type-filter-option-count { color: var(--muted-text); }
@@ -67,16 +69,18 @@
 /* The popover and toolbar controls clip overflow, so draw their focus ring inside. */
 .type-filter-trigger:focus-visible, .type-filter-reset:focus-visible, .type-filter-close:focus-visible, .active-filter-chip:focus-visible, .active-filter-clear:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
-/* ---------- 3. Active filter bar ---------- */
-.active-filter-bar { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 5px 6px; min-width: 0; min-height: 34px; max-height: 68px; padding: 4px 12px; overflow-x: hidden; overflow-y: auto; border-bottom: 1px solid var(--line-subtle); background: var(--bg-subtle); }
-.active-filter-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 220px; height: 25px; padding: 0 5px 0 10px; border: 1px solid var(--accent-border); border-radius: 13px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; white-space: nowrap; transition: border-color .12s, background-color .12s; }
+/* ---------- 3. Active filter bar ----------
+   Lives inside .context-strip (layout.css): one row, chips scroll sideways, "clear all" stays pinned. */
+.active-filter-bar { display: flex; flex: 1 1 0; flex-wrap: nowrap; align-items: center; gap: 5px; min-width: 96px; min-height: 0; padding: 0; overflow-x: auto; overflow-y: hidden; border: 0; background: transparent; scrollbar-width: none; }
+.active-filter-bar::-webkit-scrollbar { display: none; }
+.active-filter-chip { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-width: 0; max-width: 220px; height: 24px; padding: 0 4px 0 9px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; white-space: nowrap; transition: border-color .12s, background-color .12s; }
 .active-filter-chip > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .active-filter-chip .chip-remove { display: grid; flex: 0 0 auto; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 13px; font-weight: 400; line-height: 1; }
 .active-filter-chip:hover { border-color: var(--accent-border-strong); }
 .active-filter-chip:hover .chip-remove { background: var(--accent); color: var(--text-on-accent); }
-/* Sticky keeps "clear all" reachable when the chips run past two rows. */
-.active-filter-clear { position: sticky; bottom: 0; flex: 0 0 auto; height: 25px; margin-left: auto; padding: 0 8px; border: 0; border-radius: 6px; background: var(--bg-subtle); color: var(--muted-text); font-size: 12px; white-space: nowrap; }
-.active-filter-clear:hover { background: var(--bg-hover); color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+/* Follows the last chip; sticky keeps "clear all" reachable while the chips scroll underneath it. */
+.active-filter-clear { position: sticky; right: 0; flex: 0 0 auto; height: 24px; margin-left: 1px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--strip-bg, var(--bg-subtle)); box-shadow: -6px 0 6px -2px var(--strip-bg, var(--bg-subtle)); color: var(--muted-text); font-size: 12px; white-space: nowrap; }
+.active-filter-clear:hover { background: color-mix(in srgb, var(--accent) 9%, var(--strip-bg, var(--bg-subtle))); color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- 4. Type colours ---------- */
 .type-badge:is(.md, .markdown) { --badge-bg: #eceefe; --badge-fg: #4f57c4; }
@@ -228,7 +232,7 @@
 @container (max-width: 540px) {
   /* Grid cell "type" from layout.css owns the width here. */
   .toolbar .type-filter-trigger { min-width: 0; max-width: none; }
-  .active-filter-bar { padding-inline: 10px; }
+  .active-filter-chip { max-width: 130px; }
 }
 @media (max-width: 1180px) {
   .modal-preview .md-preview-modal { padding: 28px 30px; }

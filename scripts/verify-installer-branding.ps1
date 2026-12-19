@@ -1,10 +1,15 @@
-param([Parameter(Mandatory)][string]$Installer)
+param(
+  [Parameter(Mandatory)][string]$Installer,
+  [string]$ExpectedDescription = ''
+)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $package = Get-Content -LiteralPath (Join-Path $project 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$tauri = Get-Content -LiteralPath (Join-Path $project 'src-tauri/tauri.conf.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$expected = if ($ExpectedDescription) { $ExpectedDescription } else { "$($tauri.productName) Setup" }
 $versionInfo = (Get-Item -LiteralPath $Installer).VersionInfo
-if ($versionInfo.FileDescription -cne $package.description -or $versionInfo.ProductVersion -ne $package.version) {
-  throw "Unexpected installer description or version: $($versionInfo.FileDescription) ($($versionInfo.ProductVersion))"
+if ($versionInfo.FileDescription -cne $expected -or $versionInfo.ProductName -cne $tauri.productName -or $versionInfo.ProductVersion -ne $package.version) {
+  throw "Unexpected installer branding: ProductName=$($versionInfo.ProductName), FileDescription=$($versionInfo.FileDescription) (expected $expected), ProductVersion=$($versionInfo.ProductVersion)"
 }
 
 Add-Type -AssemblyName System.Drawing

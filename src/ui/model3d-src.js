@@ -7,6 +7,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { WorkerPool } from 'three/addons/utils/WorkerPool.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -21,24 +22,129 @@ const decoderFile = url => typeof url === 'string' && (url.startsWith(DRACO_PATH
 
 // Works on every WebView2 build (Uint8Array.fromBase64 needs Chromium 140+).
 export function decodeBase64(b64) {
-  const binary = atob(String(b64).replace(/[^A-Za-z0-9+/=]/g, ''));
+  const clean = String(b64).replace(/[^A-Za-z0-9+/=]/g, '');
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(clean);
+  const binary = atob(clean);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
 }
 
-// One Draco decoder for the page: its worker pool and WASM module are created
-// lazily the first time a Draco-compressed glTF is parsed, then reused.
-let sharedDraco;
-function dracoLoader() {
+// Reuse workers during a burst, but release WASM and the worker URL when idle.
+const IDLE_MS = 30000;
+const DECODE_MS = 15000;
+function watchDecoder(worker, fail) {
+  for (const type of ['error', 'messageerror']) {
+    worker.addEventListener(type, event => {
+      event.preventDefault();
+      fail(new Error('Decoder worker ' + type));
+    });
+  }
+  return worker;
+}
+
+class ModelDracoLoader extends DRACOLoader {
+  deadlines = new Map();
+  watched = new WeakSet();
+
+  async _getWorker(id, cost) {
+    const worker = await super._getWorker(id, cost);
+    // Draco multiplexes tasks on each worker. Retire just the failed worker
+    // so other models sharing this loader can finish on healthy workers.
+    const fail = error => {
+      const index = this.workerPool.indexOf(worker);
+      if (index < 0) return;
+      this.workerPool.splice(index, 1);
+      worker.onmessage = null;
+      worker.terminate();
+      for (const task of Object.values(worker._callbacks)) task.reject(error);
+    };
+    if (!this.watched.has(worker)) {
+      this.watched.add(worker);
+      watchDecoder(worker, fail);
+    }
+    this.deadlines.set(id, setTimeout(() => fail(new Error('Draco decode timeout')), DECODE_MS));
+    return worker;
+  }
+
+  _releaseTask(worker, id) {
+    clearTimeout(this.deadlines.get(id));
+    this.deadlines.delete(id);
+    super._releaseTask(worker, id);
+  }
+}
+
+let sharedDraco, dracoTimer, dracoUsers = 0;
+function dracoLoader(cleanup) {
+  clearTimeout(dracoTimer);
   if (!sharedDraco) {
-    sharedDraco = new DRACOLoader();
+    sharedDraco = new ModelDracoLoader();
+    sharedDraco.setWorkerLimit(2);
     sharedDraco.setDecoderPath(DRACO_PATH);
     // setDecoderConfig() is deprecated (r187+) and warns; WASM is required
     // here so the decoder never falls back to the slower asm.js build.
     sharedDraco.decoderConfig = { type: 'wasm' };
   }
+  dracoUsers++;
+  cleanup.push(() => {
+    if (--dracoUsers) return;
+    dracoTimer = setTimeout(() => {
+      const loader = sharedDraco;
+      sharedDraco = null;
+      // Initialization can finish after an unrelated part of a GLB failed.
+      const release = () => loader.dispose();
+      if (loader.decoderPending) loader.decoderPending.then(release, release);
+      else release();
+    }, IDLE_MS);
+  });
   return sharedDraco;
+}
+
+// Three's WorkerPool drops queued work on dispose without settling callers.
+// KTX2 owns a pool per parse, so fail all its running and queued requests.
+class ModelTranscoderPool extends WorkerPool {
+  pending = new Set();
+  setWorkerCreator(create) {
+    super.setWorkerCreator(() => watchDecoder(create(), error => this.fail(error)));
+  }
+  postMessage(message, transfer) {
+    if (this.failure) return Promise.reject(this.failure);
+    let cancel;
+    const timer = setTimeout(() => this.fail(new Error('KTX2 decode timeout')), DECODE_MS);
+    return new Promise((resolve, reject) => {
+      this.pending.add(cancel = reject);
+      super.postMessage(message, transfer).then(resolve, reject);
+    }).finally(() => {
+      clearTimeout(timer);
+      this.pending.delete(cancel);
+    });
+  }
+  fail(error) {
+    if (this.failure) return;
+    this.failure = error;
+    for (const reject of this.pending) reject(error);
+    super.dispose();
+  }
+  dispose() {
+    this.fail(new Error('Model already disposed'));
+  }
+}
+
+class ModelKTX2Loader extends KTX2Loader {
+  constructor(manager) {
+    super(manager);
+    this.workerPool = new ModelTranscoderPool();
+  }
+  init() {
+    if (this.closed) return Promise.reject(new Error('Model already disposed'));
+    return super.init();
+  }
+  close() {
+    this.closed = true;
+    // Three counts initialized loaders only. Wait for the worker URL to exist.
+    const release = () => this.dispose();
+    this.transcoderPending?.then(release, release);
+  }
 }
 
 // The preview service drops the URI of an external image it could not find
@@ -127,8 +233,10 @@ function localManager(resources) {
   const manager = new THREE.LoadingManager();
   const lookup = resourceIndex(resources);
   const blobs = new Set();
+  let closed = false;
   manager.objectURLs = {
     createObjectURL(blob) {
+      if (closed) throw new Error('Model already disposed');
       const url = URL.createObjectURL(blob);
       blobs.add(url);
       return url;
@@ -141,7 +249,10 @@ function localManager(resources) {
     if (blobs.has(url) || localData.test(url) || decoderFile(url)) return url;
     return lookup(url) || transparentPixel;
   });
-  return { manager, close() { for (const url of blobs) manager.objectURLs.revokeObjectURL(url); } };
+  return { manager, close() {
+    closed = true;
+    for (const url of blobs) manager.objectURLs.revokeObjectURL(url);
+  } };
 }
 
 function defaultMaterial() {
@@ -206,7 +317,7 @@ function disposeObjects(objects) {
       if (object.geometry) disposable.add(object.geometry);
       if (object.skeleton) disposable.add(object.skeleton);
       if (object.isInstancedMesh) disposable.add(object);
-      if (object.light?.shadow) disposable.add(object.light.shadow);
+      if (object.shadow?.dispose) disposable.add(object.shadow);
       forMaterials(object, material => {
         if (disposable.has(material)) return;
         disposable.add(material);
@@ -232,7 +343,7 @@ async function parseModel(result, manager, roots, renderer, cleanup = []) {
     case 'glb': case 'vrm': case 'gltf': {
       const loader = new GLTFLoader(manager).register(missingImagePlaceholders);
       const json = gltfJson(result, bytes);
-      if (usesExtension(json, 'KHR_draco_mesh_compression')) loader.setDRACOLoader(dracoLoader());
+      if (usesExtension(json, 'KHR_draco_mesh_compression')) loader.setDRACOLoader(dracoLoader(cleanup));
       if (usesExtension(json, 'EXT_meshopt_compression') || usesExtension(json, 'KHR_meshopt_compression')) {
         await MeshoptDecoder.ready;
         loader.setMeshoptDecoder(MeshoptDecoder);
@@ -240,12 +351,15 @@ async function parseModel(result, manager, roots, renderer, cleanup = []) {
       if (renderer && usesExtension(json, 'KHR_texture_basisu')) {
         // Uses this parse's manager so external .ktx2 files resolve only to
         // bundled resources; the transcoder itself loads from DRACO/BASIS_PATH.
-        const ktx2 = new KTX2Loader(manager).setTranscoderPath(BASIS_PATH).detectSupport(renderer);
-        cleanup.push(() => { if (ktx2.transcoderPending) ktx2.dispose(); });
+        const ktx2 = new ModelKTX2Loader(manager).setWorkerLimit(2).setTranscoderPath(BASIS_PATH).detectSupport(renderer);
+        cleanup.push(() => ktx2.close());
         loader.setKTX2Loader(ktx2);
       }
       const asset = await loader.parseAsync(result.format === 'gltf' ? decoder.decode(bytes) : binary(), '');
-      for (const scene of asset.scenes) roots.add(scene);
+      for (const scene of asset.scenes) if (scene) roots.add(scene);
+      // GLTFLoader treats rejected textures as missing optional images.
+      if (loader.ktx2Loader?.workerPool.failure) throw loader.ktx2Loader.workerPool.failure;
+      if (!asset.scene) throw new Error('Missing model scene');
       return asset.scene;
     }
     case 'obj': return objModel(bytes, result.resources, manager);
@@ -266,6 +380,7 @@ async function buildSceneContent(result, signal, renderer) {
   const roots = new Set();
   const cleanup = [];
   const { manager, close } = localManager(result.resources);
+  signal?.addEventListener('abort', close, { once: true });
   const loaded = new Promise(resolve => { manager.onLoad = resolve; });
   // OBJ, MMD and FBX return their scene before their images finish loading.
   manager.itemStart('model');
@@ -273,6 +388,7 @@ async function buildSceneContent(result, signal, renderer) {
     const model = await parseModel(result, manager, roots, renderer, cleanup);
     roots.add(model);
     manager.itemEnd('model');
+    signal?.throwIfAborted();
     await loaded;
     signal?.throwIfAborted();
     const bounds = new THREE.Box3().setFromObject(model);
@@ -299,6 +415,7 @@ async function buildSceneContent(result, signal, renderer) {
     disposeObjects(roots);
     throw error;
   } finally {
+    signal?.removeEventListener('abort', close);
     close();
     // Textures are transcoded by now; KTX2 workers are not kept per model.
     for (const done of cleanup) { try { done(); } catch { /* already disposed */ } }
@@ -370,16 +487,32 @@ function frameCamera(camera, radius) {
   camera.updateProjectionMatrix();
 }
 
-let sharedRenderer;
+function releaseRenderer(renderer) {
+  if (!renderer) return;
+  try { renderer.dispose(); }
+  finally {
+    renderer.forceContextLoss();
+    renderer.domElement.width = renderer.domElement.height = 0;
+  }
+}
+
+let sharedRenderer, thumbnailTimer;
 let thumbnailQueue = Promise.resolve();
+
+function releaseThumbnailRenderer() {
+  const renderer = sharedRenderer;
+  sharedRenderer = null;
+  releaseRenderer(renderer);
+}
 
 export function renderModelThumbnail(result) {
   const next = thumbnailQueue.then(async () => {
+    clearTimeout(thumbnailTimer);
     let content;
     try {
       if (!sharedRenderer || sharedRenderer.getContext().isContextLost()) {
-        sharedRenderer?.dispose();
-        sharedRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+        releaseThumbnailRenderer();
+        sharedRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         sharedRenderer.setClearColor(0x000000, 0);
         sharedRenderer.setSize(360, 270, false);
       }
@@ -387,10 +520,12 @@ export function renderModelThumbnail(result) {
       const camera = new THREE.PerspectiveCamera(36, 4 / 3, 0.01, 100);
       frameCamera(camera, content.radius);
       sharedRenderer.render(studio(content.group), camera);
+      if (sharedRenderer.getContext().isContextLost()) return null;
       return sharedRenderer.domElement.toDataURL('image/png');
     } catch {
       return null;
     } finally {
+      thumbnailTimer = setTimeout(releaseThumbnailRenderer, IDLE_MS);
       content?.dispose();
       sharedRenderer?.renderLists.dispose();
     }
@@ -400,29 +535,34 @@ export function renderModelThumbnail(result) {
 }
 
 export async function mountModelViewer(canvas, result, { onStats, onInteract, signal, theme } = {}) {
-  let renderer, controls, grid, frame, content;
+  let renderer, controls, grid, frame, content, scene;
   let disposed = false;
   function dispose() {
     if (disposed) return;
     disposed = true;
     signal?.removeEventListener('abort', dispose);
     cancelAnimationFrame(frame);
-    controls?.dispose();
-    content?.dispose();
-    grid?.dispose();
-    renderer?.dispose();
-    renderer?.forceContextLoss();
+    try {
+      controls?.dispose();
+      content?.dispose();
+      grid?.dispose();
+      scene?.clear();
+    } finally {
+      releaseRenderer(renderer);
+    }
   }
   try {
     signal?.throwIfAborted();
     // The renderer exists before parsing so KTX2Loader can pick GPU formats.
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+    signal?.addEventListener('abort', dispose, { once: true });
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     content = await buildSceneContent(result, signal, renderer);
+    if (disposed) content.dispose();
     signal?.throwIfAborted();
     let currentTheme = normalTheme(theme ?? pageTheme());
-    const scene = studio(content.group, currentTheme);
+    scene = studio(content.group, currentTheme);
     grid = makeGrid(currentTheme);
     grid.position.y = content.floor - 0.005;
     scene.add(grid);
@@ -496,7 +636,6 @@ export async function mountModelViewer(canvas, result, { onStats, onInteract, si
     cancelAnimationFrame(frame);
     frame = 0;
     draw(performance.now());
-    signal?.addEventListener('abort', dispose, { once: true });
     onStats?.(content.stats);
     return {
       setWireframe(on) {

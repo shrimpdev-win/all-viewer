@@ -2,6 +2,16 @@
 
 All notable changes to **All Viewer** are documented in this file. Installers for each version are published on [shrimpdev.win](https://shrimpdev.win/en/programs/allviewer/).
 
+## 2.7.0 - 2026-12-19
+
+- **Rust native file hotpath:** moved directory scanning, recursive streaming, folder watching, Windows Explorer shell thumbnails (Win32 COM `IShellItemImageFactory`, replacing per-file PowerShell), and binary thumbnail serving (`avthumb` 64 MiB LRU protocol with automatic 404 recovery) into the native Rust host (`src-tauri`).
+- **80% fewer bundled files & smaller installer:** replaced ExcelJS/JSZip runtime dependencies with a pure streaming XML (`saxes`) XLSX reader and excluded unused non-SIMD Ruffle fallback binaries, cutting bundled files from 6,459 to 1,281 and shrinking the installer to ~60.8 MB.
+- **Japanese & Strict OOXML XLSX compatibility:** handles Japanese phonetic runs (`<rPh>`), Strict OOXML namespaces, broken styles/drawings, and benign ZIP header flags cleanly.
+- **Progressive streaming & temporary toasts:** large folders and recursive subfolder scans paint cards in immediate chunks instead of blocking until complete; limit and stale-folder notices appear as brief Iris-styled bottom toasts rather than a persistent banner.
+- **Exclusive unsupported-files filter & 4-item menu:** added a mutually exclusive **Unsupported formats** filter in the type picker with a focused 4-action context menu (open default, reveal in Explorer, copy name, copy path).
+- **Viewer right-click & modal open-default:** right-click context menus now work directly inside sandboxed HTML previews, audio, video, and 3D views; added an **Open with default app** button to the large-view top bar.
+- **Modern custom Windows setup & icon polish:** wrapped the verified NSIS payload in a native WebView2 setup wizard (`installer/`, 4 languages, Iris theme, SHA-256 + file-identity lock) and unified toolbar/header icons on a crisp 24×24 Lucide SVG grid.
+
 ## 2.6.1 - 2026-12-10
 
 - **Esc closes the large view over HTML pages:** after clicking or scrolling inside an HTML preview, `Esc` now closes the large view right away. Previously the key stayed inside the page. Page scripts remain blocked.

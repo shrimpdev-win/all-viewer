@@ -58,7 +58,7 @@ function localName(name) {
   return normalized;
 }
 
-function companionReader(filePath, { root, archiveDepth = 0 } = {}, { totalBytes = 32 * MiB, maxFiles = 64 } = {}) {
+function companionReader(filePath, { root, archiveDepth = 0, cacheDependencies } = {}, { totalBytes = 32 * MiB, maxFiles = 64 } = {}) {
   const base = path.dirname(path.resolve(filePath));
   const boundary = root && path.resolve(root);
   const enabled = archiveDepth === 0 && boundary && within(boundary, base);
@@ -85,6 +85,9 @@ function companionReader(filePath, { root, archiveDepth = 0 } = {}, { totalBytes
       const expectDir = i < parts.length - 1 || directory;
       if (stat.isSymbolicLink() || !(expectDir ? stat.isDirectory() : stat.isFile())) throw new Error();
     }
+    // Match Stats.mtimeMs without rounding the nanosecond timestamp to a double first.
+    cacheDependencies?.set(target, { path: target, directory, size: Number(stat.size),
+      modified: Number(stat.mtimeNs / 1000000000n) * 1000 + Number(stat.mtimeNs % 1000000000n) / 1e6 });
     return stat;
   }
 
@@ -100,7 +103,10 @@ function companionReader(filePath, { root, archiveDepth = 0 } = {}, { totalBytes
         remaining -= bytes;
         return true;
       });
-    } catch { return null; }
+    } catch (error) {
+      if (error.code === 'ENOENT') cacheDependencies?.set(target, { path: target, missing: true });
+      return null;
+    }
   }
 
   async function list(name = '.') {
@@ -119,7 +125,10 @@ function companionReader(filePath, { root, archiveDepth = 0 } = {}, { totalBytes
         }
         return sameFile(before, await inspect(target, true)) ? entries : [];
       } finally { await handle.close(); }
-    } catch { return []; }
+    } catch (error) {
+      if (error.code === 'ENOENT') cacheDependencies?.set(target, { path: target, missing: true });
+      return [];
+    }
   }
   return { read, list };
 }

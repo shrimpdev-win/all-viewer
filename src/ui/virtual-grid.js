@@ -1,39 +1,60 @@
 export function createVirtualGrid({ grid, scroller, makeCard, getPreview, renderThumbnail, onRemove }) {
   const cardsByPath = new Map();
+  const cardItems = new WeakMap();
   let items = [], recursive = false, firstIndex = -1, endIndex = -1, columns = 1, rowStride = 200;
   scroller.style.overflowAnchor = 'none';
-  let jobs = [], running = 0;
+  const jobs = new Set();
+  let running = 0, frame = 0;
+  const margin = 200;
   const observer = new IntersectionObserver(entries => {
     for (const { target: card, isIntersecting } of entries) {
-      if (!isIntersecting || !card.isConnected) continue;
-      observer.unobserve(card);
-      jobs.push({ card, item: items[Number(card.dataset.index)] });
+      if (isIntersecting && card.isConnected && cardItems.has(card)) jobs.add(card);
+      else jobs.delete(card);
     }
     pump();
-  }, { root: scroller, rootMargin: '200px' });
+  }, { root: scroller, rootMargin: margin + 'px' });
 
   function pump() {
-    while (running < 4 && jobs.length) {
-      const bounds = scroller.getBoundingClientRect();
-      const visible = jobs.findIndex(({ card }) => {
-        const rect = card.getBoundingClientRect();
-        return card.isConnected && rect.bottom >= bounds.top && rect.top <= bounds.bottom;
-      });
-      const [{ card, item }] = jobs.splice(Math.max(visible, 0), 1);
-      if (!card.isConnected) continue;
+    if (running >= 4 || !jobs.size) return;
+    const bounds = scroller.getBoundingClientRect();
+    while (running < 4 && jobs.size) {
+      let card;
+      for (const candidate of jobs) {
+        const rect = candidate.getBoundingClientRect();
+        if (!candidate.isConnected || !rect.height || rect.bottom < bounds.top - margin || rect.top > bounds.bottom + margin) {
+          jobs.delete(candidate);
+          continue;
+        }
+        card ||= candidate;
+        if (rect.bottom >= bounds.top && rect.top <= bounds.bottom) { card = candidate; break; }
+      }
+      if (!card) break;
+      jobs.delete(card); observer.unobserve(card);
+      const item = cardItems.get(card);
       running++;
       getPreview(item, { thumbnail: true }).catch(error => ({ kind: 'unavailable', reason: error.message })).then(result => {
-        if (card.isConnected) renderThumbnail(card, item, result);
+        if (!card.isConnected || !cardItems.has(card)) return;
+        if (!result.stale) renderThumbnail(card, item, result);
+        else if (card.querySelector('.loading-thumb')) observer.observe(card);
       }).finally(() => { running--; pump(); });
     }
   }
-  function reset(nextItems, recursiveMode) {
-    observer.disconnect(); jobs = [];
-    items = nextItems; recursive = recursiveMode;
-    cardsByPath.clear(); grid.replaceChildren(); grid.style.paddingBlock = '0px';
-    firstIndex = endIndex = -1;
+  function removeCard(path, card) {
+    observer.unobserve(card); jobs.delete(card);
+    cardsByPath.delete(path); cardItems.delete(card);
+    onRemove(card); card.remove();
   }
-  function renderWindow(offset) {
+  function reset(nextItems, recursiveMode, invalidated = new Set()) {
+    items = nextItems; recursive = recursiveMode;
+    firstIndex = endIndex = -1;
+    if (!items.length || !scroller.clientHeight) {
+      for (const [path, card] of cardsByPath) removeCard(path, card);
+      grid.style.paddingBlock = '0px';
+      return;
+    }
+    renderWindow(scroller.scrollTop, invalidated);
+  }
+  function renderWindow(offset, invalidated) {
     if (!items.length || !scroller.clientHeight) return;
     const oldColumns = columns, oldStride = rowStride;
     let top = typeof offset === 'number' ? offset : scroller.scrollTop;
@@ -65,20 +86,28 @@ export function createVirtualGrid({ grid, scroller, makeCard, getPreview, render
       return;
     }
     firstIndex = start; endIndex = end;
+    const windowItems = new Map();
+    for (let index = start; index < end; index++) windowItems.set(items[index].path, items[index]);
     for (const [path, card] of cardsByPath) {
-      const index = Number(card.dataset.index);
-      if (index >= start && index < end) continue;
-      observer.unobserve(card); cardsByPath.delete(path); card.remove();
-      onRemove(card);
+      const old = cardItems.get(card), next = windowItems.get(path);
+      if (!next || invalidated?.has(path) || old.size !== next.size || old.modified !== next.modified ||
+          old.isDirectory !== next.isDirectory || old.supported !== next.supported || old.relativeDir !== next.relativeDir) {
+        removeCard(path, card);
+      }
     }
     let anchor = null;
     for (let index = end - 1; index >= start; index--) {
       const item = items[index];
       let card = cardsByPath.get(item.path);
       if (!card) {
-        card = makeCard(item, index); cardsByPath.set(item.path, card); grid.insertBefore(card, anchor);
+        card = makeCard(item, index); cardsByPath.set(item.path, card);
+        grid.insertBefore(card, anchor);
         if (!item.isDirectory && item.supported) observer.observe(card);
+      } else {
+        if (Number(card.dataset.index) !== index) card.dataset.index = String(index);
+        if (card.nextElementSibling !== anchor) grid.insertBefore(card, anchor);
       }
+      cardItems.set(card, item);
       anchor = card;
     }
     if (resized) scroller.scrollTop = top;
@@ -93,7 +122,10 @@ export function createVirtualGrid({ grid, scroller, makeCard, getPreview, render
     }
     return card;
   }
-  scroller.addEventListener('scroll', renderWindow, { passive: true });
-  new ResizeObserver(renderWindow).observe(scroller);
+  function scheduleRender() {
+    frame ||= requestAnimationFrame(() => { frame = 0; renderWindow(); });
+  }
+  scroller.addEventListener('scroll', scheduleRender, { passive: true });
+  new ResizeObserver(scheduleRender).observe(scroller);
   return { reset, renderWindow, ensureCard, cardsByPath, get columns() { return columns; } };
 }

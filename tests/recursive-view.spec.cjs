@@ -65,6 +65,8 @@ test('toolbar collects supported descendants and preserves search, filters, sort
   await expectNames(page, directNames);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#recursive-banner')).toBeHidden();
+  await expect(page.locator('#browser-context-strip')).toBeHidden();
   await expectNames(page, supportedNames);
   await expect(page.locator('#file-grid .folder-card')).toHaveCount(0);
   await expect(file(page, 'cover.png').locator('.card-subpath')).toHaveCount(0);
@@ -80,6 +82,8 @@ test('toolbar collects supported descendants and preserves search, filters, sort
   await expectNames(page, ['brief.txt', 'poster.png']);
   await search.fill('');
   await selectFilters(page, ['images']);
+  await expect(page.locator('#browser-context-strip')).toBeVisible();
+  await expect(page.locator('#recursive-banner')).toBeHidden();
   await expectNames(page, ['cover.png', 'poster.png']);
   await selectFilters(page, ['text']);
   await expectNames(page, ['brief.txt', 'README']);
@@ -90,6 +94,7 @@ test('toolbar collects supported descendants and preserves search, filters, sort
   await expect(page.locator('#detail-preview')).toContainText(readmeText);
 
   await resetFilters(page);
+  await expect(page.locator('#browser-context-strip')).toBeHidden();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expectNames(page, directNames);

@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { Worker } = require('node:worker_threads');
 const { AsyncLocalStorage } = require('node:async_hooks');
-const { Library, AUDIO_EXTS, ARCHIVE_EXTS } = require('./library.cjs');
+const { Library, within, AUDIO_EXTS, ARCHIVE_EXTS } = require('./library.cjs');
 const { withArchiveContext } = require('./archive-preview.cjs');
 const { SettingsStore, pathKey, THEMES } = require('./settings.cjs');
 const { bookmarkState, editBookmarkState } = require('./bookmark-settings.cjs');
@@ -66,7 +66,14 @@ const renderSwf = async (payload, canceled) => {
 const library = new Library();
 const settings = new SettingsStore(path.join(config.profile, 'settings.json'));
 let ghostscript = null;
-const cache = new Map(), pending = new Map(), workers = new Set(), idleWorkers = [], queue = [];
+const cache = new Map(), pending = new Map(), workers = new Set(), idleWorkers = [];
+const preparing = new Set();
+let previewOrder = 0;
+const retryPreview = Symbol('retryPreview');
+const detailQueue = [], thumbnailQueue = [];
+const maxWorkers = 3, idleTimeout = 45000, maxWorkerJobs = 300;
+const retiring = new Set();
+const maxLiveWorkers = 2 * maxWorkers, shutdownGrace = 2500;
 const archiveProcesses = new Set();
 const workerPids = new Map();
 const requestSignal = new AsyncLocalStorage();
@@ -123,8 +130,10 @@ async function addFavorite(input) {
 function cancelPreviews() {
   previewSeq++;
   pending.clear();
-  for (let index = queue.length - 1; index >= 0; index--) {
-    if (queue[index].isCanceled?.()) queue.splice(index, 1)[0].cancel();
+  for (const queue of [detailQueue, thumbnailQueue]) {
+    for (let index = queue.length - 1; index >= 0; index--) {
+      if (queue[index].isCanceled()) queue.splice(index, 1)[0].cancel();
+    }
   }
   for (const cancelIfStale of runningPreviews) cancelIfStale();
 }
@@ -143,45 +152,150 @@ function stopWatching() {
 }
 
 function watchFolder(folder, recursive = false) {
+  if (config.disableWatcher === true) return;
   recursive = process.platform === 'win32' && Boolean(recursive);
   if ((watcher?.path === folder && watcher.recursive === recursive) || !native || quitting) return;
   stopWatching();
   try {
-    const handle = watch(folder, { persistent: false, recursive }, () => {
+    let firstChange, lastSent = -Infinity, sending = false;
+    function schedule() {
+      const now = performance.now();
+      firstChange ??= now;
+      if (sending) return;
       if (watcher?.handle !== handle) return;
       clearTimeout(watchTimer);
-      watchTimer = setTimeout(() => Promise.resolve().then(() => native('dir-changed', { path: folder })).catch(() => {}), 500);
-    });
+      // Debounce bursts, but keep reporting sustained writes without starving the last change.
+      const due = Math.max(lastSent + 500, Math.min(now + 175, firstChange + 750));
+      watchTimer = setTimeout(async () => {
+        if (watcher?.handle !== handle) return;
+        firstChange = undefined;
+        lastSent = performance.now();
+        sending = true;
+        try { await native('dir-changed', { path: folder }); } catch { /* IPC closed. */ }
+        finally {
+          sending = false;
+          if (firstChange !== undefined) schedule();
+        }
+      }, due - now).unref();
+    }
+    const handle = watch(folder, { persistent: false, recursive }, schedule);
     watcher = { path: folder, recursive, handle };
     handle.on('error', () => { if (watcher?.handle === handle) stopWatching(); });
   } catch { /* Some network drives do not support notifications. */ }
 }
 
 async function setRoot(input) {
+  const signal = requestSignal.getStore();
+  if (signal?.aborted) return { superseded: true };
   const seq = ++rootSeq;
-  const current = () => seq === rootSeq && !quitting;
-  const result = await library.setRoot(input, current);
+  const current = () => seq === rootSeq && !quitting && !signal?.aborted;
+  // Keep the previous authorization scope intact while waiting for the settings lock.
+  const result = await new Library().setRoot(input, current);
   if (!current()) return { superseded: true };
-  activeRoot = result;
-  lastListScope = null;
-  cancelList(true);
-  stopWatching();
-  clearCache();
-  let timer, expired = false;
+  let timer, expired = false, previousRoot;
+  const saving = settings.update(base => {
+    previousRoot = base.root ?? null;
+    return { root: result.path };
+  }, () => !expired && current());
   try {
     await Promise.race([
-      settings.update(() => ({ root: result.path }), () => !expired && current()),
+      saving,
       new Promise((_, reject) => {
         timer = setTimeout(() => { expired = true; reject(new Error(t("설정 파일 잠금 대기 시간이 초과되었습니다."))); }, 2500);
       }),
     ]);
   }
-  catch (error) { if (current()) return { ...result, persistError: readableError(error) }; }
+  catch (error) { if (current()) result.persistError = readableError(error); }
   finally { clearTimeout(timer); }
-  return current() ? result : { superseded: true };
+  if (!current()) {
+    // A submitted rename cannot be interrupted. Restore only this request's
+    // root under the settings lock, preserving any subsequent writer's changes.
+    if (signal?.aborted && previousRoot !== undefined && previousRoot !== result.path) {
+      await saving.catch(() => {});
+      if (seq === rootSeq && settings.data.root === result.path) {
+        await settings.update(base => base.root === result.path ? { root: previousRoot } : {}, () => seq === rootSeq);
+      }
+    }
+    return { superseded: true };
+  }
+  library.commitRoot(result.path);
+  activeRoot = result;
+  lastListScope = null;
+  cancelList(true);
+  stopWatching();
+  clearCache();
+  return result;
 }
 
-function clearCache() { cache.clear(); cacheBytes = 0; cacheGeneration++; }
+function evict(key, entry) {
+  if (cache.get(key) !== entry) return 0;
+  cache.delete(key);
+  cacheBytes -= entry.size;
+  return 1;
+}
+
+function cancelPending(matches, replacedBy) {
+  for (const request of preparing) {
+    if (matches(request)) request.canceled = true;
+  }
+  for (const [key, entry] of pending) {
+    if (!matches(entry)) continue;
+    pending.delete(key);
+    entry.replacedBy = replacedBy;
+    entry.controller.abort();
+  }
+}
+
+async function clearCache(options) {
+  if (options == null) {
+    const cleared = cache.size;
+    cache.clear();
+    cacheBytes = 0;
+    cacheGeneration++;
+    return { cleared, remaining: 0 };
+  }
+  const absoluteKey = value => typeof value === 'string' && path.isAbsolute(value) ? pathKey(path.resolve(value)) : null;
+  const folder = absoluteKey(options.folder), selected = absoluteKey(options.selectedPath);
+  const preserve = options.preserveUnchanged === true;
+  const inScope = key => folder && (options.recursive === true ? within(folder, key) : path.dirname(key) === folder);
+  const mustClear = ({ fileKey }) => (selected && fileKey === selected) || (!preserve && inScope(fileKey));
+  cancelPending(mustClear);
+  // Dependencies are unknown until the worker replies. Remember only scopes
+  // crossed by live decodes, coalescing repeated refreshes of the same folder.
+  if (folder) {
+    const scope = JSON.stringify([folder, options.recursive === true]);
+    for (const entry of pending.values()) {
+      entry.refreshed = true;
+      if (!preserve || !entry.refreshes.has(scope)) entry.refreshes.set(scope, { inScope, preserve });
+    }
+  }
+  let cleared = 0;
+  const checks = new Map();
+  for (const [key, entry] of cache) {
+    const local = inScope(entry.fileKey);
+    const related = local ? entry.dependencies : entry.dependencies.filter(dep => inScope(pathKey(dep.path)));
+    if (mustClear(entry) || (!preserve && related.length) ||
+        (local && (entry.result.kind === 'unavailable' || entry.result.thumbFailed))) {
+      cleared += evict(key, entry);
+    } else if (local || related.length) {
+      // Share metadata checks across thumbnails, details and archive pages.
+      for (const dep of local ? [entry.source, ...related] : related) {
+        if (!checks.has(dep.path)) checks.set(dep.path, []);
+        checks.get(dep.path).push({ key, entry, dep });
+      }
+    }
+  }
+  const files = [...checks.keys()];
+  for (let i = 0; i < files.length; i += 16) {
+    await Promise.all(files.slice(i, i + 16).map(async file => {
+      const stat = await readMetadata(file);
+      for (const { key, entry, dep } of checks.get(file)) {
+        if (!metadataMatches(dep, stat)) cleared += evict(key, entry);
+      }
+    }));
+  }
+  return { cleared, remaining: cache.size };
+}
 
 async function authorizeLocation(input, bookmarkRoot, allowMissingBookmark = false) {
   if (!bookmarkRoot) return library.authorize(input);
@@ -201,15 +315,56 @@ function clearWorkerPids(worker) {
   workerPids.delete(worker);
 }
 
+function removeWorker(worker) {
+  clearTimeout(worker.idleTimer);
+  clearWorkerPids(worker);
+  workers.delete(worker);
+  const index = idleWorkers.indexOf(worker);
+  if (index >= 0) idleWorkers.splice(index, 1);
+  worker.stdout.unpipe(process.stderr);
+  worker.stderr.unpipe(process.stderr);
+}
+
+function retireWorker(worker) {
+  removeWorker(worker);
+  if (worker.threadId === -1) return Promise.resolve();
+  retiring.add(worker);
+  // An exit event can precede settlement of terminate(). Count the worker
+  // against the live limit until it actually stops, even after a rejection.
+  return new Promise(resolve => {
+    const stopped = () => {
+      worker.off('exit', stopped);
+      retiring.delete(worker);
+      resolve();
+    };
+    worker.once('exit', stopped);
+    worker.terminate().then(stopped, () => {});
+  });
+}
+
+function trackCleanup(task) {
+  cleanups.add(task);
+  task.finally(() => cleanups.delete(task));
+}
+
+function parkWorker(worker) {
+  idleWorkers.push(worker);
+  worker.idleTimer = setTimeout(() => trackCleanup(retireWorker(worker)), idleTimeout).unref();
+}
+
 function acquireWorker() {
   while (idleWorkers.length) {
     const candidate = idleWorkers.pop();
+    clearTimeout(candidate.idleTimer);
+    candidate.idleTimer = null;
     if (workers.has(candidate)) return candidate;
   }
+  if (workers.size + retiring.size >= maxLiveWorkers) return null;
   const worker = new Worker(path.join(__dirname, 'preview-worker.cjs'), { resourceLimits: { maxOldGenerationSizeMb: 256 }, stdout: true, stderr: true });
   // Decoder diagnostics must never share the private JSON protocol stream.
   worker.stdout.pipe(process.stderr, { end: false }); worker.stderr.pipe(process.stderr, { end: false });
   workers.add(worker);
+  worker.completedJobs = 0;
   workerPids.set(worker, new Set());
   worker.on('message', message => {
     if (message?.type !== 'worker-process' || !Number.isInteger(message.pid) || message.pid <= 0) return;
@@ -218,20 +373,14 @@ function acquireWorker() {
     else if (pids) pids.add(message.pid);
     else killPid(message.pid);
   });
-  const removeWorker = () => {
-    clearWorkerPids(worker);
-    workers.delete(worker);
-    const index = idleWorkers.indexOf(worker);
-    if (index >= 0) idleWorkers.splice(index, 1);
-  };
-  worker.on('error', removeWorker);
-  worker.on('exit', removeWorker);
+  worker.once('error', () => removeWorker(worker));
+  worker.once('exit', () => removeWorker(worker));
   return worker;
 }
 
 function runQueued() {
-  while (active < 3 && queue.length) {
-    const job = queue.shift();
+  while (active < maxWorkers && (detailQueue.length || thumbnailQueue.length)) {
+    const job = detailQueue.shift() || thumbnailQueue.shift();
     active++;
     job.run().finally(() => { active--; runQueued(); });
   }
@@ -248,9 +397,11 @@ function canceledResult() {
 }
 
 function extract(filePath, extraOptions = {}, stale, signal = requestSignal.getStore()) {
+  const queue = extraOptions.thumbnail === true ? thumbnailQueue : detailQueue;
   const isCanceled = () => quitting || signal?.aborted || stale?.();
   const options = { ghostscript, root: library.root, language: settings.data.language || 'system', systemLocale: config.systemLocale,
-    locale: activeLocale(), hasMediaProtocol: config.hasMediaProtocol === true, ...extraOptions };
+    locale: activeLocale(), hasMediaProtocol: config.hasMediaProtocol === true,
+    hasNativeShellThumbnail: config.hasNativeShellThumbnail === true, ...extraOptions };
   return new Promise(resolve => {
     const cancel = () => {
       signal?.removeEventListener('abort', cancelQueued);
@@ -271,11 +422,13 @@ function extract(filePath, extraOptions = {}, stale, signal = requestSignal.getS
       let worker;
       try { worker = acquireWorker(); }
       catch { resolve({ kind: 'unavailable', reason: t("미리보기 처리를 완료하지 못했습니다.") }); done(); return; }
+      // Do not cache a transient failure when both generations are still alive.
+      if (!worker) { cancel(); done(); return; }
       const jobId = nextJobId++;
       const childPids = new Set(), archiveDirectories = new Set();
       let settled = false;
       const cleanupDirectories = async () => {
-        for (const directory of archiveDirectories) await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
+        for (const directory of archiveDirectories) await fs.rm(directory, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
       };
       const finish = (result, healthy = false) => {
         if (settled) return;
@@ -283,21 +436,22 @@ function extract(filePath, extraOptions = {}, stale, signal = requestSignal.getS
         runningPreviews.delete(cancelIfStale);
         signal?.removeEventListener('abort', cancelIfStale);
         clearTimeout(timer);
-        worker.off('message', onMessage);
         worker.off('error', onError);
         worker.off('exit', onExit);
         for (const pid of childPids) { killPid(pid); archiveProcesses.delete(pid); }
         let cleanup;
-        if (healthy && !quitting && idleWorkers.length < 3) {
-          idleWorkers.push(worker);
+        if (healthy && !quitting && ++worker.completedJobs < maxWorkerJobs && idleWorkers.length < maxWorkers) {
+          worker.off('message', onMessage);
+          parkWorker(worker);
           cleanup = cleanupDirectories();
         } else {
-          clearWorkerPids(worker);
-          workers.delete(worker);
-          cleanup = worker.terminate().catch(() => {}).then(cleanupDirectories);
+          // A PID or scratch registration can race cancellation. Drain until exit.
+          cleanup = retireWorker(worker).then(() => {
+            worker.off('message', onMessage);
+            return cleanupDirectories();
+          });
         }
-        cleanups.add(cleanup);
-        cleanup.finally(() => cleanups.delete(cleanup));
+        trackCleanup(cleanup);
         resolve(result && typeof result === 'object' ? result : { kind: 'unavailable', reason: t("미리보기 처리를 완료하지 못했습니다.") });
         done();
       };
@@ -307,8 +461,24 @@ function extract(filePath, extraOptions = {}, stale, signal = requestSignal.getS
       signal?.addEventListener('abort', cancelIfStale);
       const onMessage = message => {
         if (message?.type === 'worker-process') return;
+        if (message?.type === 'shell-thumbnail-request') {
+          const reply = data => {
+            if (settled || quitting) return;
+            try { worker.postMessage({ type: 'shell-thumbnail-reply', reqId: message.reqId, data: data || null }); } catch {}
+          };
+          if (!native || isCanceled() || typeof message.filePath !== 'string') {
+            reply(null);
+            return;
+          }
+          Promise.resolve(native('shell-thumbnail', { path: message.filePath })).then(
+            res => reply(typeof res?.data === 'string' && res.data ? res.data : null),
+            () => reply(null),
+          );
+          return;
+        }
         if (message?.type === 'archive-process' && Number.isInteger(message.pid) && message.pid > 0) {
-          if (message.running) { childPids.add(message.pid); archiveProcesses.add(message.pid); }
+          if (settled && message.running) killPid(message.pid);
+          else if (message.running) { childPids.add(message.pid); archiveProcesses.add(message.pid); }
           else { childPids.delete(message.pid); archiveProcesses.delete(message.pid); }
         } else if (message?.type === 'archive-directory' && typeof message.path === 'string') {
           const directory = path.resolve(message.path);
@@ -335,24 +505,55 @@ function extract(filePath, extraOptions = {}, stale, signal = requestSignal.getS
   });
 }
 
-async function dependenciesCurrent(dependencies = []) {
-  for (const dependency of dependencies) {
-    try {
-      const stat = await fs.stat(dependency.path);
-      if (stat.size !== dependency.size || stat.mtimeMs !== dependency.modified) return false;
-    } catch { return false; }
+async function readMetadata(file) {
+  try { return await fs.stat(file); }
+  catch (error) { return error.code === 'ENOENT' ? null : undefined; }
+}
+
+function metadataMatches(dep, stat) {
+  if (dep.missing) return stat === null;
+  return Boolean(stat && stat.size === dep.size && stat.mtimeMs === dep.modified &&
+    (dep.directory ? stat.isDirectory() : stat.isFile()));
+}
+
+async function dependenciesCurrent(dependencies) {
+  for (let i = 0; i < dependencies.length; i += 16) {
+    const checks = await Promise.all(dependencies.slice(i, i + 16).map(async dep =>
+      metadataMatches(dep, await readMetadata(dep.path))));
+    if (!checks.every(Boolean)) return false;
   }
   return true;
 }
 
+function refreshChecks(entry, source, result) {
+  const checks = new Set();
+  const dependencies = result.dependencies || [];
+  for (const { inScope, preserve } of entry.refreshes.values()) {
+    if (inScope(entry.fileKey)) {
+      if (!preserve || result.kind === 'unavailable' || result.thumbFailed) return null;
+      checks.add(source);
+      for (const dep of dependencies) checks.add(dep);
+    } else {
+      for (const dep of dependencies) {
+        if (!inScope(pathKey(dep.path))) continue;
+        if (!preserve) return null;
+        checks.add(dep);
+      }
+    }
+  }
+  entry.refreshes.clear();
+  return [...checks];
+}
+
 // A model may have rewritten resources, and an animation may be a companion
 // image. Compare in bounded chunks before substituting a URL to the original.
-async function matchesOriginal(file, payload) {
+async function matchesOriginal(file, payload, fileSize, isCanceled) {
   const encoded = typeof payload === 'string';
   const header = encoded && /^data:image\/(?:gif|webp|png);base64,/.exec(payload);
   if (encoded && !header) return false;
   const data = encoded ? payload.slice(header[0].length) : Buffer.from(payload.buffer, payload.byteOffset, payload.byteLength);
   const length = encoded ? Buffer.byteLength(data, 'base64') : data.length;
+  if (length !== fileSize || isCanceled()) return false;
   let handle;
   try {
     handle = await fs.open(file, 'r');
@@ -360,6 +561,7 @@ async function matchesOriginal(file, payload) {
     // A multiple of three keeps each base64 slice aligned to full input bytes.
     const chunk = Buffer.allocUnsafe(Math.min(192 * 1024, length));
     for (let offset = 0; offset < length; offset += chunk.length) {
+      if (isCanceled()) return false;
       const part = chunk.subarray(0, Math.min(chunk.length, length - offset));
       for (let filled = 0; filled < part.length;) {
         const { bytesRead } = await handle.read(part, filled, part.length - filled, offset + filled);
@@ -397,14 +599,25 @@ function waitForPreview(entry, signal) {
 }
 
 async function preview(input, forceOrOptions = false, archiveEntryIndex) {
+  // No cache key exists until authorization and stat complete. Keep invalidations
+  // local to live requests so visiting many folders doesn't grow a version map.
+  const request = { fileKey: typeof input === 'string' ? pathKey(path.resolve(input)) : '', canceled: false, order: ++previewOrder };
+  preparing.add(request);
+  try { return await loadPreview(input, forceOrOptions, archiveEntryIndex, request); }
+  finally { preparing.delete(request); }
+}
+
+async function loadPreview(input, forceOrOptions, archiveEntryIndex, request) {
   const signal = requestSignal.getStore();
   const opts = typeof forceOrOptions === 'boolean' ? { force: forceOrOptions } : forceOrOptions || {};
-  const options = { fullResolution: Boolean(opts.fullResolution), preferSheet: Boolean(opts.preferSheet), thumbnail: Boolean(opts.thumbnail) };
+  const options = { fullResolution: Boolean(opts.fullResolution), preferSheet: Boolean(opts.preferSheet), thumbnail: opts.thumbnail === true };
   if (archiveEntryIndex === undefined) archiveEntryIndex = opts.archiveEntryIndex;
   const version = library.rootVersion;
   const generation = cacheGeneration, pSeq = previewSeq;
-  const stale = () => version !== library.rootVersion || generation !== cacheGeneration || pSeq !== previewSeq || quitting;
+  const stale = () => request.canceled || version !== library.rootVersion || generation !== cacheGeneration || pSeq !== previewSeq || quitting;
   const filePath = await library.authorize(input);
+  const fileKey = request.fileKey = pathKey(filePath);
+  if (stale() || signal?.aborted) return canceledResult();
   const ext = path.extname(filePath).slice(1).toLowerCase();
   if (AUDIO_EXTS.has(ext)) options.includeAudio = !config.hasMediaProtocol && Boolean(opts.interactive);
   if (archiveEntryIndex !== undefined) {
@@ -413,37 +626,45 @@ async function preview(input, forceOrOptions = false, archiveEntryIndex) {
   }
   const stat = await fs.stat(filePath);
   if (!stat.isFile()) throw new Error(t("파일을 선택해 주세요."));
-  const prefix = `${cacheGeneration}:${filePath}:`;
-  const key = `${prefix}${stat.size}:${stat.mtimeMs}:${JSON.stringify(options)}`;
+  const key = `${generation}:${filePath}:${stat.size}:${stat.mtimeMs}:${JSON.stringify(options)}`;
   if (stale() || signal?.aborted) return canceledResult();
   if (opts.force) {
-    // Let an older request finish before replacing its result for this one file.
-    for (const [pendingKey, entry] of pending) {
-      if (pendingKey.startsWith(prefix)) await waitForPreview(entry, signal).catch(() => {});
-      if (stale() || signal?.aborted) return canceledResult();
-    }
+    cancelPending(entry => entry.order < request.order && entry.fileKey === fileKey, request.order);
     for (const [cacheKey, entry] of cache) {
-      if (cacheKey === key || cacheKey.startsWith(prefix)) { cacheBytes -= entry.size; cache.delete(cacheKey); }
-    }
-  } else {
-    if (cache.has(key)) {
-      const hit = cache.get(key);
-      if (await dependenciesCurrent(hit.result.dependencies) && cache.get(key) === hit) {
-        cache.delete(key); cache.set(key, hit);
-        return stale() || signal?.aborted ? canceledResult() : hit.result;
-      }
-      if (cache.get(key) === hit) { cache.delete(key); cacheBytes -= hit.size; }
+      if (entry.order < request.order && entry.fileKey === fileKey) evict(cacheKey, entry);
     }
   }
+  while (cache.has(key)) {
+    const hit = cache.get(key);
+    if ((!hit.dependencies.length || await dependenciesCurrent(hit.dependencies)) && cache.get(key) === hit) {
+      cache.delete(key); cache.set(key, hit);
+      return stale() || signal?.aborted ? canceledResult() : hit.result;
+    }
+    evict(key, hit);
+    if (stale() || signal?.aborted) return canceledResult();
+  }
   if (stale() || signal?.aborted) return canceledResult();
+  preparing.delete(request);
   const existing = pending.get(key);
-  if (!opts.force && existing && !existing.controller.signal.aborted) return waitForPreview(existing, signal);
-  const entry = { controller: new AbortController(), waiters: 0 };
+  if (existing && !existing.controller.signal.aborted) {
+    const joinedAfterRefresh = existing.refreshed;
+    const result = await waitForPreview(existing, signal);
+    // A late subscriber may have joined an older decode before a delayed
+    // regeneration finished its stat. Only that subscriber follows the replacement.
+    const followReplacement = existing.replacedBy !== undefined && existing.replacedBy < request.order;
+    if (result !== retryPreview && !followReplacement) return result;
+    if ((!joinedAfterRefresh && !followReplacement) || stale() || signal?.aborted) return canceledResult();
+    preparing.add(request);
+    return loadPreview(input, { ...opts, force: false }, archiveEntryIndex, request);
+  }
+  const entry = { filePath, fileKey, order: request.order, controller: new AbortController(), waiters: 0,
+    refreshed: false, refreshes: new Map() };
+  const source = { path: filePath, size: stat.size, modified: stat.mtimeMs };
   const decodeSignal = entry.controller.signal;
   const isCanceled = () => stale() || decodeSignal.aborted;
   const decode = extra => extract(filePath, { ...options, ...extra }, stale, decodeSignal);
   entry.promise = decode().then(async result => {
-    if (isCanceled()) return result;
+    if (isCanceled()) return canceledResult();
     const archive = result.archiveEntry ? result : null;
     if (result.kind === 'fla') result = await renderFla(result, isCanceled) || (isCanceled() ? canceledResult() : await decode({ skipFlaRender: true }));
     if (result.kind === 'swf') result = await renderSwf(result, isCanceled) || (isCanceled() ? canceledResult() : await decode({ skipSwfRender: true }));
@@ -452,27 +673,39 @@ async function preview(input, forceOrOptions = false, archiveEntryIndex) {
         entries: archive.archiveEntries, index: archive.archiveEntryIndex, count: archive.archiveEntryCount,
       });
     }
+    if (isCanceled()) return canceledResult();
     if (config.hasMediaProtocol && !archive && !result.streamMedia) {
       let originalBytes = result.kind === 'pdf';
       if (result.kind === 'model3d' && result.bytes) {
         originalBytes = ['stl', 'fbx'].includes(ext) ||
-          (['glb', 'vrm'].includes(ext) && await matchesOriginal(filePath, result.bytes));
+          (['glb', 'vrm'].includes(ext) && await matchesOriginal(filePath, result.bytes, stat.size, isCanceled));
       }
       if (result.bytes && originalBytes) {
         delete result.bytes;
         result.streamMedia = true;
       } else if (result.kind === 'image' && result.animated && ['gif', 'webp', 'png', 'apng'].includes(ext) &&
-          typeof result.dataUrl === 'string' && await matchesOriginal(filePath, result.dataUrl)) {
+          typeof result.dataUrl === 'string' && await matchesOriginal(filePath, result.dataUrl, stat.size, isCanceled)) {
         delete result.dataUrl;
         result.streamMedia = true;
       }
     }
+    if (isCanceled()) return canceledResult();
+    // Another refresh can arrive while stat is pending. Drain the new scopes
+    // before publishing, without yielding between the last check and cache.set.
+    while (entry.refreshes.size) {
+      const checks = refreshChecks(entry, source, result);
+      const valid = checks && (!checks.length || await dependenciesCurrent(checks));
+      if (isCanceled()) return canceledResult();
+      if (!valid) return retryPreview;
+    }
     // Raw documents, model buffers and expanded mesh arrays are short-lived.
-    if ((result.streamMedia || (result.kind !== 'pdf' && result.kind !== 'model3d')) && !result.canceled && !isCanceled()) {
-      if (cache.has(key)) cacheBytes -= cache.get(key).size;
+    if ((result.streamMedia || (result.kind !== 'pdf' && result.kind !== 'model3d')) && !result.canceled) {
+      const limit = 64 * 1024 * 1024;
       const size = estimateSize(result);
-      cache.set(key, { result, size }); cacheBytes += size;
-      while ((cacheBytes > 64 * 1024 * 1024 || cache.size > 150) && cache.size > 0) {
+      if (size > limit) return result;
+      if (cache.has(key)) evict(key, cache.get(key));
+      cache.set(key, { filePath, fileKey, order: entry.order, source, dependencies: result.dependencies || [], result, size }); cacheBytes += size;
+      while (cacheBytes > limit || cache.size > 150) {
         const oldest = cache.keys().next().value;
         cacheBytes -= cache.get(oldest).size; cache.delete(oldest);
       }
@@ -480,7 +713,8 @@ async function preview(input, forceOrOptions = false, archiveEntryIndex) {
     return result;
   }).finally(() => { if (pending.get(key) === entry) pending.delete(key); });
   pending.set(key, entry);
-  return waitForPreview(entry, signal);
+  const result = await waitForPreview(entry, signal);
+  return result === retryPreview ? canceledResult() : result;
 }
 
 async function findGhostscript() {
@@ -557,27 +791,47 @@ async function findGhostscript() {
   });
   handle('cancel-list', () => cancelList(true));
   handle('list', async (input, options) => {
-    const directoriesOnly = options === true || options?.directoriesOnly === true;
+    const caller = requestSignal.getStore();
     const recursive = options?.recursive === true;
+    const unsupportedOnly = recursive && options?.unsupportedOnly === true;
+    const supportedOnly = recursive && !unsupportedOnly && options?.supportedOnly === true;
+    const directoriesOnly = !recursive && (options === true || options?.directoriesOnly === true);
+    const stream = !directoriesOnly && options?.stream === true;
     const locale = options?.locale ?? activeLocale();
-    if (!recursive && directoriesOnly) {
-      if (scan && options.listId !== undefined && options.listId !== scan.listId) cancelList(false);
-      return library.list(input, { directoriesOnly: true, locale });
-    }
-    const scopePath = typeof input === 'string' && input ? pathKey(path.resolve(input)) : null;
-    const switchedFolder = Boolean(lastListScope && (scopePath !== lastListScope.path || recursive !== lastListScope.recursive));
-    cancelList(switchedFolder);
-    lastListScope = { path: scopePath, recursive };
-    const seq = listSeq;
-    const signal = scan = { aborted: false, listId: options?.listId };
+    const signal = { aborted: Boolean(caller?.aborted), listId: options?.listId };
+    const abort = () => { signal.aborted = true; };
+    const check = () => { if (signal.aborted) throw new Error(t("폴더 탐색이 취소되었습니다.")); };
+    check();
+    caller?.addEventListener('abort', abort, { once: true });
     try {
-      const result = await library.list(input, { recursive, supportedOnly: options?.supportedOnly === true, signal, locale });
-      if (seq === listSeq) {
-        lastListScope = { path: pathKey(result.path), recursive };
+      if (directoriesOnly) {
+        if (scan && signal.listId !== undefined && signal.listId !== scan.listId) cancelList(false);
+      } else {
+        const scopePath = typeof input === 'string' && input ? pathKey(path.resolve(input)) : null;
+        const switchedScope = Boolean(lastListScope && (scopePath !== lastListScope.path
+          || recursive !== lastListScope.recursive || unsupportedOnly !== lastListScope.unsupportedOnly));
+        cancelList(switchedScope);
+        lastListScope = { path: scopePath, recursive, unsupportedOnly };
+        scan = signal;
+      }
+      const seq = listSeq;
+      const result = await library.list(input, {
+        directoriesOnly, recursive, supportedOnly, unsupportedOnly, signal, locale, listId: signal.listId,
+        onChunk: stream && native ? payload => {
+          if (signal.aborted || seq !== listSeq || quitting) return;
+          Promise.resolve(native('list-progress', payload)).catch(() => {});
+        } : undefined,
+      });
+      check();
+      if (!directoriesOnly && seq === listSeq) {
+        lastListScope = { path: pathKey(result.path), recursive, unsupportedOnly };
         watchFolder(result.path, recursive);
       }
       return result;
-    } finally { if (scan === signal) scan = null; }
+    } finally {
+      caller?.removeEventListener('abort', abort);
+      if (scan === signal) scan = null;
+    }
   });
   handle('bookmark-folders', async (root, input) => {
     if (typeof root !== 'string' || !settings.data.favorites.some(value => pathKey(value) === pathKey(root))) {
@@ -673,9 +927,12 @@ return {
     cancelList();
     stopWatching();
     for (const pid of archiveProcesses) { try { process.kill(pid); } catch {} }
-    for (const worker of workers) clearWorkerPids(worker);
-    await Promise.allSettled([...workers].map(worker => worker.terminate()));
-    await Promise.allSettled([...cleanups, orphanCleanup, settings.pending]);
+    const draining = Promise.allSettled([...workers].map(retireWorker).concat([...cleanups]));
+    let timer;
+    try {
+      await Promise.race([draining, new Promise(resolve => { timer = setTimeout(resolve, shutdownGrace); })]);
+    } finally { clearTimeout(timer); }
+    await Promise.allSettled([orphanCleanup, settings.pending]);
   },
 };
 }

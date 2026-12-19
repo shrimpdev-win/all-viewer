@@ -771,7 +771,16 @@ async function model3dPreview(filePath, options = {}) {
   try {
     const bytes = await readPreviewFile(filePath, 64 * MiB);
     const reader = companionReader(filePath, options, { totalBytes: (format === 'obj' ? 8 : 16) * MiB, maxFiles: 128 });
-    if (['glb', 'vrm', 'gltf'].includes(format)) return await gltfModel(format, bytes, reader);
+    if (['glb', 'vrm', 'gltf'].includes(format)) {
+      const result = await gltfModel(format, bytes, reader);
+      // Rewriting external URIs allocates a different buffer. Only stream the original view.
+      if (options.hasMediaProtocol && !options.archiveDepth && format !== 'gltf' &&
+          result.bytes.buffer === bytes.buffer && result.bytes.byteOffset === bytes.byteOffset && result.bytes.byteLength === bytes.length) {
+        delete result.bytes;
+        result.streamMedia = true;
+      }
+      return result;
+    }
     if (format === 'obj') return await objModel(bytes, reader);
     if (format === 'stl') return stlModel(bytes);
     if (format === 'pmx') return await pmxModel(bytes, reader);

@@ -13,12 +13,13 @@ const imageTypes = new Map(Object.entries({
 }));
 const rasterData = /^data:image\/(?:png|jpeg|jpg|gif|webp|avif|bmp);base64,[a-z0-9+/]+=*$/i;
 
-function createResourceReader({ filePath, root, archiveDepth = 0, dependencies = new Map() }, imageLimit = Infinity) {
+function createResourceReader({ filePath, root, archiveDepth = 0, dependencies = new Map(), cacheDependencies }, imageLimit = Infinity) {
   let images = 0, imageBytes = 0, styles = 0, attempts = 0;
   const totalLimit = Number.isFinite(imageLimit) ? imageLimit * 512 * 1024 : 2 * 1024 * 1024;
   async function read(src, style) {
     if (!filePath || !root || archiveDepth !== 0 || attempts >= 128) return null;
     if (style ? styles >= 10 : images >= imageLimit || imageBytes >= totalLimit) return null;
+    let target;
     try {
       const relative = decodeURIComponent(src.split(/[?#]/, 1)[0]);
       if (!relative || /^[\\/]/.test(relative) || /[\\:<>"|?*\x00-\x1f]/.test(relative)) return null;
@@ -26,7 +27,7 @@ function createResourceReader({ filePath, root, archiveDepth = 0, dependencies =
       if (parts.some(p => p !== '..' && p !== '.' && (/[ .]$/.test(p) || /^(?:con|nul|prn|aux|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i.test(p)))) return null;
       const ext = path.extname(relative).slice(1).toLowerCase();
       if (style ? ext !== 'css' : !imageTypes.has(ext)) return null;
-      const target = path.resolve(path.dirname(filePath), relative);
+      target = path.resolve(path.dirname(filePath), relative);
       if (!within(root, target)) return null;
       attempts++;
       if ((await fs.lstat(root)).isSymbolicLink()) return null;
@@ -40,12 +41,18 @@ function createResourceReader({ filePath, root, archiveDepth = 0, dependencies =
       if (!within(base, real)) return null;
       const stat = await fs.lstat(real);
       const limit = style ? 256 * 1024 : Math.min(512 * 1024, totalLimit - imageBytes);
-      if (!stat.isFile() || stat.size > limit) return null;
+      if (!stat.isFile()) return null;
+      const exceedsLimit = metadata => {
+        if (metadata.size <= limit) return false;
+        (cacheDependencies ?? dependencies).set(real, { path: real, size: metadata.size, modified: metadata.mtimeMs });
+        return true;
+      };
+      if (exceedsLimit(stat)) return null;
       const file = await fs.open(real, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
       try {
         const opened = await file.stat();
-        if (opened.dev !== stat.dev || opened.ino !== stat.ino || !opened.isFile() || opened.size > limit ||
-            !within(base, await fs.realpath(target))) return null;
+        if (opened.dev !== stat.dev || opened.ino !== stat.ino || !opened.isFile() ||
+            !within(base, await fs.realpath(target)) || exceedsLimit(opened)) return null;
         const bytes = Buffer.alloc(opened.size);
         let offset = 0;
         while (offset < bytes.length) {
@@ -62,7 +69,10 @@ function createResourceReader({ filePath, root, archiveDepth = 0, dependencies =
         imageBytes += offset;
         return 'data:image/' + imageTypes.get(ext) + ';base64,' + data.toString('base64');
       } finally { await file.close(); }
-    } catch { return null; }
+    } catch (error) {
+      if (target && error.code === 'ENOENT') cacheDependencies?.set(target, { path: target, missing: true });
+      return null;
+    }
   }
   return { image: src => read(src, false), stylesheet: src => read(src, true) };
 }

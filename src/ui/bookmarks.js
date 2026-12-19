@@ -18,7 +18,7 @@ export function createBookmarks({ api, icon, toast, getCurrent, onOpen, contextM
   function closeAfter(depth) {
     clearTimeout(hoverTimer);
     for (const entry of menus.splice(depth + 1)) {
-      entry.anchor?.setAttribute('aria-expanded', 'false'); entry.menu.remove();
+      entry.anchor?.setAttribute('aria-expanded', 'false'); entry.anchor?.removeAttribute('aria-controls'); entry.menu.remove();
     }
   }
   function close(focus = false) {
@@ -131,8 +131,9 @@ export function createBookmarks({ api, icon, toast, getCurrent, onOpen, contextM
     if (list.scrollWidth > $('#bookmarks-track').clientWidth) {
       overflow.hidden = false;
       let used = 0; const available = $('#bookmarks-track').clientWidth;
-      for (const row of rows) {
-        used += row.getBoundingClientRect().width + 6;
+      const widths = rows.map(row => row.getBoundingClientRect().width);
+      for (const [index, row] of rows.entries()) {
+        used += widths[index] + 6;
         if (used > available) { row.hidden = true; hidden.push(row.dataset.path); }
       }
     }
@@ -195,7 +196,7 @@ export function createBookmarks({ api, icon, toast, getCurrent, onOpen, contextM
   document.addEventListener('pointerdown', event => { if (!host.contains(event.target) && !event.target.closest('#bookmark-bar')) close(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && menus.length) { event.preventDefault(); close(true); } });
   new ResizeObserver(fit).observe($('#bookmarks-track'));
-  window.addEventListener('resize', close);
+  window.addEventListener('resize', () => close());
   $('#bookmark-bar').addEventListener('contextmenu', event => {
     contextMenu.show(event, [
       { label: t("현재 폴더 추가"), icon: 'star', disabled: !getCurrent() || busy, action: () => change('addFavorite', getCurrent()) },

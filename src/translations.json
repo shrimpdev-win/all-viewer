@@ -2114,6 +2114,31 @@
     "已保存的书签",
     "登録したブックマーク"
   ],
+  "현재 폴더 새로고침": [
+    "Refresh current folder",
+    "刷新当前文件夹",
+    "現在のフォルダーを更新"
+  ],
+  "현재 폴더 새로고침 (F5)": [
+    "Refresh current folder (F5)",
+    "刷新当前文件夹 (F5)",
+    "現在のフォルダーを更新 (F5)"
+  ],
+  "폴더 목록 새로고침": [
+    "Refresh folder list",
+    "刷新文件夹列表",
+    "フォルダー一覧を更新"
+  ],
+  "폴더 목록 새로고침 (Ctrl+Shift+R)": [
+    "Refresh folder list (Ctrl+Shift+R)",
+    "刷新文件夹列表 (Ctrl+Shift+R)",
+    "フォルダー一覧を更新 (Ctrl+Shift+R)"
+  ],
+  "현재 폴더의 모든 썸네일 다시 생성": [
+    "Regenerate all thumbnails in the current folder",
+    "重新生成当前文件夹中的所有缩略图",
+    "現在のフォルダー内のすべてのサムネイルを再生成"
+  ],
   "새로고침 (F5)": [
     "Refresh (F5)",
     "刷新 (F5)",
@@ -3993,5 +4018,95 @@
     "Large view pages/contents panel / always show the tools",
     "大图查看的页面/目录面板 / 始终显示工具",
     "拡大表示のページ/目次パネル / ツールを常に表示"
+  ],
+  "미리보기 미지원 형식": [
+    "Unsupported types",
+    "不可预览格式",
+    "プレビュー未対応形式"
+  ],
+  "다른 형식 필터와 함께 쓸 수 없습니다. 선택하면 미지원 파일만 표시합니다.": [
+    "Cannot be combined with other type filters. Selecting it shows unsupported files only.",
+    "不能与其他格式筛选同时使用。选中后仅显示不支持预览的文件。",
+    "他の形式フィルターとは併用できません。選択すると未対応のファイルだけを表示します。"
+  ],
+  "하위 폴더의 미지원 파일을 불러오는 중…": [
+    "Loading unsupported files from subfolders…",
+    "正在加载子文件夹中不支持的文件…",
+    "サブフォルダーの未対応ファイルを読み込み中…"
+  ],
+  "하위 지원 파일을 찾는 중… {0}개 · 폴더 {1}개 확인": [
+    "Finding supported files in subfolders… {0} found · {1} folders checked",
+    "正在查找子文件夹中支持的文件… 已找到 {0} 个 · 已检查 {1} 个文件夹",
+    "サブフォルダーの対応ファイルを検索中… {0} 件 · {1} フォルダーを確認"
+  ],
+  "하위 미지원 파일을 찾는 중… {0}개 · 폴더 {1}개 확인": [
+    "Finding unsupported files in subfolders… {0} found · {1} folders checked",
+    "正在查找子文件夹中不支持的文件… 已找到 {0} 个 · 已检查 {1} 个文件夹",
+    "サブフォルダーの未対応ファイルを検索中… {0} 件 · {1} フォルダーを確認"
+  ],
+  " · 일부만 표시": [
+    " · Partial list",
+    " · 仅显示部分",
+    " · 一部のみ表示"
+  ],
+  "하위 미지원 파일 {0}개{1}": [
+    "{0} unsupported files in subfolders{1}",
+    "{0} 个子文件夹不支持的文件{1}",
+    "サブフォルダーの未対応ファイル {0} 件{1}"
+  ],
+  "하위 폴더에서 미지원 파일을 찾는 중…": [
+    "Looking for unsupported files in subfolders…",
+    "正在子文件夹中查找不支持的文件…",
+    "サブフォルダーで未対応ファイルを検索中…"
+  ],
+  "하위 폴더를 살펴보는 중…": [
+    "Looking through subfolders…",
+    "正在查看子文件夹…",
+    "サブフォルダーを確認中…"
+  ],
+  "파일이 많으면 시간이 걸릴 수 있습니다. 찾는 대로 바로 표시합니다.": [
+    "Large folders can take a while. Files appear as soon as they are found.",
+    "文件较多时可能需要一些时间。找到的文件会立即显示。",
+    "ファイルが多いと時間がかかることがあります。見つかったファイルから順に表示します。"
+  ],
+  "하위 폴더 깊이 한도 도달": [
+    "Subfolder depth limit reached",
+    "已达子文件夹深度上限",
+    "サブフォルダーの深さの上限に到達"
+  ],
+  "하위 폴더 수 한도 도달": [
+    "Subfolder count limit reached",
+    "已达子文件夹数量上限",
+    "サブフォルダー数の上限に到達"
+  ],
+  "파일 {0}개 한도": [
+    "{0}-file limit",
+    "文件上限为 {0} 个",
+    "ファイル上限{0}件"
+  ],
+  "탐색이 중단되어 일부만 표시합니다": [
+    "The scan was interrupted, so only some files are shown",
+    "扫描已中断，仅显示部分文件",
+    "検索が中断されたため、一部のみ表示しています"
+  ],
+  "하위 미지원 파일만 표시 중": [
+    "Showing only unsupported files in subfolders",
+    "仅显示子文件夹中不支持的文件",
+    "サブフォルダーの未対応ファイルのみ表示中"
+  ],
+  "하위 폴더에 미지원 파일이 없습니다": [
+    "No unsupported files in subfolders",
+    "子文件夹中没有不支持的文件",
+    "サブフォルダーに未対応ファイルはありません"
+  ],
+  "이 폴더 아래의 파일은 모두 미리 볼 수 있습니다.": [
+    "Every file under this folder can be previewed.",
+    "此文件夹下的所有文件都可以预览。",
+    "このフォルダー以下のファイルはすべてプレビューできます。"
+  ],
+  "불러오는 중… {0}개": [
+    "Loading… {0} items",
+    "正在加载… {0} 项",
+    "読み込み中… {0} 件"
   ]
 }

@@ -31,7 +31,7 @@ const MAX_FILE = 64 * 1024 * 1024;
 const MAX_STREAM_PDF = 128 * 1024 * 1024;
 const PDF_MAGIC = Buffer.from('%PDF-');
 const MAX_PIXELS = 32 * 1024 * 1024;
-sharp.cache({ memory: 32, files: 0, items: 50 });
+sharp.cache({ memory: 16, files: 0, items: 32 });
 
 function invalidZip() { return new Error(t("압축 파일이 손상되었거나 지원하지 않는 압축 방식입니다.")); }
 function zipLimit() { return new Error(t("압축을 푼 크기가 미리보기 제한을 넘습니다.")); }
@@ -89,7 +89,44 @@ function zipName(bytes, flags) {
 
 function zipEntries(buffer, wanted = () => true, { onlyWanted = false } = {}) {
   const bytes = Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength);
-  const { start: directory, end, count } = zipDirectory(bytes);
+  // A binary ZIP comment can contain another EOCD signature. Prefer a
+  // complete comment, allowing a few trailing bytes from the writer.
+  const tail = bytes.subarray(-(22 + 0xffff));
+  const tailStart = bytes.length - tail.length;
+  let footer = -1, archiveEnd = -1;
+  for (let pos = tail.length - 22; pos >= 0; pos--) {
+    pos = tail.lastIndexOf('PK\x05\x06', pos);
+    if (pos < 0) break;
+    const end = tailStart + pos + 22 + tail.readUInt16LE(pos + 20);
+    const nonempty = tail.readUInt16LE(pos + 10) !== 0;
+    if (end > bytes.length || end < archiveEnd || (end === archiveEnd && !nonempty)) continue;
+    footer = tailStart + pos;
+    archiveEnd = end;
+    if (nonempty && end === bytes.length) break;
+  }
+  if (footer < 0) throw invalidZip();
+  const locator = footer - 20;
+  const zip64 = locator >= 0 && bytes.readUInt32LE(locator) === 0x07064b50;
+  let record = footer;
+  let directoryEnd = bytes.readUInt32LE(footer + 16) + bytes.readUInt32LE(footer + 12);
+  if (zip64) {
+    record = Number(bytes.readBigUInt64LE(locator + 8));
+    if (record + 56 > locator || bytes.readUInt32LE(record) !== 0x06064b50) throw invalidZip();
+    directoryEnd = Number(bytes.readBigUInt64LE(record + 48) + bytes.readBigUInt64LE(record + 40));
+  }
+  if (directoryEnd > record) throw invalidZip();
+  const padding = bytes.subarray(directoryEnd, record);
+  if (padding.includes('PK\x06\x06') || padding.includes('PK\x06\x07')) throw invalidZip();
+
+  // Keep the strict directory checks, including all ZIP64 cross-checks.
+  // Compact only the trailer on a private copy. Member offsets never change.
+  let archive = bytes.subarray(0, archiveEnd);
+  if (padding.length || archive.subarray(footer + 22).includes('PK\x05\x06')) {
+    archive = Buffer.concat([bytes.subarray(0, directoryEnd), bytes.subarray(record, footer + 22)]);
+    archive.writeUInt16LE(0, archive.length - 2);
+    if (zip64) archive.writeBigUInt64LE(BigInt(directoryEnd), locator - padding.length + 8);
+  }
+  const { start: directory, end, count } = zipDirectory(archive);
   const entries = Object.create(null);
   let cursor = directory;
   let total = 0;
@@ -104,22 +141,35 @@ function zipEntries(buffer, wanted = () => true, { onlyWanted = false } = {}) {
     const flags = bytes.readUInt16LE(cursor + 8);
     const method = bytes.readUInt16LE(cursor + 10);
     if (local + 30 > directory || bytes.readUInt32LE(local) !== 0x04034b50 || bytes.readUInt16LE(local + 26) !== nameLength ||
-        bytes.readUInt16LE(local + 6) !== flags || bytes.readUInt16LE(local + 8) !== method) throw invalidZip();
+        bytes.readUInt16LE(local + 8) !== method || (method !== 0 && method !== 8)) throw invalidZip();
+    // Compression hints, descriptor and UTF-8 flags may differ between headers.
+    const localFlags = bytes.readUInt16LE(local + 6);
+    if ((localFlags | flags) & 1) throw invalidZip();
     const name = bytes.subarray(cursor + 46, extraStart);
     const start = local + 30 + nameLength + bytes.readUInt16LE(local + 28);
     if (start + size > directory || !name.equals(bytes.subarray(local + 30, local + 30 + nameLength))) throw invalidZip();
-    const key = zipName(name, flags);
+    let key;
+    try { key = zipName(name, flags); }
+    catch { key = name.toString('utf8'); }
     const keep = wanted(key);
     if (keep || !onlyWanted) {
-      if ((flags & 1) || (method !== 0 && method !== 8)) throw invalidZip();
       const limit = Math.min(32 * 1024 * 1024, 128 * 1024 * 1024 - total);
       if (expected > limit || (!method && size > limit)) throw zipLimit();
+      const checksum = bytes.readUInt32LE(cursor + 16);
+      if (!((localFlags | flags) & 8)) {
+        const packed = bytes.readUInt32LE(local + 18), unpacked = bytes.readUInt32LE(local + 22);
+        if (bytes.readUInt32LE(local + 14) !== checksum || (packed !== 0xffffffff && packed !== size) ||
+            (unpacked !== 0xffffffff && unpacked !== expected)) throw invalidZip();
+      }
       let data = bytes.subarray(start, start + size);
       if (method === 8) {
-        try { data = inflateRawSync(data, { maxOutputLength: Math.max(1, expected) }); }
+        let inflated;
+        try { inflated = inflateRawSync(data, { maxOutputLength: Math.max(1, expected), info: true }); }
         catch (error) { throw error.code === 'ERR_BUFFER_TOO_LARGE' ? zipLimit() : invalidZip(); }
+        if (inflated.engine.bytesWritten !== size) throw invalidZip();
+        data = inflated.buffer;
       }
-      if (data.length !== expected || crc32(data) !== bytes.readUInt32LE(cursor + 16)) throw invalidZip();
+      if (data.length !== expected || crc32(data) !== checksum) throw invalidZip();
       total += data.length;
       if (keep) entries[key] = data;
     }
@@ -136,7 +186,7 @@ async function pngResult(input, source, originalWidth, originalHeight, fullResol
     width: info.width, height: info.height, originalWidth, originalHeight, fullResolution };
 }
 
-async function imageResult(bytes, source, { fullResolution = false, thumbnail = false } = {}) {
+async function imageResult(bytes, source, { fullResolution = false, thumbnail = false, streamOriginal = false } = {}) {
   const buffer = Buffer.isBuffer(bytes) ? bytes : ArrayBuffer.isView(bytes) ? Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength) : Buffer.from(bytes);
   if (buffer.length >= 54 && buffer.toString('ascii', 0, 2) === 'BM') {
     return rawResult(dibPixels(buffer.subarray(14), { pixelOffset: buffer.readUInt32LE(10) - 14 }), source, { fullResolution, thumbnail });
@@ -164,7 +214,8 @@ async function imageResult(bytes, source, { fullResolution = false, thumbnail = 
     const height = metadata.pageHeight || metadata.height;
     if (!metadata.width || !height || metadata.width * height > MAX_PIXELS) throw new Error(t("이미지 크기가 미리보기 제한을 넘습니다."));
     const format = metadata.format === 'png' ? 'APNG' : metadata.format.toUpperCase();
-    return { kind: 'image', dataUrl: `data:image/${metadata.format};base64,${buffer.toString('base64')}`, source: t("{0} · {1} 애니메이션 재생", source, format), width: originalWidth, height: originalHeight, originalWidth, originalHeight, fullResolution, animated: true, frames };
+    const payload = streamOriginal ? { streamMedia: true } : { dataUrl: `data:image/${metadata.format};base64,${buffer.toString('base64')}` };
+    return { kind: 'image', ...payload, source: t("{0} · {1} 애니메이션 재생", source, format), width: originalWidth, height: originalHeight, originalWidth, originalHeight, fullResolution, animated: true, frames };
   }
   return pngResult(input.rotate(), source, originalWidth, originalHeight, fullResolution, thumbnail);
 }
@@ -193,36 +244,7 @@ async function hwpPreview(buffer, renderImage = imageResult) {
 }
 
 async function workbookPreview(buffer) {
-  // Pass verified bytes to ExcelJS so a second parser cannot interpret the
-  // original directory, ZIP64 offsets or size declarations differently.
-  const members = zipEntries(buffer);
-  const validated = new (require('jszip'))();
-  for (const name of Object.keys(members)) {
-    validated.file(name, members[name], { createFolders: false, dir: name.endsWith('/') });
-  }
-  const ExcelJS = require('exceljs');
-  const book = new ExcelJS.Workbook();
-  const workbookBytes = await validated.generateAsync({ type: 'nodebuffer', compression: 'STORE' });
-  await book.xlsx.load(workbookBytes, { ignoreNodes: ['drawing', 'extLst', 'conditionalFormatting'] });
-  const sheets = book.worksheets.filter(sheet => sheet.state === 'visible').slice(0, 12).map(sheet => {
-    const rows = [];
-    const rowCount = Math.min(sheet.rowCount, 35), colCount = Math.min(Math.max(sheet.columnCount, 1), 12);
-    for (let row = 1; row <= rowCount; row++) {
-      const cells = [];
-      for (let col = 1; col <= colCount; col++) {
-        const cell = sheet.getCell(row, col);
-        let text = cell.text;
-        if (cell.value instanceof Date) text = cell.value.toISOString().slice(0, 10);
-        if (cell.value?.formula && cell.value.result === undefined) text = `=${cell.value.formula}`;
-        const color = value => /^[A-Fa-f0-9]{8}$/.test(value || '') ? `#${value.slice(2)}` : null;
-        cells.push({ text: String(text || '').slice(0, 300), bold: !!cell.font?.bold, color: color(cell.font?.color?.argb), fill: color(cell.fill?.fgColor?.argb) });
-      }
-      rows.push(cells);
-    }
-    return { name: sheet.name, rows, rowCount: sheet.rowCount, colCount: sheet.columnCount };
-  });
-  return { kind: 'sheet', sheets, source: t("셀 내용 미리보기 · 시트당 최대 35행 × 12열"),
-    note: t("최대 12개 시트 · 시트당 35행 × 12열 · 셀당 300자") + '\n' + t("차트·도형·정밀한 인쇄 배치는 생략됩니다. 수식은 저장된 결과를 표시합니다.") };
+  return require('./xlsx-preview.cjs').workbookPreview(buffer, zipEntries);
 }
 
 async function epsPreview(buffer, renderImage = imageResult, renderRaw = rawResult) {
@@ -317,7 +339,7 @@ async function shellThumbnail(filePath, signal) {
           if (error) reject(error);
           else {
             batch.ready = true;
-            batch.idle = setTimeout(batch.stop, 60000).unref();
+            batch.idle = setTimeout(batch.stop, 30000).unref();
             resolve(value);
           }
         } };
@@ -333,10 +355,17 @@ async function shellThumbnail(filePath, signal) {
   return stdout.trim();
 }
 
-async function windowsPreview(filePath, renderImage = imageResult, signal) {
+async function windowsPreview(filePath, renderImage = imageResult, signal, shellThumbnailFn) {
   if (process.platform !== 'win32') return null;
+  if (typeof shellThumbnailFn === 'function') {
+    try {
+      const encoded = await shellThumbnailFn(filePath, signal);
+      if (encoded) return await renderImage(Buffer.from(encoded, 'base64'), t("Windows 썸네일"));
+    } catch { signal?.throwIfAborted(); }
+    return null;
+  }
   const request = shellQueue.then(() => shellThumbnail(filePath, signal));
-  shellQueue = request.catch(() => {});
+  shellQueue = request.then(() => {}, () => {});
   try {
     const encoded = await request;
     if (encoded) return await renderImage(Buffer.from(encoded, 'base64'), t("Windows 썸네일"));
@@ -359,7 +388,7 @@ async function ghostscriptPreview(filePath, executable, renderImage = imageResul
   }
 }
 
-async function sidecarPreview(filePath, root, renderImage = imageResult) {
+async function sidecarPreview(filePath, root, renderImage, cacheDependencies) {
   const extLength = path.extname(filePath).length;
   const stem = extLength ? filePath.slice(0, -extLength) : filePath;
   for (const ext of ['.png', '.jpg', '.jpeg', '.webp']) {
@@ -367,10 +396,17 @@ async function sidecarPreview(filePath, root, renderImage = imageResult) {
     try {
       const resolved = await fs.realpath(candidate);
       if (!within(root, resolved) || path.relative(candidate, resolved) !== '') continue;
+      if (cacheDependencies) {
+        const stat = await fs.stat(resolved);
+        cacheDependencies.set(candidate, { path: resolved, size: stat.size, modified: stat.mtimeMs });
+      }
       const bytes = await readPreviewFile(candidate, MAX_FILE);
       if (path.relative(resolved, await fs.realpath(candidate)) !== '') continue;
       return await renderImage(bytes, t("같은 이름의 이미지 파일"));
-    } catch { /* Optional companion image. */ }
+    } catch (error) {
+      // A higher-priority sibling can appear after a lower-priority match was cached.
+      if (error.code === 'ENOENT') cacheDependencies?.set(candidate, { path: candidate, missing: true });
+    }
   }
   return null;
 }
@@ -389,7 +425,7 @@ async function readHeader(filePath) {
   } finally { await handle.close(); }
 }
 
-async function createPreview(filePath, { ghostscript = null, native = true, root = path.dirname(filePath), skipFlaRender = false, skipSwfRender = false, archiveDepth = 0, fullResolution = false, thumbnail = false, hasMediaProtocol = false, preferSheet = false, includeAudio = true, signal, locale } = {}) {
+async function createPreview(filePath, { ghostscript = null, native = true, root = path.dirname(filePath), skipFlaRender = false, skipSwfRender = false, archiveDepth = 0, fullResolution = false, thumbnail = false, hasMediaProtocol = false, preferSheet = false, includeAudio = true, signal, locale, cacheDependencies, shellThumbnail: shellThumbnailFn } = {}) {
   signal?.throwIfAborted();
   const stat = await fs.stat(filePath);
   if (!stat.isFile()) return { kind: 'unavailable', reason: t("파일을 선택해 주세요.") };
@@ -401,23 +437,24 @@ async function createPreview(filePath, { ghostscript = null, native = true, root
   }
   const model3 = filePath.toLowerCase().endsWith('.model3.json');
   if (!model3 && isTextFile(filePath) && !VIDEO_EXTS.has(ext)) {
-    try { return await textPreview(filePath, { root, archiveDepth, locale }); }
+    try { return await textPreview(filePath, { root, archiveDepth, locale, cacheDependencies }); }
     catch (error) { return { kind: 'unavailable', reason: error.message }; }
   }
   const imageOptions = { fullResolution, thumbnail };
+  const companionOptions = { root, archiveDepth, cacheDependencies };
   const renderImage = (bytes, source) => imageResult(bytes, source, imageOptions);
   const renderRaw = (pixels, source) => rawResult(pixels, source, imageOptions);
   let oversized = false;
   async function decode() {
-    if (model3 || ['moc3', 'cmo3', 'can3'].includes(ext)) return live2dPreview(filePath, { root, archiveDepth }, renderImage);
-    if (SUBCULTURE_EXTS.has(ext)) return spinePreview(filePath, { root, archiveDepth });
+    if (model3 || ['moc3', 'cmo3', 'can3'].includes(ext)) return live2dPreview(filePath, companionOptions, renderImage);
+    if (SUBCULTURE_EXTS.has(ext)) return spinePreview(filePath, companionOptions);
     if (ext === 'sut') return sutPreview(filePath, renderImage);
     if (AUDIO_EXTS.has(ext)) return audioPreview(filePath, ext, { includeAudio, signal });
     if (ext === 'unitypackage') return unityPackagePreview(filePath);
     if (GAME_ASSET_EXTS.has(ext)) return unrealAssetPreview(filePath, renderImage, renderRaw);
     if (TEXTURE_EXTS.has(ext)) return texturePreview(filePath, renderRaw);
     if (ext === 'blend') return blendPreview(filePath, renderImage, renderRaw);
-    if (MODEL3D_EXTS.has(ext)) return model3dPreview(filePath, { root, archiveDepth });
+    if (MODEL3D_EXTS.has(ext)) return model3dPreview(filePath, { ...companionOptions, hasMediaProtocol });
     if (ext === 'ts') {
       const header = await readHeader(filePath);
       const transportStream = (header.length >= 376 && header[0] === 0x47 && header[188] === 0x47) ||
@@ -465,7 +502,10 @@ async function createPreview(filePath, { ghostscript = null, native = true, root
     if (['ico', 'cur'].includes(ext)) return await iconPreview(bytes, renderImage, renderRaw);
     if (ext === 'tga') return await renderRaw(tgaPixels(bytes), t("TGA 이미지"));
     if (ext === 'dib') return await renderRaw(dibPixels(bytes), t("DIB 이미지"));
-    if (IMAGE_EXTS.has(ext)) return await renderImage(bytes, ext === 'gif' ? t("GIF 미리보기") : t("이미지 미리보기"));
+    if (IMAGE_EXTS.has(ext)) {
+      const streamOriginal = hasMediaProtocol && !archiveDepth && ['gif', 'webp', 'png', 'apng'].includes(ext);
+      return imageResult(bytes, ext === 'gif' ? t("GIF 미리보기") : t("이미지 미리보기"), { ...imageOptions, streamOriginal });
+    }
     if (ext === 'pdf' || (ext === 'ai' && bytes.subarray(0, 1024).includes(PDF_MAGIC))) {
       return { kind: 'pdf', bytes: view(), source: ext === 'ai' ? t("AI PDF 호환 미리보기 · 첫 페이지") : t("PDF 첫 페이지") };
     }
@@ -495,9 +535,9 @@ async function createPreview(filePath, { ghostscript = null, native = true, root
   const unavailableResult = result?.kind === 'unavailable' ? result : null;
   if (result && !unavailableResult) return result;
   result = null;
-  if (native) result = await windowsPreview(filePath, renderImage, signal);
+  if (native) result = await windowsPreview(filePath, renderImage, signal, shellThumbnailFn);
   if (!result && ['eps', 'ai'].includes(ext)) result = await ghostscriptPreview(filePath, ghostscript, renderImage, signal);
-  if (!result && !archiveDepth) result = await sidecarPreview(filePath, root, renderImage);
+  if (!result && !archiveDepth) result = await sidecarPreview(filePath, root, renderImage, cacheDependencies);
   if (result || unavailableResult) return result || unavailableResult;
   const reasons = {
     tdts: t("TDTS 타임시트를 읽을 수 없습니다. 파일에 유효한 타임라인이 있는지 확인해 주세요."),

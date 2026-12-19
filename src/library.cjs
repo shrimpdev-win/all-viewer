@@ -23,11 +23,16 @@ const SUPPORTED = new Set([...IMAGE_EXTS, ...DOCUMENT_EXTS, ...VIDEO_EXTS, ...TE
 function isTextFile(name) { return TEXT_EXTS.has(path.extname(name).slice(1).toLowerCase()) || TEXT_NAMES.has(path.basename(name).toLowerCase()); }
 const sortOptions = { numeric: true, sensitivity: 'base' };
 const koreanCollator = new Intl.Collator('ko', sortOptions);
+const collators = new Map();
 function listCollator(locale) {
-  if (typeof locale === 'string' && locale !== 'system') {
-    try { return new Intl.Collator(locale, sortOptions); } catch { /* Invalid locale. */ }
+  if (typeof locale !== 'string' || locale === 'system' || locale === 'ko' || locale.length > 128) return koreanCollator;
+  if (!collators.has(locale)) {
+    let collator;
+    try { collator = new Intl.Collator(locale, sortOptions); } catch { return koreanCollator; }
+    if (collators.size >= 16) collators.delete(collators.keys().next().value);
+    collators.set(locale, collator);
   }
-  return koreanCollator;
+  return collators.get(locale);
 }
 
 function within(root, candidate) {
@@ -39,6 +44,18 @@ function visibleEntry(entry) {
   const lower = entry.name.toLowerCase();
   return !entry.name.startsWith('.') && lower !== 'thumbs.db' && lower !== 'desktop.ini'
     && !entry.isSymbolicLink() && (entry.isDirectory() || entry.isFile());
+}
+
+function isSupportedEntry(name) {
+  return SUPPORTED.has(path.extname(name).slice(1).toLowerCase()) || isTextFile(name);
+}
+
+function matchesMode(fileMode, supported) {
+  return fileMode === 'all' || (fileMode === 'supported' ? supported : !supported);
+}
+
+function recursiveLimit(value, fallback, ceiling, minimum = 1) {
+  return Number.isInteger(value) && value >= minimum ? Math.min(value, ceiling) : fallback;
 }
 
 async function readItem(directory, entry, filesOnly = false) {
@@ -65,7 +82,7 @@ async function directoryIdentity(root, folder) {
   return stat;
 }
 
-async function scanFolder(root, folder, supportedOnly, remainingFiles, remainingDirs, checkRoot) {
+async function scanFolder(root, folder, fileMode, remainingFiles, remainingDirs, checkRoot, progress) {
   const identity = await directoryIdentity(root, folder);
   const verifyFolder = async () => {
     const current = await directoryIdentity(root, folder);
@@ -74,32 +91,57 @@ async function scanFolder(root, folder, supportedOnly, remainingFiles, remaining
   };
   const children = [], items = [], batch = [];
   let skippedDirs = false;
-  async function readBatch() {
+  async function readBatch(final = false) {
     checkRoot();
     const files = await Promise.all(batch.map(entry => readItem(folder, entry, true).catch(() => null)));
-    items.push(...files.filter(Boolean));
+    for (const item of files) {
+      if (item && matchesMode(fileMode, item.supported)) items.push(item);
+    }
     batch.length = 0;
     checkRoot();
+    // A large folder can fill several chunks. Validate each one before exposing its paths.
+    if (!final && progress && items.length <= remainingFiles && progress.due(items.length)) {
+      await verifyFolder();
+      // A timed flush may have emptied the previous folder's buffer during verification.
+      if (progress.due(items.length)) {
+        remainingFiles -= items.length;
+        progress.publish(items);
+        items.length = 0;
+      }
+    }
   }
-  const handle = await fs.opendir(folder);
+  checkRoot();
+  const handle = await fs.opendir(folder, { bufferSize: 128 });
   try {
     await verifyFolder();
     let entry;
     while (items.length <= remainingFiles && (entry = await handle.read())) {
       checkRoot();
-      if (!visibleEntry(entry)) continue;
-      if (entry.isDirectory()) {
-        if (children.length < remainingDirs) children.push(entry.name);
-        else skippedDirs = true;
-      } else if (!supportedOnly || SUPPORTED.has(path.extname(entry.name).slice(1).toLowerCase()) || isTextFile(entry.name)) {
-        batch.push(entry);
-        if (batch.length === 32) await readBatch();
+      if (visibleEntry(entry)) {
+        if (entry.isDirectory()) {
+          if (children.length < remainingDirs) children.push(entry.name);
+          else skippedDirs = true;
+        } else if (fileMode === 'all' || matchesMode(fileMode, isSupportedEntry(entry.name))) {
+          batch.push(entry);
+        }
+      }
+      // A long run of filtered entries must not hold a small batch until the end of the directory.
+      const pending = items.length + batch.length;
+      if (batch.length === 32 || pending > remainingFiles || (pending && progress?.due(pending))) await readBatch();
+      else if (!pending && progress) {
+        progress.flushBuffered?.();
+        if (progress.heartbeatDue?.()) {
+          await verifyFolder();
+          if (progress.heartbeatDue()) progress.heartbeat();
+        }
       }
     }
-    if (batch.length) await readBatch();
+    if (batch.length) await readBatch(true);
     // Commit this folder's names and metadata only if the path still denotes the directory we scanned.
     await verifyFolder();
-    return { children, items, skippedDirs };
+    const fileLimit = items.length > remainingFiles;
+    if (fileLimit) items.length = remainingFiles;
+    return { children, items, skippedDirs, fileLimit };
   } finally {
     await handle.close();
   }
@@ -118,9 +160,13 @@ class Library {
     if (!stat.isFile() && !stat.isDirectory()) throw new Error(t("파일이 아닌 폴더를 선택해 주세요."));
     if (!isCurrent()) return { superseded: true };
     const root = stat.isFile() ? path.dirname(resolved) : resolved;
+    this.commitRoot(root);
+    return { path: root, name: path.basename(root) || root, ...(stat.isFile() ? { selectPath: resolved } : {}) };
+  }
+
+  commitRoot(root) {
     if (this.root !== root) this.rootVersion++;
     this.root = root;
-    return { path: root, name: path.basename(root) || root, ...(stat.isFile() ? { selectPath: resolved } : {}) };
   }
 
   async authorize(input) {
@@ -154,25 +200,85 @@ class Library {
     }
     const directoriesOnly = options === true || options?.directoriesOnly === true;
     const limit = 50_000;
+    const streaming = !directoriesOnly && typeof options?.onChunk === 'function';
+    const flatStreamThreshold = 32;
     const items = [], batch = [];
     let skippedEntriesCount = 0;
-    const readBatch = async () => {
-      const results = await Promise.allSettled(batch.map(entry => readItem(directory, entry)));
+    let knownLarge = false, firstChunk = true, lastEmit = streaming ? performance.now() : 0;
+    let chunkBuffer = [];
+    const emitFlatChunk = () => {
+      if (!chunkBuffer.length) return;
+      checkRoot();
+      const emittedItems = chunkBuffer;
+      chunkBuffer = [];
+      firstChunk = false;
+      lastEmit = performance.now();
+      try {
+        Promise.resolve(options.onChunk({
+          listId: options.listId ?? null, path: directory, items: emittedItems,
+          totalCount: Math.min(items.length, limit), scannedDirs: 1,
+          recursive: false, unsupportedOnly: false, maxFiles: limit, done: false,
+        })).catch(() => {});
+      } catch { /* Progress is best effort. */ }
+      checkRoot();
+    };
+    const readBatch = async (count = batch.length) => {
+      const slice = count === batch.length ? batch.splice(0) : batch.splice(0, count);
+      const results = await Promise.allSettled(slice.map(entry => readItem(directory, entry)));
+      checkRoot();
       for (const result of results) {
         if (result.status === 'rejected') skippedEntriesCount++;
-        else if (result.value && (!directoriesOnly || result.value.isDirectory)) items.push(result.value);
+        else if (result.value && (!directoriesOnly || result.value.isDirectory)) {
+          const item = result.value;
+          items.push(item);
+          if (streaming && items.length <= limit) chunkBuffer.push(item);
+        }
       }
-      batch.length = 0;
+      if (knownLarge && chunkBuffer.length && (
+        chunkBuffer.length >= (firstChunk ? 16 : 60)
+        || performance.now() - lastEmit >= (firstChunk ? 60 : 120)
+      )) {
+        emitFlatChunk();
+      }
     };
-    for await (const entry of await fs.opendir(directory)) {
+    const batchSize = directoriesOnly ? 64 : 32;
+    for await (const entry of await fs.opendir(directory, { bufferSize: 128 })) {
       checkRoot();
-      if (!visibleEntry(entry) || (directoriesOnly && !entry.isDirectory())) continue;
+      if (!visibleEntry(entry) || (directoriesOnly && !entry.isDirectory())) {
+        if (knownLarge && (chunkBuffer.length || batch.length) && performance.now() - lastEmit >= (firstChunk ? 60 : 120)) {
+          if (batch.length) await readBatch(Math.min(batchSize, batch.length, limit + 1 - items.length));
+          else emitFlatChunk();
+          if (items.length > limit) break;
+        }
+        continue;
+      }
       batch.push(entry);
-      if (batch.length >= Math.min(32, limit + 1 - items.length)) await readBatch();
+      if (streaming) {
+        if (!knownLarge) {
+          if (batch.length > flatStreamThreshold) {
+            knownLarge = true;
+            await readBatch(16);
+          }
+        } else {
+          const target = firstChunk ? 16 : 60;
+          const remaining = limit + 1 - items.length;
+          const pending = chunkBuffer.length + batch.length;
+          const due = pending >= target || (pending > 0 && performance.now() - lastEmit >= (firstChunk ? 60 : 120));
+          if (batch.length >= Math.min(batchSize, remaining) || (due && batch.length > 0)) {
+            await readBatch(Math.min(batchSize, batch.length, remaining));
+          }
+        }
+      } else if (batch.length >= Math.min(batchSize, limit + 1 - items.length)) {
+        await readBatch();
+      }
       if (items.length > limit) break;
     }
-    if (batch.length) await readBatch();
+    while (batch.length && items.length <= limit) {
+      checkRoot();
+      await readBatch(Math.min(batchSize, batch.length, limit + 1 - items.length));
+    }
     checkRoot();
+    if (knownLarge && chunkBuffer.length) emitFlatChunk();
     const truncated = items.length > limit;
     if (truncated) items.length = limit;
     const collator = listCollator(options?.locale);
@@ -181,34 +287,91 @@ class Library {
   }
 
   async #listRecursive(directory, options, checkRoot) {
-    const maxFiles = Number.isInteger(options.maxFiles) && options.maxFiles > 0 ? Math.min(options.maxFiles, 5000) : 5000;
-    const maxDepth = Number.isInteger(options.maxDepth) && options.maxDepth >= 0 ? Math.min(options.maxDepth, 32) : 32;
-    const maxDirs = Number.isInteger(options.maxDirs) && options.maxDirs > 0 ? Math.min(options.maxDirs, 2000) : 2000;
+    const unsupportedOnly = options.unsupportedOnly === true;
+    const fileMode = unsupportedOnly ? 'unsupported' : options.supportedOnly === true ? 'supported' : 'all';
+    const maxFiles = recursiveLimit(options.maxFiles, unsupportedOnly ? 500 : 2000, 5000);
+    const maxDirs = recursiveLimit(options.maxDirs, unsupportedOnly ? 1000 : 1500, 2000);
+    // An explicit zero still means the starting directory only.
+    const maxDepth = recursiveLimit(options.maxDepth, unsupportedOnly ? 16 : 32, 32, 0);
     const folders = [{ folder: directory, relativeDir: '', depth: 0 }];
     const items = [];
     let limitReason = null, scannedDirs = 0, skippedDirsCount = 0;
+    const streaming = typeof options.onChunk === 'function';
+    let chunkBuffer = [], firstChunk = true, lastEmit = streaming ? performance.now() : 0, lastReportedDirs = 0, progressTimer;
+    const chunkDelay = () => firstChunk ? 60 : 120;
+    const heartbeatDelay = 180;
+    const capacity = () => (firstChunk ? 16 : 60) - chunkBuffer.length;
+    const due = pending => pending >= capacity()
+      || (pending + chunkBuffer.length > 0 && performance.now() - lastEmit >= chunkDelay());
+    const heartbeatDue = () => !chunkBuffer.length && performance.now() - lastEmit >= heartbeatDelay;
+    function emitChunk(reportedDirs = scannedDirs) {
+      checkRoot();
+      clearTimeout(progressTimer);
+      const emittedItems = chunkBuffer;
+      chunkBuffer = [];
+      if (emittedItems.length) firstChunk = false;
+      lastEmit = performance.now();
+      lastReportedDirs = Math.max(lastReportedDirs, reportedDirs);
+      try {
+        Promise.resolve(options.onChunk({
+          listId: options.listId ?? null, path: directory, items: emittedItems, totalCount: items.length,
+          scannedDirs: reportedDirs, recursive: true, unsupportedOnly, maxFiles, done: false,
+        })).catch(() => {});
+      } catch { /* Progress is best effort. */ }
+      checkRoot();
+    }
+    // Keep reporting verified results while the next directory is waiting on I/O.
+    function reportProgress(final = false) {
+      if (!streaming || (!chunkBuffer.length && scannedDirs <= lastReportedDirs)) return;
+      const delay = (chunkBuffer.length ? chunkDelay() : heartbeatDelay) - (performance.now() - lastEmit);
+      if (delay <= 0 || capacity() <= 0 || (final && chunkBuffer.length)) {
+        emitChunk();
+      } else if (!final) {
+        clearTimeout(progressTimer);
+        progressTimer = setTimeout(() => {
+          try { reportProgress(); } catch { /* The scan propagates cancellation and root changes. */ }
+        }, Math.ceil(delay)).unref();
+      }
+    }
     for (const { folder, relativeDir, depth } of folders) {
       checkRoot();
+      reportProgress();
       const remainingFiles = maxFiles - items.length;
       const remainingDirs = depth === maxDepth ? 0 : maxDirs - folders.length;
+      const folderNumber = scannedDirs + 1;
+      const collect = (files, completed = false) => {
+        // Count the folder once, starting with its first verified batch or completion.
+        if (completed || files.length) scannedDirs = folderNumber;
+        for (const file of files) {
+          const item = { ...file, relativeDir };
+          items.push(item);
+          if (streaming) chunkBuffer.push(item);
+        }
+      };
       let result;
       try {
-        // A queued directory may have been replaced by a link since its parent was read.
-        if (await this.authorize(folder) !== folder) throw new Error(t("기준 폴더 밖으로 연결된 경로는 열 수 없습니다."));
+        // list() just authorized the starting path. Reauthorize every queued child.
+        if (relativeDir && await this.authorize(folder) !== folder) throw new Error(t("기준 폴더 밖으로 연결된 경로는 열 수 없습니다."));
         checkRoot();
-        result = await scanFolder(this.root, folder, options.supportedOnly === true, remainingFiles, remainingDirs, checkRoot);
+        result = await scanFolder(this.root, folder, fileMode, remainingFiles, remainingDirs, checkRoot,
+          streaming ? {
+            due,
+            heartbeatDue,
+            flushBuffered() { if (chunkBuffer.length && performance.now() - lastEmit >= chunkDelay()) emitChunk(); },
+            heartbeat() { emitChunk(folderNumber); },
+            publish(files) { collect(files); emitChunk(); },
+          } : null);
       } catch (error) {
         checkRoot();
         if (!relativeDir) throw error;
         skippedDirsCount++;
         continue;
+      } finally {
+        clearTimeout(progressTimer);
       }
       checkRoot();
-      scannedDirs++;
-      for (const item of result.items.slice(0, remainingFiles)) {
-        items.push({ ...item, relativeDir });
-      }
-      if (result.items.length > remainingFiles) {
+      collect(result.items, true);
+      if (result.fileLimit) {
         limitReason = 'fileLimit';
         break;
       }
@@ -218,12 +381,14 @@ class Library {
       }
     }
     checkRoot();
+    reportProgress(true);
     const collator = listCollator(options.locale);
     items.sort((a, b) => collator.compare(a.name, b.name) || collator.compare(a.relativeDir, b.relativeDir));
-    return { path: directory, items, recursive: true, truncated: limitReason !== null, limitReason, scannedDirs, skippedDirsCount };
+    return { path: directory, items, recursive: true, truncated: limitReason !== null, limitReason,
+      scannedDirs, skippedDirsCount, maxFiles, unsupportedOnly };
   }
 }
 
-module.exports = { Library, within, IMAGE_EXTS, DOCUMENT_EXTS, VIDEO_EXTS, TEXT_EXTS, ARCHIVE_EXTS,
+module.exports = { Library, within, listCollator, IMAGE_EXTS, DOCUMENT_EXTS, VIDEO_EXTS, TEXT_EXTS, ARCHIVE_EXTS,
   BRUSH_EXTS, ASEPRITE_EXTS, FONT_EXTS, AUDIO_EXTS, EBOOK_EXTS, TEXTURE_EXTS, GAME_ASSET_EXTS,
   SUBCULTURE_EXTS, MODEL3D_EXTS, SUPPORTED, isTextFile };

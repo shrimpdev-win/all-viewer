@@ -23,6 +23,7 @@ jobs:
           "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
           "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
       - run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
+      - run: cargo fmt --check --manifest-path installer/Cargo.toml
       - run: npm ci
       - name: Unit tests
         timeout-minutes: 15
@@ -41,3 +42,4 @@ jobs:
           assert.equal(new WeakMap().getOrInsertComputed({}, () => 120), 120);
           JS
       - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --locked --manifest-path installer/Cargo.toml

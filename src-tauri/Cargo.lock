@@ -19,9 +19,11 @@ dependencies = [
 
 [[package]]
 name = "all-viewer"
-version = "2.6.1"
+version = "2.7.0"
 dependencies = [
+ "base64 0.23.1",
  "dunce",
+ "png",
  "serde_json",
  "sys-locale",
  "tauri",

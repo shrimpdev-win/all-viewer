@@ -1,0 +1,492 @@
+/* All Viewer setup. Colours come from the Iris, slate and paper primitives in
+   src/ui/brand.css. The layout is fixed: 424 x 540 CSS pixels (see wizard.rs). */
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  --cjk: "Malgun Gothic";
+  --bg: #f7f8fb;
+  --fg: #1f2233;
+  --muted: #555b6f;
+  --panel: #ffffff;
+  --line: #e0e2eb;
+  --hover: #f5f3ff;
+  --switch: #8b91a5;
+  --accent: #6052d9;
+  --accent-hover: #5143c4;
+  --accent-text: #4b3fb8;
+  --focus: #6c5ce7;
+  --wash: #d6cff3;
+  --card: #ffffffc4;
+  --card-line: #d6cff3;
+  --card-ink: #b9adf0;
+  --shadow: #2c285033;
+  --ok: #1f6b47;
+  --alert: #b42f3c;
+  --on-status: #ffffff;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #181b24;
+  --fg: #eceef5;
+  --muted: #a6acbd;
+  --panel: #1f2330;
+  --line: #2a2f3d;
+  --hover: #262b3a;
+  --switch: #6b7187;
+  --accent: #6658df;
+  --accent-hover: #5a4cd6;
+  --accent-text: #bcb3ff;
+  --focus: #a99dff;
+  --wash: #2c2850;
+  --card: #ffffff0b;
+  --card-line: #4a4285;
+  --card-ink: #6a5fc0;
+  --shadow: #00000066;
+  --ok: #74dcaa;
+  --alert: #ff98a2;
+  --on-status: #11131a;
+}
+:root:lang(ja) {
+  --cjk: "Yu Gothic UI";
+}
+:root:lang(zh) {
+  --cjk: "Microsoft YaHei UI";
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--fg);
+  background: var(--bg);
+  font:
+    14px/22px "Segoe UI Variable Text",
+    "Segoe UI",
+    var(--cjk),
+    sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 250px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 100% at 50% 0, var(--wash), transparent 74%);
+}
+button {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header,
+#tools,
+#lang,
+#choices button,
+#path,
+footer {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  flex: none;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+header {
+  position: relative;
+  z-index: 2;
+  height: 44px;
+  padding: 0 8px 0 18px;
+  font-weight: 600;
+}
+#tools {
+  gap: 2px;
+}
+#lang {
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+#lang svg,
+#close svg {
+  width: 16px;
+  height: 16px;
+}
+#close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+#lang:hover:enabled,
+#lang[aria-expanded="true"],
+#close:hover:enabled {
+  color: var(--fg);
+  background: var(--line);
+}
+#lang:disabled,
+#close:disabled {
+  opacity: 0.4;
+}
+#lang-menu {
+  position: absolute;
+  z-index: 3;
+  top: 40px;
+  right: 40px;
+  min-width: 136px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px var(--shadow);
+}
+#lang-menu button {
+  display: block;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  position: relative;
+}
+#lang-menu button:hover,
+#lang-menu button:focus-visible {
+  background: var(--hover);
+}
+#lang-menu button:focus-visible {
+  outline-offset: -2px;
+}
+#lang-menu [aria-checked="true"] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+#lang-menu [aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 10px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 28px;
+  text-align: center;
+}
+#hero {
+  flex: none;
+  position: relative;
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+#hero svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 240px;
+  height: 120px;
+  margin-left: -120px;
+  stroke: none;
+}
+.card {
+  fill: var(--card);
+  stroke: var(--card-line);
+  stroke-width: 1;
+}
+.ink {
+  fill: var(--card-ink);
+}
+.rule {
+  stroke: var(--card-ink);
+  stroke-width: 4;
+}
+img {
+  position: relative;
+  filter: drop-shadow(0 10px 14px var(--shadow));
+}
+h1 {
+  flex: none;
+  margin: 4px 0;
+  font:
+    650 28px/38px "Segoe UI Variable Display",
+    "Segoe UI",
+    var(--cjk),
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#message {
+  flex: none;
+  height: 44px;
+  white-space: pre-line;
+}
+section {
+  flex: none;
+  height: 110px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 1px 2px #1f223308;
+  overflow: hidden;
+}
+#choices button {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  gap: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+#choices button:hover {
+  background: var(--hover);
+}
+#choices button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 15px;
+}
+#choices button + button {
+  border-top: 1px solid var(--line);
+}
+#choices svg {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  stroke-width: 1.7;
+}
+#choices span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#choices i {
+  flex: none;
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--switch);
+  transition: background 0.16s;
+}
+#choices i::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.16s;
+}
+#choices [aria-checked="true"] i {
+  background: var(--accent);
+}
+#choices [aria-checked="true"] i::before {
+  transform: translateX(16px);
+}
+#progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#phase:empty {
+  display: none;
+}
+.meter {
+  width: 100%;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: move 1.25s infinite alternate ease-in-out;
+}
+@keyframes move {
+  to {
+    transform: translateX(150%);
+  }
+}
+#status {
+  width: 32px;
+  height: 32px;
+  stroke: var(--on-status);
+  stroke-width: 2.6;
+}
+#status circle {
+  fill: var(--ok);
+  stroke: none;
+}
+[data-kind="error"] #status circle {
+  fill: var(--alert);
+}
+[data-kind="busy"] #status,
+[data-kind="done"] .bang,
+[data-kind="error"] .check {
+  display: none;
+}
+#path {
+  flex: 1;
+  min-height: 40px;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#path svg {
+  width: 14px;
+  height: 14px;
+}
+/* Clip a long folder at its start so the "All Viewer" end stays readable. */
+#path span {
+  min-width: 0;
+  direction: rtl;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+#go,
+#back {
+  flex: none;
+  display: block;
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px #6052d933;
+  transition: background 0.12s;
+}
+#go:hover:enabled,
+#back:hover {
+  background: var(--accent-hover);
+}
+#go:active:enabled {
+  transform: translateY(1px);
+}
+#go:disabled {
+  opacity: 0.7;
+}
+footer {
+  height: 48px;
+  padding: 0 2px;
+}
+footer button {
+  border-radius: 4px;
+}
+footer button:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+dialog {
+  width: 348px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: 0 18px 48px var(--shadow);
+}
+dialog::backdrop {
+  background: #0d0f1566;
+}
+dialog strong {
+  font-size: 16px;
+}
+dialog p {
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+#source {
+  font-size: 12px;
+  user-select: text;
+}
+#source span::after {
+  content: " · ";
+}
+#back {
+  margin-top: 20px;
+  height: 42px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  button,
+  #choices i {
+    border: 1px solid ButtonText;
+  }
+  #choices i::before {
+    background: ButtonText;
+  }
+  #choices [aria-checked="true"] i::before {
+    background: Highlight;
+  }
+}

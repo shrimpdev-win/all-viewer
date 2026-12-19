@@ -16,7 +16,12 @@ async function launch({ executablePath, args = [], env = process.env, language =
   const port = await freePort();
   const child = spawn(executablePath || path.resolve('src-tauri/target/debug/all-viewer.exe'), args.filter(arg => arg.startsWith('--root=')), {
     windowsHide: true,
-    env: { ...env, WEBVIEW2_USER_DATA_FOLDER: path.join(env.VIEWER_TEST_DATA, 'webview'), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      ...env,
+      VIEWER_TEST_MONITOR: env.VIEWER_TEST_MONITOR || 'secondary',
+      WEBVIEW2_USER_DATA_FOLDER: path.join(env.VIEWER_TEST_DATA, 'webview'),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows`,
+    }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = ''; child.stderr.on('data', bytes => { log += bytes; });
   let browser;

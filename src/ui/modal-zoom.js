@@ -8,11 +8,14 @@ import { t } from './i18n.js';
 export function createModalZoom({ getResult, loadFull, reportError, onChange = () => {}, onEdge = () => false }) {
   const $ = selector => document.querySelector(selector);
   let zoom = null, rotation = 0, panX = 0, panY = 0, drag = null, suppressStageClick = false, align = 'top';
-  let fullRequest = null, modalImageResult = null;
+  let fullRequest = null, modalImageResult = null, originalUrl = null;
   function resetZoom({ keepScale = false, edge = 'top' } = {}) {
     if (!keepScale) { zoom = null; rotation = 0; }
     panX = panY = 0; align = edge; drag = null; suppressStageClick = false;
     fullRequest = modalImageResult = null;
+    if (originalUrl) URL.revokeObjectURL(originalUrl);
+    originalUrl = stageDownTarget = null;
+    edgeTotal = edgeTime = 0;
     $('#modal-preview').classList.remove('is-zoomed', 'is-panning');
   }
   function zoomGeometry() {
@@ -64,8 +67,17 @@ export function createModalZoom({ getResult, loadFull, reportError, onChange = (
       const original = await request;
       if (request !== fullRequest || !$('#preview-dialog').open) return;
       if (original.kind !== 'image') throw new Error(original.reason || t('미리보기 없음'));
-      modalImageResult = original;
-      const image = $('#modal-preview > img'); if (image) { image.src = original.dataUrl; applyZoom(); }
+      const image = $('#modal-preview > img');
+      if (!image) return;
+      if (original.imageBlob) {
+        // Keep this URL local to zoom, separate from app.js's shared preview cache.
+        originalUrl = URL.createObjectURL(original.imageBlob);
+        modalImageResult = { ...original, imageBlob: null, dataUrl: originalUrl };
+      } else modalImageResult = original;
+      if (modalImageResult.thumbUrl && !modalImageResult.imageBlob) image.crossOrigin = 'anonymous';
+      else image.removeAttribute('crossorigin');
+      image.src = modalImageResult.thumbUrl || modalImageResult.dataUrl;
+      applyZoom();
     } catch (error) { if (request === fullRequest) reportError(error); }
     finally { if (fullRequest === request) fullRequest = null; }
   }
@@ -103,11 +115,14 @@ export function createModalZoom({ getResult, loadFull, reportError, onChange = (
   }
   function view() { const g = zoomGeometry(); if (!g) return null; const limit = limits(g); return { reading: g.reading, roomY: g.roomY, top: panY >= limit.y - .5, bottom: panY <= -limit.y + .5 }; }
   $('#modal-zoom-controls').onclick = event => { const button = event.target.closest('[data-zoom]'); if (button) changeZoom(button.dataset.zoom); };
-  new ResizeObserver(() => applyZoom()).observe($('#modal-stage'));
+  new ResizeObserver(() => {
+    if ($('#preview-dialog')?.open) applyZoom();
+  }).observe($('#modal-stage'));
   const stage = $('#modal-stage');
   let stageDownTarget;
   stage.addEventListener('pointerdown', event => {
-    stageDownTarget = event.target; suppressStageClick = false;
+    stageDownTarget = event.target === stage || event.target === $('#modal-preview') ? event.target : null;
+    suppressStageClick = false;
     if (event.button !== 0 || !$('#modal-preview').classList.contains('is-zoomed') || !event.target.matches('#modal-preview > img')) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX, panY };
     event.target.setPointerCapture(event.pointerId);

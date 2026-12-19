@@ -8,7 +8,16 @@ export function createImageExporter({ api, renderPdf, toast, onSaved, icon, reve
   const find = selector => dialog.querySelector(selector);
   const image = find('img'), submit = find('[type=submit]'), cancel = find('.secondary-button'), close = find('.icon-button');
   close.append(icon('close'));
-  let sample = null;
+  let sample = null, decoding = null;
+  function clearSample() {
+    if (decoding) {
+      decoding.removeAttribute('src');
+      decoding = null;
+    }
+    sample?.removeAttribute('src');
+    sample = prepared = null;
+    image.removeAttribute('src'); image.hidden = true;
+  }
   function updateSample() {
     if (!sample) return;
     if (find('select').value !== 'jpg') { image.src = prepared; return; }
@@ -16,15 +25,17 @@ export function createImageExporter({ api, renderPdf, toast, onSaved, icon, reve
     const scale = Math.min(1, 640 / Math.max(sample.naturalWidth, sample.naturalHeight));
     canvas.width = Math.max(1, Math.round(sample.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(sample.naturalHeight * scale));
-    const context = canvas.getContext('2d'); context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(sample, 0, 0, canvas.width, canvas.height); image.src = canvas.toDataURL('image/jpeg', .95);
+    try {
+      const context = canvas.getContext('2d'); context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(sample, 0, 0, canvas.width, canvas.height); image.src = canvas.toDataURL('image/jpeg', .95);
+    } finally { canvas.width = canvas.height = 0; }
   }
   find('select').onchange = updateSample;
   let current = null, prepared = null, generation = 0, saving = false;
   close.onclick = cancel.onclick = () => { if (!saving) dialog.close(); };
   dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
-  dialog.addEventListener('close', () => { if (dialog.open) return; generation++; sample = current = prepared = null; image.removeAttribute('src'); image.hidden = true; });
+  dialog.addEventListener('close', () => { if (dialog.open) return; generation++; current = null; clearSample(); });
   find('form').onsubmit = async event => {
     event.preventDefault();
     if (!current || !prepared || saving) return;
@@ -43,29 +54,36 @@ export function createImageExporter({ api, renderPdf, toast, onSaved, icon, reve
   };
   return async function open(item, format = 'png', archiveEntryIndex) {
     if (saving) return;
-    const id = ++generation; current = item; sample = prepared = null;
+    const id = ++generation; current = item; clearSample();
     find('.export-filename').textContent = item.name; find('select').value = format;
     find('.export-dimensions').textContent = t("저장할 이미지를 준비하는 중…");
     find('.export-scope').textContent = ''; find('.form-error').textContent = '';
-    image.hidden = true; image.removeAttribute('src'); submit.disabled = true;
+    submit.disabled = true;
     if (!dialog.open) dialog.showModal();
     try {
       let result = await api('prepareImageExport', item.path, archiveEntryIndex);
+      if (id !== generation || !dialog.open) return;
       if (result.kind === 'pdf') result = { ...await renderPdf(result), exportScope: 'preview' };
       if (id !== generation || !dialog.open) return;
       if (result.kind !== 'image') throw new Error(result.reason || t("이 파일은 이미지 미리보기가 없어 PNG/JPG로 변환할 수 없습니다. 텍스트·시트 내용만 표시되는 파일은 제외됩니다."));
       const decoded = new Image();
       const blobUrl = result.imageBlob && URL.createObjectURL(result.imageBlob);
       try {
+        decoding = decoded;
         decoded.src = blobUrl || result.dataUrl;
         await decoded.decode();
-      } finally { if (blobUrl) URL.revokeObjectURL(blobUrl); }
+      } finally {
+        if (decoding === decoded) decoding = null;
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+      }
       if (id !== generation || !dialog.open) return;
+      if (!decoded.naturalWidth || !decoded.naturalHeight || decoded.naturalWidth * decoded.naturalHeight > 32 * 1024 * 1024) throw new Error(t("이미지 해상도가 변환 범위를 넘습니다."));
       const canvas = document.createElement('canvas');
-      canvas.width = decoded.naturalWidth; canvas.height = decoded.naturalHeight;
-      if (!canvas.width || !canvas.height || canvas.width * canvas.height > 32 * 1024 * 1024) throw new Error(t("이미지 해상도가 변환 범위를 넘습니다."));
-      canvas.getContext('2d').drawImage(decoded, 0, 0);
-      prepared = canvas.toDataURL('image/png'); canvas.width = canvas.height = 0;
+      try {
+        canvas.width = decoded.naturalWidth; canvas.height = decoded.naturalHeight;
+        canvas.getContext('2d').drawImage(decoded, 0, 0);
+        prepared = canvas.toDataURL('image/png');
+      } finally { canvas.width = canvas.height = 0; }
       sample = decoded; updateSample(); image.hidden = false;
       find('.export-dimensions').textContent = `${decoded.naturalWidth} × ${decoded.naturalHeight} px · ${result.exportScope === 'original' ? t("원본 해상도") : t("미리보기 해상도")}`;
       find('.export-scope').textContent = [result.source, result.note, result.exportScope === 'original' ? '' : t("표시된 이미지 한 장을 저장합니다. PDF는 첫 페이지, 영상·SWF는 대표 장면입니다.")].filter(Boolean).join(' · ');

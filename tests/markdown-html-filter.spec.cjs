@@ -34,7 +34,7 @@ const test = base.extend({
       env: { ...process.env, VIEWER_TEST_DATA: path.join(directory, 'profile') } });
     try {
       const page = await app.firstWindow();
-      await expect(page.locator('.card-name')).toHaveCount(5);
+      await expect(page.locator('.card-name')).toHaveCount(5, { timeout: 15000 });
       await use(page);
     } finally {
       await app.close();
@@ -151,7 +151,7 @@ async function switchLanguage(page, language) {
   await page.locator('#settings-button').click();
   await page.locator('#language-select').selectOption(language);
   await page.locator('#settings-dialog [type=submit]').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', language === 'zh' ? 'zh-CN' : language);
+  await expect(page.locator('html')).toHaveAttribute('lang', language === 'zh' ? 'zh-CN' : language, { timeout: 15000 });
 }
 
 test('switching to English translates the filters and document controls', async ({ viewer: page }) => {

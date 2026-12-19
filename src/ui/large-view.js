@@ -9,7 +9,20 @@ export function createLargeView({ pdf }) {
   const dialog = $('#preview-dialog'), rail = $('#modal-rail'), list = $('#modal-rail-list');
   let idleTimer = null, lastPointer = null, holdUntil = 0;
   let kind = null, docKey = null, tab = 'pages', token = 0, observer = null, current = 0;
-  let outlineItems = null, outlineLoading = null, headingNodes = [], returnTarget = null, returnTimer = null, scrollWatch = null;
+  let outlineItems = null, outlineLoading = null, headingNodes = [], returnTimer = null, scrollWatch = null;
+  const thumbnailUrls = new Set();
+  let runningThumbnails = 0, pumpThumbnails = null;
+  function releaseThumbnail(url) {
+    if (thumbnailUrls.delete(url)) URL.revokeObjectURL(url);
+  }
+  function clearTab() {
+    token++;
+    pumpThumbnails = null;
+    observer?.disconnect(); observer = null;
+    for (const url of thumbnailUrls) releaseThumbnail(url);
+    headingNodes = [];
+    list.replaceChildren();
+  }
 
   // ---------- auto-hiding chrome ----------
   const isPinned = () => localStorage.getItem(PIN_KEY) === '1';
@@ -56,12 +69,16 @@ export function createLargeView({ pdf }) {
     const shown = Boolean(open && kind);
     rail.hidden = !shown; dialog.classList.toggle('lv-rail-open', shown);
     $('#modal-rail-toggle').setAttribute('aria-pressed', String(shown));
-    if (shown) renderTab();
+    if (shown) renderTab(); else clearTab();
   }
   function toggleRail() { if (kind) setRailOpen(rail.hidden, true); }
   $('#modal-rail-toggle').addEventListener('click', toggleRail);
   rail.querySelector('.lv-rail-close').addEventListener('click', () => setRailOpen(false, true));
-  for (const button of rail.querySelectorAll('[data-rail-tab]')) button.addEventListener('click', () => { tab = button.dataset.railTab; renderTab(); });
+  for (const button of rail.querySelectorAll('[data-rail-tab]')) button.addEventListener('click', () => {
+    if (tab === button.dataset.railTab) return;
+    tab = button.dataset.railTab;
+    renderTab();
+  });
 
   function stage() { return $('#modal-preview .rich-preview-stage'); }
   function markdownHeadings() {
@@ -78,8 +95,8 @@ export function createLargeView({ pdf }) {
   }
   function renderTab() {
     if (rail.hidden) return;
-    observer?.disconnect(); observer = null;
-    const myToken = ++token;
+    clearTab();
+    const myToken = token;
     if (kind === 'markdown') {
       headingNodes = markdownHeadings();
       syncTabs(false, true);
@@ -95,14 +112,14 @@ export function createLargeView({ pdf }) {
       return;
     }
     if (kind !== 'pdf') return;
-    const info = pdf.info();
+    const info = pdf.info(); if (!info) return;
     syncTabs(true, outlineItems === null || outlineItems.length > 0);
     if (outlineItems === null && !outlineLoading) {
-      const myDoc = docKey;
-      outlineLoading = pdf.outline().catch(() => []).then(items => {
-        if (docKey !== myDoc) return;
+      const request = outlineLoading = pdf.outline().catch(() => []);
+      request.then(items => {
+        if (outlineLoading !== request) return;
         outlineItems = items; outlineLoading = null;
-        if (tab === 'outline' || !items.length) renderTab(); else syncTabs(true, true);
+        if (tab === 'outline') renderTab(); else syncTabs(true, !!items.length);
       });
     }
     if (tab === 'outline') {
@@ -123,23 +140,55 @@ export function createLargeView({ pdf }) {
       return;
     }
     const count = info.pageCount;
-    const queue = [], loading = new Set();
+    const queue = new Set(), loading = new Set(), visible = new Set();
     observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) { const n = Number(entry.target.dataset.page); observer?.unobserve(entry.target); queue.push(n); }
+      if (myToken !== token) return;
+      for (const { target, isIntersecting } of entries) {
+        const n = Number(target.dataset.page);
+        const image = target.querySelector('img');
+        if (isIntersecting) {
+          visible.add(n);
+          if (!image && !loading.has(n)) queue.add(n);
+        } else {
+          queue.delete(n); visible.delete(n);
+          // Revoking the URL alone does not release a decoded image still in the DOM.
+          if (image) { releaseThumbnail(image.src); image.remove(); }
+        }
+      }
       pump();
     }, { root: list, rootMargin: '400px 0px' });
+    pumpThumbnails = pump;
     function pump() {
-      while (loading.size < 2 && queue.length) {
-        const n = queue.shift(); loading.add(n);
-        pdf.thumbnail(n).then(({ url, ratio }) => {
-          if (myToken !== token) { URL.revokeObjectURL(url); return; }
+      while (myToken === token && runningThumbnails < 2 && queue.size) {
+        const n = queue.values().next().value;
+        queue.delete(n); loading.add(n);
+        runningThumbnails++;
+        loadThumbnail(n);
+      }
+    }
+    async function loadThumbnail(n) {
+      try {
+        const { url, ratio } = await pdf.thumbnail(n);
+        if (myToken !== token || !visible.has(n)) { URL.revokeObjectURL(url); return; }
+        thumbnailUrls.add(url);
+        try {
           const box = list.querySelector(`.lv-thumb[data-page="${n}"] .lv-thumb-box`);
-          if (!box) return;
+          if (!box) return releaseThumbnail(url);
           box.style.setProperty('--lv-thumb-ratio', String(ratio));
-          const image = document.createElement('img'); image.alt = ''; image.src = url; image.decoding = 'async';
-          image.onload = () => URL.revokeObjectURL(url);
+          const image = document.createElement('img'); image.alt = ''; image.decoding = 'async';
+          image.onload = image.onerror = () => {
+            image.onload = image.onerror = null;
+            releaseThumbnail(url);
+          };
+          image.src = url;
           box.replaceChildren(image);
-        }).catch(() => {}).finally(() => { loading.delete(n); if (myToken === token) pump(); });
+        } catch { releaseThumbnail(url); }
+      } catch { /* Skip unavailable pages. */ }
+      finally {
+        loading.delete(n);
+        runningThumbnails--;
+        // A slot released by an old tab belongs to the currently visible tab.
+        queueMicrotask(() => pumpThumbnails?.());
       }
     }
     const buttons = [];
@@ -158,13 +207,16 @@ export function createLargeView({ pdf }) {
     syncCurrent(true);
   }
   function syncCurrent(scroll) {
-    if (kind !== 'pdf') return;
+    if (kind !== 'pdf' || rail.hidden) return;
     const info = pdf.info(); if (!info) return;
     current = info.pageNumber;
-    for (const node of list.querySelectorAll('.lv-thumb')) {
-      const on = Number(node.dataset.page) === current;
-      if (on) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
-      if (on && scroll) node.scrollIntoView({ block: 'nearest' });
+    if (tab === 'pages') {
+      list.querySelector('[aria-current="page"]')?.removeAttribute('aria-current');
+      const node = list.children[current - 1];
+      node?.setAttribute('aria-current', 'page');
+      if (scroll) node?.scrollIntoView({ block: 'nearest' });
+      setStatus(t('{0} / {1}쪽', info.pageNumber, info.pageCount));
+      return;
     }
     let best = null;
     for (const node of list.querySelectorAll('.lv-outline-item[data-page]')) { const page = Number(node.dataset.page); if (page && page <= current && (!best || page >= Number(best.dataset.page))) best = node; }
@@ -182,10 +234,14 @@ export function createLargeView({ pdf }) {
     clearTimeout(returnTimer);
     const button = $('#modal-return');
     button.textContent = label; button.hidden = false;
-    button.onclick = () => { button.hidden = true; run(); };
-    returnTimer = setTimeout(() => { button.hidden = true; }, 12000);
+    button.onclick = () => { hideReturn(); run(); };
+    returnTimer = setTimeout(hideReturn, 12000);
   }
-  function hideReturn() { clearTimeout(returnTimer); $('#modal-return').hidden = true; }
+  function hideReturn() {
+    clearTimeout(returnTimer);
+    const button = $('#modal-return');
+    button.hidden = true; button.onclick = null;
+  }
   function jumpToPage(page) {
     const info = pdf.info(); if (!info || page === info.pageNumber) return;
     const from = info.pageNumber;
@@ -202,32 +258,42 @@ export function createLargeView({ pdf }) {
   // Called after every large-view render.
   let lastResult = null, lastKey = null;
   // Rendered <-> source switches in Markdown change which headings exist.
-  dialog.addEventListener('click', event => { if (event.target.closest('.rich-mode-btn')) requestAnimationFrame(() => dialog.open && update(lastResult, { key: lastKey })); });
+  dialog.addEventListener('click', event => {
+    if (lastResult && event.target.closest('.rich-mode-btn')) {
+      requestAnimationFrame(() => dialog.open && lastResult && update(lastResult, { key: lastKey }));
+    }
+  });
   function update(result, { key, fileChanged } = {}) {
-    lastResult = result; lastKey = key;
+    // Mode changes only need the Markdown kind, never the source or binary data.
+    lastResult = result?.kind === 'markdown' ? { kind: result.kind } : null; lastKey = key;
     const nextKind = result?.isPdf && result.pageCount > 1 ? 'pdf' : result?.kind === 'markdown' && markdownHeadings().length >= 2 ? 'markdown' : null;
     const nextKey = nextKind ? key + '|' + nextKind + (result?.archiveEntryIndex ?? '') : null;
     if (fileChanged) { hideReturn(); reveal(2200, true); }
     $('#modal-rail-toggle').hidden = !nextKind;
     scrollWatch?.(); scrollWatch = null;
     if (nextKind === 'markdown') {
-      const box = stage(), onScroll = () => requestAnimationFrame(syncHeading);
+      let frame;
+      const box = stage(), onScroll = () => {
+        if (!rail.hidden && !frame) frame = requestAnimationFrame(() => { frame = 0; syncHeading(); });
+      };
       box?.addEventListener('scroll', onScroll, { passive: true });
-      scrollWatch = () => box?.removeEventListener('scroll', onScroll);
+      scrollWatch = () => { cancelAnimationFrame(frame); box?.removeEventListener('scroll', onScroll); };
     }
     if (nextKey !== docKey || nextKind !== kind) {
       kind = nextKind; docKey = nextKey; outlineItems = outlineLoading = null; tab = nextKind === 'markdown' ? 'outline' : 'pages';
-      token++; list.replaceChildren(); setStatus('');
+      hideReturn(); setStatus('');
       setRailOpen(wantsRail());
       return;
     }
-    if (kind === 'pdf') syncCurrent(true); else if (kind === 'markdown') syncHeading();
+    if (kind === 'pdf') syncCurrent(true); else if (kind === 'markdown') renderTab();
   }
   function opened() { syncPin(); reveal(2400, true); }
   function closed() {
     clearTimeout(idleTimer); hideReturn(); scrollWatch?.(); scrollWatch = null;
-    observer?.disconnect(); observer = null; token++;
-    kind = docKey = outlineLoading = null; dialog.classList.remove('lv-idle', 'lv-rail-open'); rail.hidden = true; list.replaceChildren();
+    clearTab();
+    lastResult = lastKey = lastPointer = null; holdUntil = 0;
+    kind = docKey = outlineLoading = outlineItems = null;
+    dialog.classList.remove('lv-idle', 'lv-rail-open'); rail.hidden = true;
   }
   syncPin();
   return { update, opened, closed, reveal, togglePin, toggleRail };

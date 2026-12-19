@@ -5,13 +5,15 @@ const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { parentPort } = require('node:worker_threads');
 const { path7z } = require('7zip-bin-full');
-const { SUPPORTED, ARCHIVE_EXTS, isTextFile, within } = require('./library.cjs');
+const { SUPPORTED, ARCHIVE_EXTS, isTextFile, within, listCollator } = require('./library.cjs');
 const MAX_ENTRY_BYTES = 64 * 1024 * 1024;
 const MAX_LIST_BYTES = 8 * 1024 * 1024;
 const MAX_ENTRIES = 20000;
 const MAX_DISPLAY_ENTRIES = 500;
 const listingCache = new Map();
 const MAX_CACHED_LISTINGS = 24;
+const MAX_CACHE_BYTES = 12 * 1024 * 1024;
+let listingBytes = 0;
 
 function runArchive(args, maxBytes, timeout = 8000) {
   return new Promise((resolve, reject) => {
@@ -63,27 +65,37 @@ function parseEntries(listing) {
   }).filter(entry => entry.safe && !['thumbs.db', 'desktop.ini'].includes(path.posix.basename(entry.displayName).toLowerCase()));
 }
 
-async function listedEntries(filePath, tarWrapper) {
+async function listedEntries(filePath, tarWrapper, temporary) {
   const stat = await fs.stat(filePath);
-  const key = `${filePath}:${stat.size}:${stat.mtimeMs}`;
-  let entries = listingCache.get(key);
-  if (entries) {
+  const key = `${filePath}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+  const cached = listingCache.get(key);
+  if (cached) {
     listingCache.delete(key);
-  } else {
-    const listing = await runArchive(['l', '-slt', '-ba', '-sccUTF-8', '-p-', '--', filePath], MAX_LIST_BYTES);
-    const listingText = listing.toString('utf8');
-    entries = parseEntries(listingText);
-    // Raw BZip2/XZ streams have no member name (and BZip2 has no size field).
-    // Infer the payload name from the outer filename and bound stdout instead.
-    if (!entries.length && /\.(?:gz|bz2|xz|tgz|tbz2?|txz)$/i.test(filePath) && !/^Path = /m.test(listingText)) {
-      const displayName = tarWrapper ? path.basename(filePath).replace(/\.(?:tar\.)?(?:gz|bz2|xz|tgz|tbz2?|txz)$/i, '.tar') : path.basename(filePath, path.extname(filePath));
-      const size = listingText.match(/^Size = (\d+)\r?$/m);
-      const parsedSize = size ? Number(size[1]) : null;
-      entries.push({ name: null, displayName, ext: path.extname(displayName).slice(1).toLowerCase(), size: Number.isSafeInteger(parsedSize) ? parsedSize : null });
+    listingCache.set(key, cached);
+    return cached.entries;
+  }
+  const listing = await runArchive(['l', '-slt', '-ba', '-sccUTF-8', '-p-', '--', filePath], MAX_LIST_BYTES);
+  const listingText = listing.toString('utf8');
+  const entries = parseEntries(listingText);
+  // Raw BZip2/XZ streams have no member name (and BZip2 has no size field).
+  // Infer the payload name from the outer filename and bound stdout instead.
+  if (!entries.length && /\.(?:gz|bz2|xz|tgz|tbz2?|txz)$/i.test(filePath) && !/^Path = /m.test(listingText)) {
+    const displayName = tarWrapper ? path.basename(filePath).replace(/\.(?:tar\.)?(?:gz|bz2|xz|tgz|tbz2?|txz)$/i, '.tar') : path.basename(filePath, path.extname(filePath));
+    const size = listingText.match(/^Size = (\d+)\r?$/m);
+    const parsedSize = size ? Number(size[1]) : null;
+    entries.push({ name: null, displayName, ext: path.extname(displayName).slice(1).toLowerCase(), size: Number.isSafeInteger(parsedSize) ? parsedSize : null });
+  }
+  // Sliced names can pin the entire listing string. Temporary TAR paths are never reused.
+  const size = listingText.length * 2 + entries.length * 192 + key.length * 2;
+  if (!temporary && size <= MAX_CACHE_BYTES && !listingCache.has(key)) {
+    listingCache.set(key, { entries, size });
+    listingBytes += size;
+    while (listingCache.size > MAX_CACHED_LISTINGS || listingBytes > MAX_CACHE_BYTES) {
+      const oldest = listingCache.keys().next().value;
+      listingBytes -= listingCache.get(oldest).size;
+      listingCache.delete(oldest);
     }
   }
-  listingCache.set(key, entries);
-  if (listingCache.size > MAX_CACHED_LISTINGS) listingCache.delete(listingCache.keys().next().value);
   return entries;
 }
 
@@ -115,9 +127,9 @@ async function readArchive(filePath, options = {}, createPreview, requestedIndex
   }
   try {
     const deadline = Date.now() + 22000;
-    const entries = await listedEntries(filePath, tarWrapper);
+    const entries = await listedEntries(filePath, tarWrapper, options.archiveDepth > 0);
     const locale = options.locale || options.systemLocale || 'ko';
-    const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+    const collator = listCollator(locale);
     candidates = entries.filter(entry => (SUPPORTED.has(entry.ext) && !ARCHIVE_EXTS.has(entry.ext)) || isTextFile(entry.displayName) || (tarWrapper && entries.length === 1))
       .sort((a, b) => collator.compare(a.displayName, b.displayName) || a.displayName.localeCompare(b.displayName, locale));
     if (selectedIndex !== undefined && selectedIndex >= candidates.length) return invalidIndex();
@@ -160,7 +172,7 @@ async function readArchive(filePath, options = {}, createPreview, requestedIndex
     if (directory) {
       const temporaryRoot = path.resolve(os.tmpdir()), target = path.resolve(directory);
       if (within(temporaryRoot, target) && path.basename(target).startsWith('all-viewer-archive-')) {
-        await fs.rm(target, { recursive: true, force: true }).then(() => {
+        await fs.rm(target, { recursive: true, force: true, maxRetries: 3 }).then(() => {
           parentPort?.postMessage({ type: 'archive-directory', path: target, active: false });
         }).catch(() => {});
       }

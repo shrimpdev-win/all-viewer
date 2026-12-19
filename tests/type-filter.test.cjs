@@ -23,6 +23,7 @@ test('image and video presets cover the same formats as the library', () => {
 test('every preset matches its file family and belongs to a group', () => {
   const cases = {
     supported: [file('pdf')],
+    unsupported: [file('unknown', null, false), file('', null, false)],
     markdown: [file('md', 'text'), file('markdown', 'text')],
     html: [file('html', 'text'), file('htm', 'text')],
     text: [file('js', 'text'), file('', 'text')],
@@ -43,8 +44,14 @@ test('every preset matches its file family and belongs to a group', () => {
     for (const option of group.options) {
       assert.deepEqual(filters.FILTER_PRESETS.get(option.key), { ...option, groupId: group.id });
       for (const item of cases[option.key]) assert.ok(filters.matchesFilterKey(item, option.key), option.key + '/' + item.ext);
-      assert.equal(filters.matchesFilterKey(file('unknown', null, false), option.key), false);
+      // An unknown file matches the unsupported preset and nothing else.
+      assert.equal(filters.matchesFilterKey(file('unknown', null, false), option.key), option.key === 'unsupported');
     }
+  }
+  assert.deepEqual(filters.FILTER_GROUPS[0].options.map(option => option.key), ['supported', 'unsupported']);
+  assert.equal(filters.UNSUPPORTED_KEY, 'unsupported');
+  for (const item of Object.entries(cases).flatMap(([key, items]) => key === 'unsupported' ? [] : items)) {
+    assert.equal(filters.matchesFilterKey(item, 'unsupported'), false, 'supported/' + item.ext);
   }
   assert.ok(!filters.matchesFilterKey({ ...file('json', 'text'), name: 'other.json' }, 'subculture'));
   assert.deepEqual([...filters.normalizeFilterSelection(['gameassets', 'gameAssets'])], ['gameAssets']);
@@ -71,6 +78,106 @@ test('folders remain visible, empty selection and all include unsupported files'
   assert.ok(filters.matchesSelectedFilters(unknown, new Set()));
   assert.ok(filters.matchesSelectedFilters(unknown, ['images', 'all']));
   assert.equal(filters.matchesSelectedFilters(null, []), false);
+  // Folders stay browsable under the unsupported filter, like under every other filter.
+  assert.ok(filters.matchesFilterKey(directory, 'unsupported'));
+  assert.ok(filters.matchesSelectedFilters(directory, ['unsupported']));
+});
+
+test('the unsupported filter shows unsupported files only and never mixes with supported ones', () => {
+  const files = [file('png'), file('bin', null, false), file('md', 'text'), file('xyz', null, false), file('', null, false), file('zip', 'archives')];
+  const shown = keys => files.filter(item => filters.matchesSelectedFilters(item, filters.normalizeFilterSelection(keys))).map(item => item.ext);
+  assert.deepEqual(shown(['unsupported']), ['bin', 'xyz', '']);
+  assert.deepEqual(shown('UNSUPPORTED'), ['bin', 'xyz', '']);
+  assert.deepEqual(shown(['supported']), ['png', 'md', 'zip']);
+  // Asking for both keeps the exclusive mode alone, whatever the order.
+  for (const keys of [['unsupported', 'supported'], ['images', 'unsupported'], ['ext:png', 'unsupported', 'markdown'], new Set(['pdf', 'unsupported'])]) {
+    assert.deepEqual([...filters.normalizeFilterSelection(keys)], ['unsupported']);
+    assert.deepEqual(shown(keys), ['bin', 'xyz', '']);
+    assert.ok(filters.isUnsupportedOnly(keys));
+  }
+  assert.deepEqual([...filters.normalizeFilterSelection(['unsupported', 'all', 'pdf'])], []);
+  assert.deepEqual([...filters.normalizeFilterSelection(['images', 'pdf'])], ['images', 'pdf']);
+  assert.equal(filters.isUnsupportedOnly(['images', 'pdf']), false);
+  assert.equal(filters.isUnsupportedOnly([]), false);
+  assert.equal(filters.isUnsupportedOnly(), false);
+});
+
+test('toggling keeps the unsupported filter exclusive in both directions', () => {
+  const toggle = (keys, key) => [...filters.toggleFilterSelection(keys, key)];
+  // Selecting unsupported clears every other filter.
+  assert.deepEqual(toggle(['images', 'pdf', 'ext:png'], 'unsupported'), ['unsupported']);
+  assert.deepEqual(toggle([], 'Unsupported'), ['unsupported']);
+  // Selecting it again turns it off.
+  assert.deepEqual(toggle(['unsupported'], 'unsupported'), []);
+  // Any other filter replaces it.
+  for (const key of ['supported', 'xlsx', 'ext:bin', 'images']) assert.deepEqual(toggle(['unsupported'], key), [key]);
+  // Ordinary filters still add up and toggle off one at a time.
+  assert.deepEqual(toggle(['images'], 'pdf'), ['images', 'pdf']);
+  assert.deepEqual(toggle(['images', 'pdf'], 'images'), ['pdf']);
+  assert.deepEqual(toggle(['images', 'pdf'], 'all'), []);
+  // Unknown keys and non-strings leave the selection alone.
+  assert.deepEqual(toggle(['images'], 'ext:bad key'), ['images']);
+  assert.deepEqual(toggle(['unsupported'], null), ['unsupported']);
+  // The input selection is never mutated.
+  const selection = new Set(['images']);
+  filters.toggleFilterSelection(selection, 'unsupported');
+  assert.deepEqual([...selection], ['images']);
+});
+
+test('the filter control applies the exclusive rule to clicks, chips and restored selections', () => {
+  class FakeNode {
+    constructor(doc, fragment = false) {
+      Object.assign(this, { ownerDocument: doc, isFragment: fragment, children: [], dataset: {}, style: {}, hidden: false, attributes: {} });
+      this.classList = { toggle() {}, add() {}, contains: () => false };
+    }
+    append(...nodes) { for (const node of nodes) this.children.push(...(node.isFragment ? node.children : [node])); }
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    addEventListener() {}
+    focus() {}
+    contains() { return false; }
+    matches() { return false; }
+    querySelector() { return new FakeNode(this.ownerDocument); }
+    get firstElementChild() { return this.children[0]; }
+  }
+  const doc = { activeElement: null, addEventListener() {}, defaultView: { addEventListener() {}, innerWidth: 1200, innerHeight: 800 } };
+  doc.createElement = () => new FakeNode(doc);
+  doc.createDocumentFragment = () => new FakeNode(doc, true);
+  const trigger = new FakeNode(doc), popover = new FakeNode(doc), chipsBar = new FakeNode(doc);
+  const changes = [], chipStates = [];
+  const control = filters.createTypeFilter({ trigger, popover, chipsBar, icon: () => new FakeNode(doc), t: translate,
+    onChange: keys => changes.push(keys), onChipsChange: visible => chipStates.push(visible) });
+  const chips = () => chipsBar.children.map(chip => chip.dataset.filterKey).filter(Boolean);
+
+  assert.equal(chipsBar.hidden, true);
+  control.toggle('images'); control.toggle('pdf');
+  assert.deepEqual(control.getSelected(), ['images', 'pdf']);
+  assert.equal(control.isUnsupportedOnly(), false);
+  control.toggle('unsupported');
+  assert.deepEqual(control.getSelected(), ['unsupported']);
+  assert.deepEqual(chips(), ['unsupported']);
+  assert.equal(chipsBar.hidden, false);
+  assert.ok(control.isUnsupportedOnly());
+  assert.ok(control.matches(file('bin', null, false)));
+  assert.equal(control.matches(file('png')), false);
+  assert.ok(control.matches(directory));
+  control.toggle('ext:png');
+  assert.deepEqual(control.getSelected(), ['ext:png']);
+  assert.deepEqual(chips(), ['ext:png']);
+  control.toggle('unsupported'); control.toggle('unsupported');
+  assert.deepEqual(control.getSelected(), []);
+  assert.equal(chipsBar.hidden, true);
+  control.setSelected(['pdf', 'unsupported', 'images']);
+  assert.deepEqual(control.getSelected(), ['unsupported']);
+  control.setSelected(['pdf'], { silent: true });
+  assert.deepEqual(control.getSelected(), ['pdf']);
+  assert.deepEqual(changes, [['images'], ['images', 'pdf'], ['unsupported'], ['ext:png'], ['unsupported'], [], ['unsupported']]);
+  assert.deepEqual(chipStates.slice(-3), [false, true, true]);
+  // The mode only changes how counts are shown; it never changes the selection.
+  control.setMode({ recursive: true, unsupportedMode: false });
+  control.setMode({ recursive: true, unsupportedMode: true });
+  control.setMode();
+  assert.deepEqual(control.getSelected(), ['pdf']);
 });
 
 test('normalization accepts strings and iterables, deduplicates, and resets on all', () => {
@@ -94,7 +201,7 @@ test('preset counts include overlapping file families, count zeroes, and omit di
     file('', 'text'), file('zip', 'archives'), file('unknown', null, false)];
   const counts = filters.countPresetMatches(items);
   assert.equal(counts.size, filters.FILTER_PRESETS.size);
-  const nonzero = { supported: 6, images: 1, markdown: 2, html: 1, text: 4, archives: 1 };
+  const nonzero = { supported: 6, unsupported: 1, images: 1, markdown: 2, html: 1, text: 4, archives: 1 };
   for (const key of filters.FILTER_PRESETS.keys()) assert.equal(counts.get(key), nonzero[key] ?? 0, key);
 });
 
@@ -123,10 +230,32 @@ test('empty presets are hidden unless selected, revealed on demand, and never hi
   assert.equal(notLoaded.hiddenCount, 0);
 });
 
+test('the unsupported preset stays reachable at zero when the listing leaves those files out', () => {
+  const keysOf = result => result.groups.flatMap(group => group.options.map(option => option.key));
+  // A recursive listing of supported files only: the count is zero, the option must still be offered.
+  const supportedOnly = filters.countPresetMatches([file('png'), file('md', 'text')]);
+  assert.equal(supportedOnly.get('unsupported'), 0);
+  const hidden = filters.visiblePresetGroups(supportedOnly, []);
+  assert.ok(!keysOf(hidden).includes('unsupported'));
+  const pinned = filters.visiblePresetGroups(supportedOnly, [], { alwaysShowUnsupported: true });
+  assert.deepEqual(keysOf(pinned), ['supported', 'unsupported', 'markdown', 'text', 'images']);
+  assert.deepEqual(pinned.groups[0], { id: 'quick', labelKey: '빠른 필터', options: [{ key: 'supported', count: 2 }, { key: 'unsupported', count: 0 }] });
+  assert.equal(pinned.hiddenCount, hidden.hiddenCount - 1);
+  // With matching files it is visible like any other preset, and selecting it keeps it visible.
+  const mixed = filters.countPresetMatches([file('png'), file('bin', null, false), file('xyz', null, false)]);
+  assert.deepEqual(filters.visiblePresetGroups(mixed, []).groups[0].options, [{ key: 'supported', count: 1 }, { key: 'unsupported', count: 2 }]);
+  assert.ok(keysOf(filters.visiblePresetGroups(supportedOnly, ['unsupported'])).includes('unsupported'));
+  // A listing of unsupported files only: every other preset is empty and folds away unless asked for.
+  const unsupportedOnly = filters.countPresetMatches([file('bin', null, false)]);
+  assert.deepEqual(keysOf(filters.visiblePresetGroups(unsupportedOnly, ['unsupported'])), ['unsupported']);
+  assert.deepEqual(keysOf(filters.visiblePresetGroups(unsupportedOnly, ['unsupported'], { hasItems: false })), [...filters.FILTER_PRESETS.keys()]);
+});
+
 test('trigger summary uses the first selected label, number of additional filters, and total badge count', () => {
   const summary = keys => filters.formatTriggerSummary(keys, translate);
   assert.deepEqual(summary([]), { text: '모든 형식', count: 0 });
   assert.deepEqual(summary('ext:png'), { text: '.PNG', count: 1 });
   assert.deepEqual(summary(['pdf', 'ext:png', 'markdown']), { text: 'PDF 외 2', count: 3 });
+  assert.deepEqual(summary(['pdf', 'unsupported', 'markdown']), { text: '미리보기 미지원 형식', count: 1 });
   assert.equal(filters.formatFilterLabel('markdown', key => 'translated ' + key), 'translated 마크다운 (MD)');
 });

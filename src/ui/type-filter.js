@@ -12,6 +12,7 @@ const SUBCULTURE_EXTS = new Set(['atlas', 'skel', 'spine', 'moc3', 'can3', 'cmo3
 export const FILTER_GROUPS = [
   { id: 'quick', labelKey: '빠른 필터', options: [
     { key: 'supported', labelKey: '미리보기 지원 형식' },
+    { key: 'unsupported', labelKey: '미리보기 미지원 형식' },
   ] },
   { id: 'docs', labelKey: '문서 · 웹', options: [
     { key: 'markdown', labelKey: '마크다운 (MD)' },
@@ -67,6 +68,9 @@ function canonicalKey(value) {
 
 const extensionKey = /^ext:[a-z0-9_-]+$/;
 
+// "Unsupported" is an exclusive mode: it never combines with another filter.
+export const UNSUPPORTED_KEY = 'unsupported';
+
 export function normalizeFilterSelection(keys) {
   const selected = new Set();
   if (typeof keys === 'string') keys = [keys];
@@ -77,7 +81,24 @@ export function normalizeFilterSelection(keys) {
     if (key === 'all') return new Set();
     if (FILTER_PRESETS.has(key) || extensionKey.test(key)) selected.add(key);
   }
-  return selected;
+  return selected.has(UNSUPPORTED_KEY) && selected.size > 1 ? new Set([UNSUPPORTED_KEY]) : selected;
+}
+
+export function isUnsupportedOnly(keys) {
+  return normalizeFilterSelection(keys).has(UNSUPPORTED_KEY);
+}
+
+// One click on a filter: "unsupported" replaces everything else, and any other filter replaces "unsupported".
+export function toggleFilterSelection(selectedKeys, value) {
+  const selection = normalizeFilterSelection(selectedKeys);
+  if (typeof value !== 'string') return selection;
+  const key = canonicalKey(value);
+  if (key === 'all') return new Set();
+  if (!FILTER_PRESETS.has(key) && !extensionKey.test(key)) return selection;
+  if (selection.has(key)) { selection.delete(key); return selection; }
+  if (key === UNSUPPORTED_KEY || selection.has(UNSUPPORTED_KEY)) return new Set([key]);
+  selection.add(key);
+  return selection;
 }
 
 export function matchesFilterKey(item, key) {
@@ -86,6 +107,7 @@ export function matchesFilterKey(item, key) {
   const ext = item.ext;
   switch (key) {
     case 'supported': return Boolean(item.supported);
+    case 'unsupported': return !item.supported;
     case 'markdown': return ext === 'md' || ext === 'markdown';
     case 'html': return ext === 'html' || ext === 'htm';
     case 'text':
@@ -134,10 +156,21 @@ export function collectFolderExtensions(items) {
 
 export function countPresetMatches(items) {
   const counts = new Map(Array.from(FILTER_PRESETS.keys(), key => [key, 0]));
+  // Only these presets depend on file metadata beyond the extension.
+  const perFile = ['supported', 'unsupported', 'text', 'archives', 'subculture'];
+  const perExtension = [...counts.keys()].filter(key => !perFile.includes(key));
+  const frequencies = new Map();
   for (const item of items) {
     if (item.isDirectory) continue;
-    for (const key of counts.keys()) {
+    frequencies.set(item.ext, (frequencies.get(item.ext) ?? 0) + 1);
+    for (const key of perFile) {
       if (matchesFilterKey(item, key)) counts.set(key, counts.get(key) + 1);
+    }
+  }
+  for (const [ext, count] of frequencies) {
+    const item = { ext };
+    for (const key of perExtension) {
+      if (matchesFilterKey(item, key)) counts.set(key, counts.get(key) + count);
     }
   }
   return counts;
@@ -145,7 +178,9 @@ export function countPresetMatches(items) {
 
 // Presets with no match in the current folder are hidden unless selected or showEmpty is on.
 // Without any file counted yet (counts not loaded), nothing is hidden.
-export function visiblePresetGroups(counts, selectedKeys, { showEmpty = false, hasItems = true } = {}) {
+// alwaysShowUnsupported keeps the exclusive "unsupported" mode reachable while the listing
+// itself leaves those files out (a recursive scan of supported files only).
+export function visiblePresetGroups(counts, selectedKeys, { showEmpty = false, hasItems = true, alwaysShowUnsupported = false } = {}) {
   const selection = normalizeFilterSelection(selectedKeys);
   const hideEmpty = hasItems && !showEmpty;
   let hiddenCount = 0;
@@ -154,7 +189,8 @@ export function visiblePresetGroups(counts, selectedKeys, { showEmpty = false, h
     const options = [];
     for (const { key } of group.options) {
       const count = counts?.get(key) ?? 0;
-      if (hideEmpty && count === 0 && !selection.has(key)) hiddenCount++;
+      const pinned = selection.has(key) || (alwaysShowUnsupported && key === UNSUPPORTED_KEY);
+      if (hideEmpty && count === 0 && !pinned) hiddenCount++;
       else options.push({ key, count });
     }
     if (options.length) groups.push({ id: group.id, labelKey: group.labelKey, options });
@@ -175,7 +211,7 @@ export function formatTriggerSummary(selectedKeys, t) {
   return { text: count === 1 ? label : t('{0} 외 {1}', label, count - 1), count };
 }
 
-export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange, onOpen }) {
+export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange, onOpen, onChipsChange }) {
   const doc = trigger.ownerDocument;
   const win = doc.defaultView;
   let selected = new Set();
@@ -183,6 +219,8 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
   let extensions = new Map();
   let hasItems = false;
   let showEmpty = false;
+  // Recursive listings hold one side only (supported or unsupported files), so the other side's count is unknown.
+  let mode = { recursive: false, unsupportedMode: false };
 
   function element(tag, className, text) {
     const node = doc.createElement(tag);
@@ -212,15 +250,28 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
   const isOpen = () => popover.matches(':popover-open');
   const getSelected = () => [...selected];
 
+  // The count is unknown for the side a recursive listing left out.
+  function countUnknown(key) {
+    if (!mode.recursive) return false;
+    return mode.unsupportedMode ? key !== UNSUPPORTED_KEY : key === UNSUPPORTED_KEY;
+  }
+
   function option(key, count, isExtension) {
     const label = element('label', isExtension ? 'type-filter-ext-chip' : 'type-filter-option');
-    label.classList.toggle('is-empty', count === 0);
+    const unknown = !isExtension && countUnknown(key);
+    label.classList.toggle('is-empty', count === 0 && !unknown);
+    label.classList.toggle('is-exclusive', key === UNSUPPORTED_KEY);
     const input = element('input');
     input.type = 'checkbox';
     input.dataset.filterKey = key;
     input.checked = selected.has(key);
-    label.append(input, element('span', isExtension ? '' : 'type-filter-option-label', formatFilterLabel(key, t)),
-      isExtension ? element('small', '', count) : element('span', 'type-filter-option-count', count));
+    const tally = isExtension ? element('small', '', count) : element('span', 'type-filter-option-count', unknown ? '—' : count);
+    if (unknown) {
+      tally.classList.add('is-unknown');
+      tally.setAttribute('aria-hidden', 'true');
+    }
+    if (key === UNSUPPORTED_KEY) label.title = t('다른 형식 필터와 함께 쓸 수 없습니다. 선택하면 미지원 파일만 표시합니다.');
+    label.append(input, element('span', isExtension ? '' : 'type-filter-option-label', formatFilterLabel(key, t)), tally);
     return label;
   }
 
@@ -228,7 +279,9 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
     const focusedKey = body.contains(doc.activeElement) && doc.activeElement.dataset.filterKey;
     const scrollTop = body.scrollTop;
     const content = doc.createDocumentFragment();
-    const { groups, hiddenCount } = visiblePresetGroups(presetCounts, selected, { showEmpty, hasItems });
+    // A recursive listing of unsupported files cannot tell which other presets are empty, so none is hidden.
+    const { groups, hiddenCount } = visiblePresetGroups(presetCounts, selected,
+      { showEmpty, hasItems: hasItems && !mode.unsupportedMode, alwaysShowUnsupported: true });
     for (const group of groups) {
       const section = element('section', 'type-filter-group');
       const grid = element('div', 'type-filter-grid');
@@ -237,7 +290,8 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
       content.append(section);
     }
     const extra = [...selected].filter(key => key.startsWith('ext:') && !extensions.has(key));
-    if (extensions.size || extra.length) {
+    // Extension chips would leave the exclusive unsupported listing and match nothing in the supported one.
+    if (!mode.unsupportedMode && (extensions.size || extra.length)) {
       const section = element('section', 'type-filter-ext-section');
       const list = element('div', 'type-filter-ext-list');
       for (const [key, count] of extensions) list.append(option(key, count, true));
@@ -280,6 +334,7 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
     const chipHadFocus = chipsBar.contains(doc.activeElement);
     chipsBar.replaceChildren(chips);
     chipsBar.hidden = !selected.size;
+    onChipsChange?.(selected.size > 0);
     if (chipHadFocus) (chipsBar.firstElementChild ?? trigger).focus();
   }
 
@@ -317,17 +372,14 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
   function toggle(value) {
     if (typeof value !== 'string') return;
     const key = canonicalKey(value);
-    if (key === 'all') return setSelected([]);
-    if (!FILTER_PRESETS.has(key) && !extensionKey.test(key)) return;
-    const next = new Set(selected);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    setSelected(next);
+    if (key !== 'all' && !FILTER_PRESETS.has(key) && !extensionKey.test(key)) return;
+    setSelected(toggleFilterSelection(selected, key));
   }
 
   function close(restoreFocus = false) {
     if (!isOpen()) return;
     popover.hidePopover();
+    body.replaceChildren();
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus({ preventScroll: true });
   }
@@ -398,6 +450,14 @@ export function createTypeFilter({ trigger, popover, chipsBar, icon, t, onChange
       }
       refreshOpenOptions();
     },
+    // Tells the popover which side a recursive listing holds, so the other side shows "—" instead of a false 0.
+    setMode({ recursive = false, unsupportedMode = false } = {}) {
+      const next = { recursive: Boolean(recursive), unsupportedMode: Boolean(recursive && unsupportedMode) };
+      if (next.recursive === mode.recursive && next.unsupportedMode === mode.unsupportedMode) return;
+      mode = next;
+      refreshOpenOptions();
+    },
+    isUnsupportedOnly: () => selected.has(UNSUPPORTED_KEY),
     getSelected, setSelected, toggle, clear: options => setSelected([], options),
     open, close, isOpen, refresh,
   };

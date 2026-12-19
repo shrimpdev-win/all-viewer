@@ -216,6 +216,7 @@
 .lv-info .preview-counter { flex: none; padding: 0 0 0 10px; border-left: 1px solid #ffffff1f; color: #d7d9ea; font-weight: 600; }
 .preview-top-actions.preview-top-actions { gap: 6px; }
 #preview-dialog .preview-top-actions .icon-button { width: 38px; height: 38px; border-color: #ffffff1f; border-radius: 999px; background: #12151ed1; box-shadow: 0 8px 28px #0007; backdrop-filter: blur(14px); }
+#preview-dialog .preview-top-actions .icon-button:hover:enabled { border-color: #ffffff38; background: #1d2231eb; color: #fff; }
 #preview-dialog .preview-top-actions .icon-button[aria-pressed="true"] { border-color: #b5a2ff88; background: #4d3fb0e6; color: #fff; }
 #preview-dialog .preview-top-actions .icon-button svg { width: 18px; height: 18px; }
 .preview-footer.lv-chrome { left: 50%; bottom: 12px; transform: translateX(-50%); justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); min-height: 0; padding: 5px; border: 1px solid #ffffff1f; border-radius: 999px; background: #12151ed9; box-shadow: 0 10px 32px #0008; backdrop-filter: blur(14px); }

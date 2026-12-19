@@ -33,10 +33,10 @@ function markdownDocument(markup, mode, onLinkClick) {
   return sheet;
 }
 
-function htmlFrame(markup, thumbnail, title) {
+function htmlFrame(markup, thumbnail, title, { onContextMenu } = {}) {
   const frame = element('iframe', thumbnail ? 'html-thumb-frame' : 'html-preview-frame');
   // Scripts stay blocked (no allow-scripts). The full preview keeps the app's origin only so the app
-  // can hear keys pressed inside the page: otherwise Esc after a click in the page never closes the large view.
+  // can hear keys, right-clicks and pointer activity inside the page.
   frame.setAttribute('sandbox', thumbnail ? '' : 'allow-same-origin');
   frame.referrerPolicy = 'no-referrer';
   frame.title = title;
@@ -45,29 +45,69 @@ function htmlFrame(markup, thumbnail, title) {
     frame.setAttribute('scrolling', 'no');
     frame.setAttribute('aria-hidden', 'true');
   } else {
+    const escape = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (frame.ownerDocument.querySelector('.context-menu')) {
+        event.preventDefault();
+        frame.ownerDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        return;
+      }
+      const dialog = frame.closest('dialog[open]');
+      if (!dialog) return;
+      event.preventDefault();
+      dialog.close();
+    };
+    const contextMenu = event => {
+      if (!onContextMenu) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = frame.getBoundingClientRect();
+      onContextMenu({
+        clientX: rect.left + event.clientX,
+        clientY: rect.top + event.clientY,
+        target: frame,
+        preventDefault() {},
+        stopPropagation() {},
+      });
+    };
+    let lastForwardMove = 0;
+    const forwardPointer = event => {
+      if (event.type === 'pointermove') {
+        const now = performance.now();
+        if (now - lastForwardMove < 100) return;
+        lastForwardMove = now;
+      }
+      const rect = frame.getBoundingClientRect();
+      frame.dispatchEvent(new PointerEvent(event.type, {
+        bubbles: true,
+        cancelable: false,
+        clientX: rect.left + event.clientX,
+        clientY: rect.top + event.clientY,
+        button: event.button,
+        buttons: event.buttons,
+        pointerType: event.pointerType,
+      }));
+    };
     frame.addEventListener('load', () => {
       let doc = null;
       try { doc = frame.contentDocument; } catch { doc = null; }
-      doc?.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || event.defaultPrevented) return;
-        const dialog = frame.closest('dialog[open]');
-        if (!dialog) return;
-        event.preventDefault();
-        dialog.close();
-      });
+      doc?.addEventListener('keydown', escape);
+      doc?.addEventListener('contextmenu', contextMenu);
+      doc?.addEventListener('pointerdown', forwardPointer);
+      doc?.addEventListener('pointermove', forwardPointer);
     });
   }
   frame.srcdoc = markup;
   return frame;
 }
 
-function renderDocument(container, result, mode, { t, initialMode = 'rendered', onModeChange, onLinkClick } = {}) {
+function renderDocument(container, result, mode, { t, initialMode = 'rendered', onModeChange, onLinkClick, onContextMenu } = {}) {
   const markdown = result.kind === 'markdown';
   const emptyText = markdown ? t('비어 있는 마크다운 파일입니다.') : t('비어 있는 HTML 파일입니다.');
   function renderedContent() {
     if (result.empty) return element('p', 'rich-empty-note', emptyText);
     if (markdown) return markdownDocument(result.html, mode, onLinkClick);
-    const frame = htmlFrame(result.html, mode === 'thumb', t('HTML 화면'));
+    const frame = htmlFrame(result.html, mode === 'thumb', t('HTML 화면'), { onContextMenu });
     if (mode === 'thumb') return frame;
     const stage = element('div', 'html-preview-frame-wrap');
     stage.append(frame);

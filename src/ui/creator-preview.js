@@ -1,4 +1,5 @@
 const fontCache = new Map();
+const activeFonts = new WeakMap();
 const mounted = new WeakMap();
 let fontId = 0;
 let fontBytes = 0;
@@ -35,15 +36,25 @@ function bar(parent, label, subtitle, badgeClass = '') {
 
 function forgetFont(url, entry) {
   if (fontCache.get(url) !== entry) return;
-  document.fonts.delete(entry.face);
+  entry.cached = false;
+  if (!entry.users) document.fonts.delete(entry.face);
   fontCache.delete(url);
-  fontBytes -= url.length;
+  fontBytes -= url.length * 2;
+}
+
+function releaseFont(container) {
+  const active = activeFonts.get(container);
+  if (!active) return;
+  activeFonts.delete(container);
+  const { entry } = active;
+  if (--entry.users === 0 && !entry.cached) document.fonts.delete(entry.face);
 }
 
 // Loads the font file as a FontFace. A failed load is dropped from the cache
 // right away so the next preview retries it, and onFail lets the caller stop
 // presenting system-font text as if it were this font.
-function useFont(element, url, onFail) {
+function useFont(container, element, url, onFail) {
+  releaseFont(container);
   if (!url || !window.FontFace) {
     if (url) onFail?.();
     return;
@@ -57,22 +68,26 @@ function useFont(element, url, onFail) {
       onFail?.();
       return;
     }
-    entry = { face, loaded: face.load().then(loaded => loaded, () => null) };
-    fontBytes += url.length;
+    entry = { face, users: 0, cached: true, loaded: face.load().then(loaded => loaded, () => null) };
+    fontBytes += url.length * 2;
     const current = entry;
     current.loaded.then(loaded => { if (!loaded) forgetFont(url, current); });
   }
+  const active = { entry };
+  activeFonts.set(container, active);
+  entry.users++;
   fontCache.set(url, entry);
   while (fontCache.size > 60 || fontBytes > 48 * 1024 * 1024) {
     const oldest = fontCache.keys().next().value;
-    document.fonts.delete(fontCache.get(oldest).face);
-    fontCache.delete(oldest);
-    fontBytes -= oldest.length;
+    forgetFont(oldest, fontCache.get(oldest));
   }
   entry.loaded.then(face => {
-    if (!element.isConnected) return;
-    if (!face) { onFail?.(); return; }
-    if (fontCache.get(url) !== entry) return;
+    if (activeFonts.get(container) !== active) return;
+    if (!face || !element.isConnected) {
+      releaseFont(container);
+      if (!face && element.isConnected) onFail?.();
+      return;
+    }
     document.fonts.add(face);
     element.style.setProperty('--specimen-font', face.family + ', sans-serif');
   });
@@ -91,7 +106,7 @@ export function renderFontPreview(container, result, mode, { t } = {}) {
     sample.setAttribute('aria-hidden', 'true');
     card.append(sample, family);
     container.append(card);
-    useFont(card, result.dataUrl, () => {
+    useFont(container, card, result.dataUrl, () => {
       card.classList.add('is-font-failed');
       card.title = t('이 글꼴로 견본을 표시할 수 없습니다.');
     });
@@ -123,7 +138,7 @@ export function renderFontPreview(container, result, mode, { t } = {}) {
   });
   list.append(node('div', 'font-specimen-charset', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 가나다라 あいうえお 中文'));
   element.append(controls, list);
-  useFont(element, result.dataUrl, () => {
+  useFont(container, element, result.dataUrl, () => {
     element.classList.add('is-font-failed');
     input.disabled = true;
     list.replaceWith(node('p', 'rich-empty-note font-failed-note', t('이 글꼴로 견본을 표시할 수 없습니다.')));
@@ -165,7 +180,7 @@ export function renderAudioPreview(container, result, mode, { t, streamUrl } = {
     player.controls = true;
     player.preload = 'metadata';
     player.setAttribute('aria-label', t('오디오 재생기'));
-    player.addEventListener('error', () => {
+    player.onerror = () => {
       if (!player.getAttribute('src')) return; // cleared by disposeCreatorPreview
       if (streamUrl && result.audioDataUrl && player.getAttribute('src') === streamUrl) {
         player.src = result.audioDataUrl;
@@ -174,7 +189,7 @@ export function renderAudioPreview(container, result, mode, { t, streamUrl } = {
       player.hidden = true;
       noteElement.textContent = [t('오디오를 재생할 수 없어 파형만 표시합니다.'), note].filter(Boolean).join(' ');
       noteElement.hidden = false;
-    });
+    };
     player.src = playbackSrc;
     stage.append(player);
   }
@@ -467,12 +482,14 @@ export function renderModel3dPreview(container, result, mode, { t } = {}) {
     viewer?.setTheme?.(theme);
   }, { signal: controller.signal });
   const observer = new ResizeObserver(() => viewer?.resize(stage.clientWidth, stage.clientHeight));
+  function dispose() {
+    controller.abort();
+    observer.disconnect();
+    viewer?.dispose();
+    viewer = null;
+  }
   mounted.set(container, {
-    dispose() {
-      controller.abort();
-      observer.disconnect();
-      viewer?.dispose();
-    },
+    dispose,
     setPaused(on) {
       paused = !!on;
       stage.classList.toggle('is-paused', paused);
@@ -509,7 +526,7 @@ export function renderModel3dPreview(container, result, mode, { t } = {}) {
         onInteract: () => stage.classList.add('is-interacted'),
         onStats: ({ vertices, faces }) => { counts.textContent = t('정점 {0} · 면 {1}', vertices.toLocaleString(), faces.toLocaleString()); },
       });
-      if (controller.signal.aborted) { viewer.dispose(); return; }
+      if (controller.signal.aborted) { dispose(); return; }
       // The theme may have changed while the bundle and model were loading.
       viewer.setTheme?.(document.documentElement.dataset.theme);
       viewer.resize(stage.clientWidth, stage.clientHeight);
@@ -519,6 +536,8 @@ export function renderModel3dPreview(container, result, mode, { t } = {}) {
       for (const button of toolbar.children) button.disabled = false;
     } catch {
       if (controller.signal.aborted) return;
+      mounted.delete(container);
+      dispose();
       stage.dataset.state = 'error';
       const failure = node('p', 'rich-empty-note', t('3D 모델을 표시할 수 없습니다.'));
       failure.setAttribute('role', 'alert');
@@ -530,9 +549,12 @@ export function renderModel3dPreview(container, result, mode, { t } = {}) {
 
 export function disposeCreatorPreview(container) {
   if (!container) return;
-  mounted.get(container)?.dispose();
+  releaseFont(container);
+  const active = mounted.get(container);
   mounted.delete(container);
+  active?.dispose();
   for (const player of container.querySelectorAll('audio, video')) {
+    player.onerror = null;
     player.pause();
     player.removeAttribute('src');
     player.load();

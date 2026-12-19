@@ -4,27 +4,35 @@ const { once } = require('node:events');
 const { t } = require('./i18n.cjs');
 const { createService } = require('./service.cjs');
 const MAX_ACTIVE_REQUESTS = 128;
+// Leave room for one maximum-sized export (90 MiB) alongside small control requests.
+const MAX_ACTIVE_CHARS = 96 * 1024 * 1024;
+let activeChars = 0, writes = 0, listEpoch = 0;
 let nextId = 1, service;
 const requests = new Map();
 const inFlight = new Map();
 const serialize = (_key, value) => value instanceof Uint8Array || value?.type === 'Buffer'
   ? { __bytes: Buffer.from(value.data || value).toString('base64') } : value;
 let pendingWrite = Promise.resolve();
-function send(value) {
+function send(value, replacer = serialize) {
+  writes++;
   pendingWrite = pendingWrite.then(async () => {
-    if (!process.stdout.write(JSON.stringify(value, serialize) + '\n')) await once(process.stdout, 'drain');
-  });
+    if (!process.stdout.write(JSON.stringify(value, replacer) + '\n')) await once(process.stdout, 'drain');
+  }).finally(() => { writes--; });
   return pendingWrite;
 }
 // Keep diagnostics off the protocol stream.
 console.log = (...args) => console.error(...args);
 function native(method, args) {
   if (inputClosed) return Promise.reject(new Error('IPC input closed'));
+  if (method === 'list-progress') {
+    if (process.env.VIEWER_TRACE_IPC) console.error('native notify', method);
+    return send({ notify: method, args }, null);
+  }
   return new Promise((resolve, reject) => {
     const nativeId = nextId++;
     if (process.env.VIEWER_TRACE_IPC) console.error('native request', nativeId, method);
     requests.set(nativeId, { resolve, reject });
-    send({ nativeId, method, args }).catch(reject);
+    send({ nativeId, method, args }).catch(error => { requests.delete(nativeId); reject(error); });
   });
 }
 async function handleMessage(message) {
@@ -53,7 +61,20 @@ async function handleMessage(message) {
       const controller = new AbortController();
       inFlight.set(message.id, controller);
       try {
-        const value = await (await service).dispatch(message.method, message.args, { signal: controller.signal });
+        // Register cancellation before waiting for earlier writes to drain.
+        const epoch = listEpoch;
+        if (message.method === 'cancel-list') listEpoch++;
+        else if (writes) await pendingWrite;
+        const backend = await service;
+        const { signal } = controller;
+        const preview = ['preview', 'archive-entry', 'regenerate-preview'].includes(message.method);
+        if (signal.aborted || (epoch !== listEpoch && (preview || message.method === 'list'))) {
+          const value = preview
+            ? { ok: true, value: { kind: 'unavailable', canceled: true, reason: t("미리보기 요청이 취소되었습니다.") } }
+            : { ok: false, error: t("폴더 탐색이 취소되었습니다.") };
+          return send({ id: message.id, value });
+        }
+        const value = await backend.dispatch(message.method, message.args, { signal });
         if (process.env.VIEWER_TRACE_IPC) console.error('service reply', message.id, message.method, value.ok);
         return send({ id: message.id, value });
       } finally { inFlight.delete(message.id); }
@@ -69,21 +90,25 @@ async function serve() {
   const active = new Set();
   const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   for await (const line of lines) {
-    await pendingWrite;
     let message;
     try { message = JSON.parse(line); } catch (error) { console.error(error); continue; }
     // Native dialog replies must be readable even when all dispatch slots are occupied.
-    if (message?.type === 'cancel-request' || message?.nativeId || message?.method === 'cancel-list' || message?.method === '__shutdown') {
+    if (message?.type === 'cancel-request' || message?.nativeId || message?.method === '__shutdown') {
       await handleMessage(message);
       continue;
     }
-    if (active.size >= MAX_ACTIVE_REQUESTS) {
-      await send({ id: message?.id, value: { ok: false, error: t("요청을 처리하지 못했습니다. (오류 코드 {0})", 'SERVICE_BUSY') } });
+    const length = line.length;
+    if (message?.method !== 'cancel-list' && (active.size >= MAX_ACTIVE_REQUESTS || activeChars + length > MAX_ACTIVE_CHARS)) {
+      const rejection = send({ id: message?.id, value: { ok: false, error: t("요청을 처리하지 못했습니다. (오류 코드 {0})", 'SERVICE_BUSY') } });
+      if (writes >= MAX_ACTIVE_REQUESTS * 2) await rejection;
       continue;
     }
     const task = handleMessage(message);
+    activeChars += length;
     active.add(task);
-    task.then(() => active.delete(task), error => { console.error(error); process.exit(1); });
+    task.then(() => { active.delete(task); activeChars -= length; }, error => { console.error(error); process.exit(1); });
+    // Enforce an emergency ceiling even for a flood of cancel-list acknowledgements.
+    if (active.size >= MAX_ACTIVE_REQUESTS * 2) await task;
   }
   inputClosed = true;
   for (const controller of inFlight.values()) controller.abort();

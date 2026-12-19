@@ -17,7 +17,7 @@ export function createContextMenu({ icon, onError, onShow }) {
     menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', label);
     const dialog = [...document.querySelectorAll('dialog[open]')].at(-1);
     (dialog || document.body).append(menu);
-    const entry = { menu, anchor, items }; chain.push(entry);
+    chain.push({ menu, anchor });
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
     for (const item of items) {
       if (item.separator) { const line = document.createElement('div'); line.className = 'context-divider'; line.setAttribute('role', 'separator'); menu.append(line); continue; }

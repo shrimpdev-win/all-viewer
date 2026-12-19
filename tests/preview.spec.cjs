@@ -537,40 +537,176 @@ test('source renderer tree has one tab stop and supports folder navigation with 
     await page.keyboard.press('ArrowRight');
     await expect(batch).toHaveCount(200);
     await page.locator('#recursive-toggle').click();
-    const banner = page.locator('#recursive-banner');
-    await expect(banner).toBeVisible();
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent('viewer-dir-changed', { detail: '/library/a' })));
-    await expect(banner).toHaveAttribute('data-state', 'stale');
-    await page.locator('#recursive-banner-refresh').click();
-    await expect(banner).toHaveAttribute('data-state', '');
-    await expect(page.locator('#recursive-banner-refresh')).toBeHidden();
+    await expect(page.locator('#recursive-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#recursive-banner')).toBeHidden();
+    await expect(page.locator('#browser-context-strip')).toBeHidden();
+    await page.evaluate(() => {
+      window.dispatchEvent(new CustomEvent('viewer-dir-changed', { detail: '/library/a' }));
+      window.dispatchEvent(new CustomEvent('viewer-dir-changed', { detail: '/library/a' }));
+      window.dispatchEvent(new CustomEvent('viewer-dir-changed', { detail: '/library/b' }));
+    });
+    const toastNode = page.locator('#toast');
+    await expect(toastNode).toBeVisible();
+    await expect(toastNode).toHaveAttribute('data-type', 'warning');
+    await expect(page.locator('#toast-message')).toContainText('폴더가 변경되었습니다');
+    await expect(page.locator('#toast-action')).toHaveText('새로고침');
+    await page.locator('#toast-action').click();
+    await expect(toastNode).toBeHidden();
+    await expect(page.locator('#recursive-banner')).toBeHidden();
   } finally { await browser.close(); }
 });
 
-test('source renderer preserves HTML frame focus and closes the modal with Escape', async ({ playwright }) => {
+test('source renderer supports HTML iframe and audio right-click context menus, modal open-default button, and Escape focus handling', async ({ playwright }) => {
   const browser = await playwright.chromium.launch({ channel: 'msedge' });
   try {
     const page = await browser.newPage();
     await routeSourceFiles(page);
     await page.addInitScript(() => {
       const root = { path: '/docs', name: 'docs' };
-      const file = { path: '/docs/page.html', name: 'page.html', ext: 'html', supported: true, size: 30, modified: 1 };
+      const htmlFile = { path: '/docs/page.html', name: 'page.html', ext: 'html', supported: true, size: 30, modified: 1 };
+      const audioFile = { path: '/docs/clip.mp3', name: 'clip.mp3', ext: 'mp3', supported: true, size: 64, modified: 1 };
+      window.openCalls = [];
       window.viewer = {
         initial: async () => ({ ok: true, value: { root, language: 'ko' } }),
-        list: async (path, options) => ({ ok: true, value: { path, items: options === true ? [] : [file] } }),
-        preview: async () => ({ ok: true, value: { kind: 'html', html: '<h1>Page</h1><div style="height:3000px"></div>' } }),
+        list: async (path, options) => ({ ok: true, value: { path, items: options === true ? [] : [htmlFile, audioFile] } }),
+        openDefault: async path => { window.openCalls.push(path); return { ok: true, value: true }; },
+        preview: async path => path.endsWith('.mp3')
+          ? { ok: true, value: { kind: 'audio', codec: 'MP3', durationText: '00:05',
+              waveformDataUrl: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="16"/>'),
+              audioDataUrl: 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=' } }
+          : { ok: true, value: { kind: 'html', html: '<h1>Page</h1><div style="height:3000px"></div>' } },
       };
     });
     await page.goto('http://viewer.test/src/ui/index.html');
     await page.getByRole('button', { name: '파일 page.html', exact: true }).click();
+    await page.frameLocator('#detail-preview .html-preview-frame').getByRole('heading').click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: '파일 관리', exact: true })).toBeVisible();
+    await page.getByRole('menuitem', { name: '기본 프로그램으로 열기', exact: true }).click();
+    expect(await page.evaluate(() => window.openCalls)).toEqual(['/docs/page.html']);
+
     await page.locator('#expand-preview').click();
     const frame = page.locator('#modal-preview .html-preview-frame');
+    await page.frameLocator('#modal-preview .html-preview-frame').getByRole('heading').click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: '파일 관리', exact: true })).toBeVisible();
+    await page.getByRole('menuitem', { name: '기본 프로그램으로 열기', exact: true }).click();
+    expect(await page.evaluate(() => window.openCalls)).toEqual(['/docs/page.html', '/docs/page.html']);
+
+    await page.locator('#modal-open-default').click();
+    expect(await page.evaluate(() => window.openCalls)).toEqual(['/docs/page.html', '/docs/page.html', '/docs/page.html']);
+
     await page.frameLocator('#modal-preview .html-preview-frame').getByRole('heading').click();
     await expect.poll(() => frame.evaluate(node => document.activeElement === node)).toBe(true);
     await page.mouse.wheel(0, 200);
     await expect.poll(() => page.frameLocator('#modal-preview .html-preview-frame').locator('html').evaluate(node => node.ownerDocument.scrollingElement.scrollTop)).toBeGreaterThan(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#preview-dialog')).toBeHidden();
+
+    await page.getByRole('button', { name: '파일 clip.mp3', exact: true }).click();
+    await page.locator('#detail-preview audio').click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: '파일 관리', exact: true })).toBeVisible();
+    await page.getByRole('menuitem', { name: '기본 프로그램으로 열기', exact: true }).click();
+    await page.locator('#expand-preview').click();
+    await page.locator('#modal-preview audio').click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: '파일 관리', exact: true })).toBeVisible();
+    await page.getByRole('menuitem', { name: '기본 프로그램으로 열기', exact: true }).click();
+    expect(await page.evaluate(() => window.openCalls.slice(-2))).toEqual(['/docs/clip.mp3', '/docs/clip.mp3']);
+  } finally { await browser.close(); }
+});
+
+test('source renderer paints streamed flat and recursive chunks immediately and shows limit warnings as temporary bottom toasts', async ({ playwright }) => {
+  const browser = await playwright.chromium.launch({ channel: 'msedge' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await routeSourceFiles(page);
+    await page.addInitScript(() => {
+      const root = { path: '/huge', name: 'huge' };
+      const makeItems = (prefix, start, count, extra = {}) => Array.from({ length: count }, (_, i) => {
+        const index = start + i;
+        return { name: `${prefix}-${index}.png`, path: `${root.path}/${prefix}-${index}.png`, ext: 'png', size: 128, modified: 1, supported: true, ...extra };
+      });
+      window.listCalls = [];
+      window.pendingResolvers = new Map();
+      window.viewer = {
+        initial: async () => ({ ok: true, value: { root, language: 'ko' } }),
+        cancelList: async () => ({ ok: true }),
+        preview: async () => ({ ok: true, value: { kind: 'image', width: 2, height: 2,
+          dataUrl: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>') } }),
+        list: (path, options) => {
+          if (options === true) return Promise.resolve({ ok: true, value: { path, items: [] } });
+          window.listCalls.push(options);
+          return new Promise(resolve => { window.pendingResolvers.set(options.listId, resolve); });
+        },
+      };
+      window.makeItems = makeItems;
+    });
+    await page.goto('http://viewer.test/src/ui/index.html');
+    await page.waitForFunction(() => window.listCalls.length === 1);
+    const flatCall = await page.evaluate(() => window.listCalls[0]);
+    expect(flatCall).toMatchObject({ recursive: false, stream: true });
+
+    // Flat streaming: first 16 items paint immediately before list resolves.
+    await page.evaluate(listId => {
+      window.dispatchEvent(new CustomEvent('viewer-list-progress', { detail: {
+        listId, path: '/huge', recursive: false, items: window.makeItems('flat', 0, 16), totalCount: 16, scannedDirs: 1, done: false,
+      } }));
+    }, flatCall.listId);
+    await expect(page.locator('#grid-loading')).toBeHidden();
+    await expect(page.locator('#file-grid .file-card')).toHaveCount(16);
+    await expect(page.locator('#list-status')).toContainText('16');
+
+    // Duplicate paths in a subsequent chunk are deduplicated cleanly.
+    await page.evaluate(listId => {
+      const items = [...window.makeItems('flat', 14, 6)];
+      window.dispatchEvent(new CustomEvent('viewer-list-progress', { detail: {
+        listId, path: '/huge', recursive: false, items, totalCount: 20, scannedDirs: 1, done: false,
+      } }));
+    }, flatCall.listId);
+    await expect(page.locator('#file-grid .file-card')).toHaveCount(20);
+
+    await page.evaluate(listId => {
+      window.pendingResolvers.get(listId)({ ok: true, value: { path: '/huge', items: window.makeItems('flat', 0, 20), truncated: false, skippedEntriesCount: 0 } });
+    }, flatCall.listId);
+    await expect(page.locator('#list-status')).toHaveText('20개 항목');
+
+    // Recursive streaming: loading screen shows until first non-empty chunk, then hides immediately while busy indicator stays active.
+    await page.locator('#recursive-toggle').click();
+    await page.waitForFunction(() => window.listCalls.length === 2);
+    const recCall = await page.evaluate(() => window.listCalls[1]);
+    expect(recCall).toMatchObject({ recursive: true, stream: true });
+    await expect(page.locator('#recursive-toggle')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#grid-loading')).toBeVisible();
+    await expect(page.locator('#recursive-banner')).toBeHidden();
+
+    // First non-empty recursive chunk paints immediately before scan finishes.
+    await page.evaluate(listId => {
+      window.dispatchEvent(new CustomEvent('viewer-list-progress', { detail: {
+        listId, path: '/huge', recursive: true, unsupportedOnly: false, maxFiles: 2000,
+        items: window.makeItems('rec', 0, 16, { relativeDir: 'sub' }), totalCount: 16, scannedDirs: 2, done: false,
+      } }));
+    }, recCall.listId);
+    await expect(page.locator('#grid-loading')).toBeHidden();
+    await expect(page.locator('#file-grid .file-card')).toHaveCount(16);
+    await expect(page.locator('#recursive-toggle')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#list-status')).toContainText('16');
+
+    // Final resolution with limit + skipped dir shows a temporary bottom warning toast, never a persistent banner.
+    await page.evaluate(listId => {
+      window.pendingResolvers.get(listId)({ ok: true, value: {
+        path: '/huge', items: window.makeItems('rec', 0, 24, { relativeDir: 'sub' }),
+        truncated: true, limitReason: 'fileLimit', maxFiles: 2000, skippedDirsCount: 1, unsupportedOnly: false,
+      } });
+    }, recCall.listId);
+    await expect(page.locator('#recursive-toggle')).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#file-grid .file-card')).toHaveCount(24);
+    await expect(page.locator('#recursive-banner')).toBeHidden();
+    await expect(page.locator('#browser-context-strip')).toBeHidden();
+    await expect(page.locator('#toast')).toBeVisible();
+    await expect(page.locator('#toast')).toHaveAttribute('data-type', 'warning');
+    await expect(page.locator('#toast-message')).toContainText('파일 2,000개 한도');
+    await expect(page.locator('#toast-message')).toContainText('접근 불가 폴더 1개');
+    expect(errors).toEqual([]);
   } finally { await browser.close(); }
 });
 
@@ -708,6 +844,10 @@ test('source renderer upgrades grid thumbnails and preserves archive entries in 
     await expect(status).toHaveAttribute('data-state', 'warning');
     await expect(status).toContainText('최대 50,000개까지만 표시');
     await expect(status).toContainText('읽지 못한 항목 2개 제외');
+    await expect(page.locator('#toast')).toBeVisible();
+    await expect(page.locator('#toast')).toHaveAttribute('data-type', 'warning');
+    await expect(page.locator('#toast-message')).toContainText('최대 50,000개까지만 표시');
+    await expect(page.locator('#toast-message')).toContainText('읽지 못한 항목 2개 제외');
     const card = page.getByRole('button', { name: '파일 books.zip', exact: true });
     const naturalWidth = locator => locator.evaluate(image => image.naturalWidth);
     await expect.poll(() => naturalWidth(card.locator('img'))).toBe(360);
@@ -724,5 +864,97 @@ test('source renderer upgrades grid thumbnails and preserves archive entries in 
     await page.locator('#modal-zoom-controls [data-zoom=reset]').click();
     await expect.poll(() => naturalWidth(page.locator('#modal-preview img'))).toBe(2400);
     expect(await page.evaluate(() => requests.at(-1))).toMatchObject({ fullResolution: true, archiveEntryIndex: 1 });
+  } finally { await browser.close(); }
+});
+
+test('source renderer recovers from evicted avthumb URLs without canceling sibling or in-flight previews', async ({ playwright }) => {
+  const browser = await playwright.chromium.launch({ channel: 'msedge' });
+  try {
+    const page = await browser.newPage();
+    await routeSourceFiles(page);
+    let releaseAlphaThumb404, releaseBetaFull404;
+    const alphaThumb404Gate = new Promise(resolve => { releaseAlphaThumb404 = resolve; });
+    const betaFull404Gate = new Promise(resolve => { releaseBetaFull404 = resolve; });
+    await page.route('http://avthumb.localhost/**', async route => {
+      const token = route.request().url().split('/').at(-1);
+      if (token === 'alpha-thumb-1') {
+        await alphaThumb404Gate;
+        return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' });
+      }
+      if (token === 'beta-full-1') {
+        await betaFull404Gate;
+        return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' });
+      }
+      const width = token.includes('full') ? 1200 : 320;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}"><rect width="${width}" height="${width}" fill="#5b4fe9"/></svg>`;
+      return route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' },
+        body: svg,
+      });
+    });
+    await page.addInitScript(() => {
+      const root = { path: '/library', name: 'library' };
+      const items = [
+        { name: 'alpha.png', path: '/library/alpha.png', ext: 'png', supported: true, size: 1000, modified: 1 },
+        { name: 'beta.png', path: '/library/beta.png', ext: 'png', supported: true, size: 1000, modified: 1 },
+      ];
+      const ok = value => ({ ok: true, value });
+      const counts = {};
+      window.previewCalls = [];
+      let releaseAlphaFull;
+      window.alphaFullPending = new Promise(resolve => { window.resolveAlphaFullGate = resolve; });
+      window.releaseAlphaFull = () => releaseAlphaFull?.();
+      window.viewer = {
+        initial: async () => ok({ root, language: 'ko' }),
+        list: async (path, options) => ok({ path, items: options === true ? [] : items }),
+        preview: async (filePath, options) => {
+          const name = filePath.split('/').at(-1).replace('.png', '');
+          const kind = options.thumbnail ? 'thumb' : 'full';
+          const key = `${name}-${kind}`;
+          counts[key] = (counts[key] || 0) + 1;
+          window.previewCalls.push({ name, kind, seq: counts[key] });
+          if (name === 'alpha' && kind === 'full' && counts[key] === 1) {
+            window.resolveAlphaFullGate();
+            await new Promise(resolve => { releaseAlphaFull = resolve; });
+          }
+          const width = kind === 'full' ? 1200 : 320;
+          return ok({ kind: 'image', thumbUrl: `http://avthumb.localhost/t/${key}-${counts[key]}`, width, height: width, originalWidth: 1200, originalHeight: 1200 });
+        },
+      };
+    });
+    await page.goto('http://viewer.test/src/ui/index.html');
+    const naturalWidth = locator => locator.evaluate(image => image.naturalWidth);
+    const alphaCard = page.getByRole('button', { name: '파일 alpha.png', exact: true });
+    const betaCard = page.getByRole('button', { name: '파일 beta.png', exact: true });
+
+    // Case A: card thumbnail 404 while selected file's full preview is in flight.
+    // Recovery drops only the dead thumb cache entry, so the in-flight full preview is NOT canceled
+    // and both the card and detail panel recover together from that single IPC.
+    await expect(alphaCard.locator('img')).toHaveAttribute('src', 'http://avthumb.localhost/t/alpha-thumb-1');
+    await alphaCard.click();
+    await page.evaluate(() => window.alphaFullPending);
+    releaseAlphaThumb404();
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.releaseAlphaFull());
+    await expect(page.locator('#detail-preview img')).toHaveAttribute('src', 'http://avthumb.localhost/t/alpha-full-1');
+    await expect.poll(() => naturalWidth(page.locator('#detail-preview img'))).toBe(1200);
+    await expect(alphaCard.locator('img')).toHaveAttribute('src', 'http://avthumb.localhost/t/alpha-full-1');
+    await expect.poll(() => naturalWidth(alphaCard.locator('img'))).toBe(1200);
+
+    // Case C: detail and modal both render an evicted cached URL and share one recovery IPC.
+    await betaCard.click();
+    await expect(page.locator('#detail-preview img')).toHaveAttribute('src', 'http://avthumb.localhost/t/beta-full-1');
+    await page.locator('#expand-preview').click();
+    await expect(page.locator('#preview-dialog')).toBeVisible();
+    await expect(page.locator('#modal-preview img')).toHaveAttribute('src', 'http://avthumb.localhost/t/beta-full-1');
+    releaseBetaFull404();
+    await expect(page.locator('#modal-preview img')).toHaveAttribute('src', 'http://avthumb.localhost/t/beta-full-2');
+    await expect.poll(() => naturalWidth(page.locator('#modal-preview img'))).toBe(1200);
+    await expect(page.locator('#detail-preview img')).toHaveAttribute('src', 'http://avthumb.localhost/t/beta-full-2');
+    await expect.poll(() => naturalWidth(page.locator('#detail-preview img'))).toBe(1200);
+    const betaFullCalls = await page.evaluate(() => window.previewCalls.filter(c => c.name === 'beta' && c.kind === 'full'));
+    expect(betaFullCalls).toHaveLength(2);
   } finally { await browser.close(); }
 });

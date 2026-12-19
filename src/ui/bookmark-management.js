@@ -12,7 +12,9 @@ export function createBookmarkManagement({ api, icon, toast, contextMenu, getSta
   manager.querySelector('.icon-button').onclick = () => manager.close();
   manager.querySelector('.manager-footer button').onclick = () => change('chooseFavorite');
   editor.querySelector('.icon-button').onclick = editor.querySelector('.secondary-button').onclick = () => editor.close();
-  function show() { closeFolders(); render(); if (!manager.open) manager.showModal(); }
+  manager.addEventListener('close', () => { if (!manager.open) manager.querySelector('ul').replaceChildren(); });
+  editor.addEventListener('close', () => { if (!editor.open) editor.querySelector('form').onsubmit = null; });
+  function show() { closeFolders(); render(true); if (!manager.open) manager.showModal(); }
   function rename(path) {
     editor.querySelector('input').value = displayName(path); editor.querySelector('.form-error').textContent = '';
     editor.querySelector('form').onsubmit = async event => {
@@ -69,7 +71,8 @@ export function createBookmarkManagement({ api, icon, toast, contextMenu, getSta
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) row.addEventListener(type, finish);
     row.addEventListener('click', event => { if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
   }
-  function render() {
+  function render(opening = false) {
+    if (!opening && !manager.open) return;
     const { favorites, busy } = getState(), container = manager.querySelector('ul'); container.replaceChildren();
     if (!favorites.length) container.append(make('p', 'bookmark-menu-note', t("등록한 북마크가 없습니다.")));
     for (const [index, path] of favorites.entries()) {

@@ -1,6 +1,41 @@
 const { t } = require('./i18n.cjs');
 const { parentPort, workerData } = require('node:worker_threads');
 const { createPreview } = require('./preview.cjs');
+// Three pool workers already decode in parallel.
+require('sharp').concurrency(1);
+
+let nextShellReqId = 1;
+const pendingShellRequests = new Map();
+
+async function requestNativeShellThumbnail(filePath, signal) {
+  if (!parentPort) return null;
+  signal?.throwIfAborted();
+  return await new Promise((resolve, reject) => {
+    const reqId = nextShellReqId++;
+    const onAbort = () => {
+      pendingShellRequests.delete(reqId);
+      reject(signal.reason ?? Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+    };
+    pendingShellRequests.set(reqId, {
+      resolve(data) {
+        signal?.removeEventListener('abort', onAbort);
+        resolve(typeof data === 'string' && data ? data : null);
+      },
+      reject(error) {
+        signal?.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    });
+    signal?.addEventListener('abort', onAbort, { once: true });
+    try {
+      parentPort.postMessage({ type: 'shell-thumbnail-request', reqId, filePath });
+    } catch {
+      pendingShellRequests.delete(reqId);
+      signal?.removeEventListener('abort', onAbort);
+      resolve(null);
+    }
+  });
+}
 
 async function runJob(filePath, options) {
   if (options.prepareImageExport) {
@@ -25,14 +60,20 @@ async function runJob(filePath, options) {
 async function handleJob(job) {
   if (!job?.filePath) return;
   const { filePath, jobId } = job;
-  const options = { ...job.options };
+  const options = { ...job.options, cacheDependencies: new Map() };
   for (const key of ['archiveEntryIndex', 'fullResolution', 'preferSheet', 'includeAudio', 'thumbnail']) {
     if (job[key] !== undefined) options[key] = job[key];
+  }
+  if (options.hasNativeShellThumbnail === true && parentPort) {
+    options.shellThumbnail = requestNativeShellThumbnail;
   }
   if (options.language) require('./i18n.cjs').setLanguage(options.language, options.systemLocale);
   try {
     const result = await runJob(filePath, options);
     const payload = jobId !== undefined ? { ...result, jobId } : result;
+    if (options.cacheDependencies.size) {
+      payload.dependencies = [...(payload.dependencies || []), ...options.cacheDependencies.values()];
+    }
     const bytes = result?.bytes;
     const transfer = bytes instanceof Uint8Array && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? [bytes.buffer] : [];
     try {
@@ -46,4 +87,18 @@ async function handleJob(job) {
 }
 
 if (workerData?.filePath) handleJob(workerData);
-parentPort?.on('message', handleJob);
+parentPort?.on('message', message => {
+  if (message?.type === 'shell-thumbnail-reply') {
+    const entry = pendingShellRequests.get(message.reqId);
+    if (entry) {
+      pendingShellRequests.delete(message.reqId);
+      entry.resolve(message.data ?? null);
+    }
+    return;
+  }
+  handleJob(message);
+});
+parentPort?.once('close', () => {
+  for (const entry of pendingShellRequests.values()) entry.resolve(null);
+  pendingShellRequests.clear();
+});

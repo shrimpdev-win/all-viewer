@@ -1,6 +1,6 @@
 {
   "name": "all-viewer",
-  "version": "2.6.1",
+  "version": "2.7.0",
   "private": true,
   "description": "All Viewer Desktop File Previewer",
   "license": "GPL-3.0-only",
@@ -20,7 +20,8 @@
     "pretest:ui": "node scripts/prepare-tauri.cjs && cargo build --manifest-path src-tauri/Cargo.toml",
     "test:ui": "playwright test --config tests/tauri.config.cjs",
     "build": "tauri build --no-bundle && node scripts/tauri-artifacts.cjs",
-    "build:installer": "tauri build --bundles nsis && node scripts/tauri-artifacts.cjs --require-installer",
+    "build:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows-setup.ps1",
+    "build:installer": "tauri build --bundles nsis && npm run build:setup && node scripts/tauri-artifacts.cjs --require-installer",
     "prepare:tauri": "node scripts/prepare-tauri.cjs",
     "verify:installer": "node scripts/verify-tauri-payload.cjs"
   },
@@ -29,11 +30,9 @@
     "7zip-bin-full": "26.5.1",
     "ag-psd": "34.1.0",
     "cfb": "1.2.2",
-    "exceljs": "4.4.0",
     "fflate": "0.8.3",
     "ffmpeg-static": "5.3.0",
     "heic-decode": "2.1.0",
-    "jszip": "3.10.1",
     "pako": "2.1.0",
     "pdfjs-dist": "6.5.438",
     "saxes": "5.0.1",
@@ -44,6 +43,8 @@
     "@tauri-apps/cli": "2.12.5",
     "acorn": "8.15.0",
     "esbuild": "0.28.2",
+    "exceljs": "4.4.0",
+    "jszip": "3.10.1",
     "three": "0.187.0"
   },
   "overrides": {
